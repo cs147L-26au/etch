@@ -1,0 +1,36 @@
+// The one place that picks the storage implementation (Supabase).
+// Screens and hooks import from "@/data", never from "./supabase" directly.
+import type {
+  AuthRepository,
+  FlowerRepository,
+  PhotoRepository,
+  ProfileRepository,
+  SeedPacketRepository,
+} from "./repositories";
+import {
+  createSupabaseAuthRepository,
+  createSupabaseProfileRepository,
+} from "./supabase/supabaseAccountRepositories";
+import { createSupabaseFlowerRepository } from "./supabase/supabaseFlowerRepository";
+import { createSupabaseSeedPacketRepository } from "./supabase/supabaseSeedPacketRepository";
+import { createPhotoRepository } from "./supabase/photoStorage";
+
+export { supabaseConfigError as backendConfigError } from "./supabase/client";
+
+export const authRepository: AuthRepository = createSupabaseAuthRepository();
+export const profileRepository: ProfileRepository = createSupabaseProfileRepository();
+export const flowerRepository: FlowerRepository = createSupabaseFlowerRepository();
+export const seedPacketRepository: SeedPacketRepository = createSupabaseSeedPacketRepository();
+export const photoRepository: PhotoRepository = createPhotoRepository();
+
+export type {
+  AuthRepository,
+  CapturedPhoto,
+  EmailCredentials,
+  FlowerRepository,
+  IssuedSeedPacket,
+  PhotoRepository,
+  PlantFlowerInput,
+  ProfileRepository,
+  SeedPacketRepository,
+} from "./repositories";

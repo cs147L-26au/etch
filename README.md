@@ -1,6 +1,18 @@
-# CS 147L final project starter
+# Etch
 
-A minimal Expo SDK 58 + TypeScript app with Expo Router.
+Etch is a CS 147 / CS 147L final project: daily drawing prompts (seeds) grow into flowers on a map, and flowers become bouquets you can send. Expo SDK 58, TypeScript, Expo Router, Supabase.
+
+## Run it (graders and teammates)
+
+1. Put the `.env` file (from the Canvas submission, or from a teammate) in this folder. `.env.example` lists the variables.
+2. Use Node.js 22 and run `npm install`, then `npm start`.
+3. Open the app and choose one:
+   - **See the app with data:** "Continue with email", then "Have an account? Log in", with the demo login from the submission.
+   - **Try it as a new user:** "Try it as a guest". Each guest starts with an empty app and the tour.
+
+The team's Supabase setup, the demo account reset and the test flows are in [docs/supabase.md](docs/supabase.md).
+
+The sections below are from the CS 147L starter.
 
 ## Start with Expo Go
 
