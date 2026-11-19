@@ -1,5 +1,137 @@
-import { Slot } from "expo-router";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { type ReactNode, useEffect } from "react";
+import { StyleSheet, View } from "react-native";
 
-export default function RootLayout() {
-  return <Slot />;
-}
+import { backendConfigError } from "@/data";
+import AuthProvider, { useAuth } from "@/state/AuthProvider";
+import FlowersProvider from "@/state/FlowersProvider";
+import SeedPacketProvider from "@/state/SeedPacketProvider";
+import StatusMessage from "@/ui/StatusMessage";
+import { colors, fontAssets } from "@/theme";
+
+// Deep links (for example /flower/<id>) still get the tabs underneath, so Back works.
+export const unstable_settings = {
+  anchor: "(tabs)",
+};
+
+void SplashScreen.preventAutoHideAsync();
+
+/** Loads user data once the user has a profile. */
+const DataProviders = ({ children }: { children: ReactNode }) => {
+  const { account, profile } = useAuth();
+  const userId = account && profile ? account.userId : null;
+
+  return (
+    <FlowersProvider userId={userId}>
+      <SeedPacketProvider userId={userId}>{children}</SeedPacketProvider>
+    </FlowersProvider>
+  );
+};
+
+/**
+ * The account status picks which screens exist. When a guard turns false,
+ * Expo Router leaves those screens and opens the first screen that is allowed.
+ */
+const RootStack = ({ fontsReady }: { fontsReady: boolean }) => {
+  const { status, error, retry } = useAuth();
+  const ready = fontsReady && status !== "loading";
+
+  useEffect(() => {
+    if (ready) {
+      void SplashScreen.hideAsync();
+    }
+  }, [ready]);
+
+  if (!ready) {
+    return null;
+  }
+
+  if (status === "error") {
+    return (
+      <View style={styles.error}>
+        <StatusMessage kind="error" message={error ?? "Something went wrong."} onRetry={retry} />
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.paper },
+        }}
+      >
+        <Stack.Protected guard={status === "signedOut"}>
+          <Stack.Screen name="welcome" />
+          <Stack.Screen name="guest" />
+          <Stack.Screen name="email" />
+        </Stack.Protected>
+        <Stack.Protected guard={status === "needsName"}>
+          <Stack.Screen name="name" />
+        </Stack.Protected>
+        <Stack.Protected guard={status === "touring"}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={status === "ready"}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="plant"
+            options={{
+              presentation: "fullScreenModal",
+              contentStyle: { backgroundColor: colors.camera },
+            }}
+          />
+          <Stack.Screen name="flower/[flowerId]" />
+          <Stack.Screen name="settings" />
+        </Stack.Protected>
+      </Stack>
+    </>
+  );
+};
+
+/** Shown instead of the app when .env is missing, so the team sees one clear message. */
+const SetupNeeded = ({ fontsReady, message }: { fontsReady: boolean; message: string }) => {
+  useEffect(() => {
+    if (fontsReady) {
+      void SplashScreen.hideAsync();
+    }
+  }, [fontsReady]);
+
+  return (
+    <View style={styles.error}>
+      <StatusMessage kind="error" message={message} />
+    </View>
+  );
+};
+
+const RootLayout = () => {
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  const fontsReady = fontsLoaded || fontError !== null;
+
+  if (backendConfigError) {
+    return <SetupNeeded fontsReady={fontsReady} message={backendConfigError} />;
+  }
+
+  return (
+    <AuthProvider>
+      <DataProviders>
+        <RootStack fontsReady={fontsReady} />
+      </DataProviders>
+    </AuthProvider>
+  );
+};
+
+export default RootLayout;
+
+const styles = StyleSheet.create({
+  error: {
+    flex: 1,
+    justifyContent: "center",
+    backgroundColor: colors.paper,
+  },
+});
