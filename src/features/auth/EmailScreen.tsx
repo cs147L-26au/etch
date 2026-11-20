@@ -83,6 +83,9 @@ const EmailScreen = () => {
     }
   };
 
+  // Back goes to Welcome even when this screen opened first (nothing to go back to).
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/welcome"));
+
   const switchMode = () => {
     setMode((current) => (current === "create" ? "logIn" : "create"));
     setFormError(null);
@@ -91,7 +94,7 @@ const EmailScreen = () => {
 
   return (
     <PaperScreen
-      header={<BackLink label="Back" onPress={() => router.back()} />}
+      header={<BackLink label="Back" onPress={goBack} />}
       footer={
         <>
           {formError && (
