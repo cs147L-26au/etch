@@ -16,7 +16,7 @@ type CaptureSlotProps = {
   photo: CapturedPhoto | null;
   /** The live camera, rendered inside the active slot. */
   camera?: ReactNode;
-  /** Extra line at the bottom of a taken slot (the place, for the inspo pic). */
+  /** Extra chip next to the label of a taken slot (the place, for the inspo pic). */
   footnote?: string | null;
   onRetake: () => void;
   photoAccessibilityLabel: string;
@@ -56,10 +56,19 @@ const CaptureSlot = ({
           <Text style={styles.hintText}>{hint}</Text>
         </View>
       )}
-      <View style={styles.chip}>
-        <MonoLabel size="small" color={colors.onCamera}>
-          {label}
-        </MonoLabel>
+      <View style={styles.chipRow} pointerEvents="none">
+        <View style={styles.chip}>
+          <MonoLabel size="small" color={colors.onCamera}>
+            {label}
+          </MonoLabel>
+        </View>
+        {state === "taken" && footnote && (
+          <View style={[styles.chip, styles.footnote]}>
+            <MonoLabel size="small" color={colors.onCamera} numberOfLines={1}>
+              {footnote}
+            </MonoLabel>
+          </View>
+        )}
       </View>
       {state === "taken" && (
         <Pressable
@@ -71,13 +80,6 @@ const CaptureSlot = ({
         >
           <RetakeIcon />
         </Pressable>
-      )}
-      {state === "taken" && footnote && (
-        <View style={[styles.chip, styles.footnote]}>
-          <MonoLabel size="small" color={colors.onCamera}>
-            {footnote}
-          </MonoLabel>
-        </View>
       )}
     </View>
   );
@@ -116,18 +118,25 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.onCamera,
   },
-  chip: {
+  // Label and place sit side by side at the top-left, clear of the retake button.
+  chipRow: {
     position: "absolute",
     left: 12,
     top: 12,
+    right: 66,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  chip: {
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: radii.pill,
     backgroundColor: colors.cameraChip,
   },
+  // A long place name shrinks and truncates; the slot label never does.
   footnote: {
-    top: undefined,
-    bottom: 12,
+    flexShrink: 1,
   },
   retake: {
     position: "absolute",
