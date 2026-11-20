@@ -187,7 +187,8 @@ src/features/               one folder per product area; a screen + its own comp
     GuestNameScreen.tsx            A.1b: name, then a guest account
     EmailScreen.tsx                A.2: email + password, "Create account" or "Log in" (no email codes, no A.3)
     NameScreen.tsx                 name step after a new email account
-    components/ConceptRow.tsx, NameStep.tsx
+    components/ConceptRow.tsx, NameStep.tsx, PasswordRules.tsx
+    passwordRules.ts               password rules for a new account (checked on submit, listed under the field)
   onboarding/
     TourStartScreen.tsx (O.1), PickSeedScreen.tsx (O.2), DrawItScreen.tsx (O.3),
     PlantedScreen.tsx (O.6), ShareScreen.tsx (O.7); O.4 and O.5 reuse PlantScreen with a `tour` prop
