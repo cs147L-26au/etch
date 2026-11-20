@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   },
   place: {
     ...textStyles.heading,
-    fontSize: 20,
+    fontSize: 22,
     color: colors.ink,
   },
   metaRow: {

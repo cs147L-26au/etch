@@ -96,8 +96,8 @@ const styles = StyleSheet.create({
   },
   lede: {
     ...textStyles.body,
-    fontSize: 17,
-    lineHeight: 24,
+    fontSize: 20,
+    lineHeight: 26,
     marginTop: spacing.sm,
     color: colors.inkSoft,
   },

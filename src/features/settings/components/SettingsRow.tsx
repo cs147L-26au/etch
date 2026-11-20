@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...textStyles.body,
-    fontSize: 17,
+    fontSize: 20,
     color: colors.ink,
   },
   danger: {

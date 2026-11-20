@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...textStyles.body,
-    fontSize: 18,
+    fontSize: 20,
     color: colors.ink,
   },
   subtitleRow: {

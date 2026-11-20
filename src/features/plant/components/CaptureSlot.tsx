@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   },
   hintText: {
     ...textStyles.body,
-    fontSize: 18,
+    fontSize: 20,
     color: colors.onCamera,
   },
   // Label and place sit side by side at the top-left, clear of the retake button.

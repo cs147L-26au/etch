@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...textStyles.heading,
-    fontSize: 21,
+    fontSize: 23,
     color: colors.onCamera,
   },
   subtitle: {
