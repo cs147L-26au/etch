@@ -121,7 +121,9 @@ const FlowerMap = ({
     >
       {placed.map(({ flower, coordinate }) => (
         <FlowerMarker
-          key={flower.id}
+          // A new marker for each size. Apple Maps keeps a marker's first frame size, so a
+          // marker that grows in place drifts right and down off its coordinate.
+          key={`${flower.id}-${size}`}
           flower={flower}
           coordinate={coordinate}
           size={size}

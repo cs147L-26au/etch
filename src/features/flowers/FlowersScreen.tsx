@@ -1,6 +1,6 @@
 import { useIsFocused, useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Animated, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { localDateOf } from "@/domain/dates";
@@ -14,6 +14,7 @@ import { PlusIcon } from "@/ui/icons";
 import PillButton from "@/ui/PillButton";
 import SegmentedControl from "@/ui/SegmentedControl";
 import StatusMessage from "@/ui/StatusMessage";
+import useReduceMotion from "@/ui/useReduceMotion";
 import { colors, spacing, textStyles } from "@/theme";
 
 import FlowerMap from "@/ui/map/FlowerMap";
@@ -58,6 +59,9 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
   // The header floats over the content. Its measured height (with the safe area, and the
   // toast or banner when they show) is where the content starts, so there is no gap.
   const [headerHeight, setHeaderHeight] = useState<number | null>(null);
+  const reduceMotion = useReduceMotion();
+  // Eases the list to its new top when the header changes height (toast or banner).
+  const listShift = useRef(new Animated.Value(0)).current;
   const [toastFor, setToastFor] = useState<FlowerId | null>(plantedFlowerId);
   // The sheet keeps its last flower after closing, so its text stays put while it fades out.
   const [growingSheetFlower, setGrowingSheetFlower] = useState<Flower | null>(null);
@@ -77,11 +81,19 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
     setToastFor(plantedFlowerId);
   }, [plantedFlowerId]);
 
+  // After planting, show the new flower where it is: on the map if it has a place,
+  // otherwise in the list (location was off, so it has no pin).
+  const plantedHasPlace = flowers.some(
+    (flower) => flower.id === plantedFlowerId && flower.coordinates !== null,
+  );
+
   useEffect(() => {
-    if (focusFlowerId || plantedFlowerId) {
+    if (focusFlowerId) {
       setView("map");
+    } else if (plantedFlowerId) {
+      setView(plantedHasPlace ? "map" : "list");
     }
-  }, [focusFlowerId, plantedFlowerId]);
+  }, [focusFlowerId, plantedFlowerId, plantedHasPlace]);
 
   // Clear the route param too. Otherwise the toast shows again each time this screen
   // remounts (for example after a reload), because the tab keeps its last params.
@@ -182,12 +194,28 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
   return (
     <View style={styles.root}>
       <GlowBackground />
-      <View style={styles.content}>{renderContent()}</View>
+      <Animated.View
+        style={[styles.content, view === "list" && { transform: [{ translateY: listShift }] }]}
+      >
+        {renderContent()}
+      </Animated.View>
 
       <View
         style={[styles.header, { paddingTop: insets.top + spacing.xs }]}
         pointerEvents="box-none"
-        onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
+        onLayout={(event) => {
+          const next = event.nativeEvent.layout.height;
+
+          // The toast or banner came or went, so the list's top padding changes at once.
+          // Offset the list by the difference, then slide it to its new place. Only the
+          // list moves: animating every layout change (LayoutAnimation) crashes the map.
+          if (headerHeight !== null && next !== headerHeight && !reduceMotion) {
+            listShift.setValue(headerHeight - next);
+            Animated.timing(listShift, { toValue: 0, duration: 250, useNativeDriver: true }).start();
+          }
+
+          setHeaderHeight(next);
+        }}
       >
         <View style={styles.titleRow}>
           <Text accessibilityRole="header" style={styles.title}>
