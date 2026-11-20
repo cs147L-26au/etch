@@ -14,7 +14,7 @@ import { LockIcon } from "@/ui/icons";
 import PillButton from "@/ui/PillButton";
 import SegmentedControl from "@/ui/SegmentedControl";
 import StatusMessage from "@/ui/StatusMessage";
-import { colors, spacing, tabBarHeight, textStyles } from "@/theme";
+import { colors, spacing, textStyles } from "@/theme";
 
 import FlowerMap from "@/ui/map/FlowerMap";
 
@@ -42,6 +42,8 @@ const viewOptions: { value: FlowersView; label: string }[] = [
 ];
 
 const headerHeight = 112;
+// Room the "Plant sketch" button takes at the bottom of the screen, with its margin.
+const plantButtonSpace = 80;
 
 /** The "Sketches" tab: the user's flowers on a map or in a list (2.7 to 2.9). */
 const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) => {
@@ -87,7 +89,11 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
     isGrowing(flower) ? setGrowingSheetFlower(flower) : openFlower(flower);
 
   const topInset = insets.top + headerHeight;
-  const bottomInset = tabBarHeight + 80;
+  // The tab bar sits below this screen (not over it), so the screen's bottom edge
+  // is already the top of the tab bar on every device. The list leaves room for
+  // the "Plant sketch" button; the map keeps no bottom padding so Apple's logo
+  // and Legal link sit in the bottom-left corner.
+  const listBottomInset = plantButtonSpace;
 
   const renderContent = () => {
     if (loading && flowers.length === 0) {
@@ -114,7 +120,7 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
           sections={sections}
           categories={categories}
           onPressFlower={openFlower}
-          contentInset={{ top: topInset, bottom: bottomInset }}
+          contentInset={{ top: topInset, bottom: listBottomInset }}
         />
       );
     }
@@ -125,7 +131,7 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
         focusFlowerId={focusFlowerId ?? plantedFlowerId}
         justPlantedFlowerId={plantedFlowerId}
         onPressFlower={onPressMapFlower}
-        edgePadding={{ top: topInset, bottom: bottomInset }}
+        edgePadding={{ top: topInset, bottom: 0 }}
         userCoordinate={mapLocation.userCoordinate}
       />
     );
@@ -167,7 +173,7 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
       </View>
 
       {showLocationCard && (
-        <View style={[styles.locationCard, { bottom: tabBarHeight + spacing.md + 62 }]}>
+        <View style={[styles.locationCard, { bottom: plantButtonSpace }]}>
           <LocationOffCard
             canAskAgain={mapLocation.permission.canAskAgain}
             onTurnOn={() => void mapLocation.permission.request()}
@@ -176,7 +182,7 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
         </View>
       )}
 
-      <View style={[styles.plant, { bottom: tabBarHeight + spacing.md }]}>
+      <View style={styles.plant}>
         <PillButton
           label="Plant sketch"
           onPress={() =>
@@ -246,6 +252,7 @@ const styles = StyleSheet.create({
   plant: {
     position: "absolute",
     right: 20,
+    bottom: spacing.md,
   },
   locationCard: {
     position: "absolute",
