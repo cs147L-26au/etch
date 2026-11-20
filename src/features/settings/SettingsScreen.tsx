@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@/state/AuthProvider";
 import { errorMessage } from "@/state/errors";
 import { usePlaceSaving } from "@/state/PlaceSavingProvider";
+import Avatar from "@/ui/Avatar";
 import BackLink from "@/ui/BackLink";
 import ConfirmSheet from "@/ui/ConfirmSheet";
 import MonoLabel from "@/ui/MonoLabel";
@@ -67,9 +68,7 @@ const SettingsScreen = () => {
       </Text>
 
       <View style={styles.profile} accessible accessibilityLabel={`${name}, ${isGuest ? "guest" : account?.email ?? ""}`}>
-        <View style={styles.avatar}>
-          <Text style={styles.initial}>{name.trim()[0]?.toUpperCase() ?? ""}</Text>
-        </View>
+        <Avatar size={56} />
         <View style={styles.profileText}>
           <Text style={styles.name}>{name}</Text>
           <Text style={styles.email}>{isGuest ? "Guest" : account?.email}</Text>
@@ -157,19 +156,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
     marginTop: spacing.lg,
-  },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  initial: {
-    ...textStyles.title,
-    color: colors.ink,
   },
   profileText: {
     flex: 1,

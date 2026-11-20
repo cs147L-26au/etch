@@ -159,7 +159,8 @@ src/app/                    routes only (thin; see the example below)
 src/features/               one folder per product area; a screen + its own components and hooks
   home/
     HomeScreen.tsx                 layout + wiring for H.0 / H.1 / H.2
-    components/HomeHeader.tsx      wordmark, date, settings button
+    components/HomeHeader.tsx      wordmark (opens AboutEtchCard), date, settings button
+    components/AboutEtchCard.tsx   "Why etch?" note card that spins out of the wordmark
     components/SeedPacket.tsx      kraft packet + tear animation
     components/SeedCard.tsx        one seed (prompt, number, example image, "Planted today" state)
     components/WeeklyPresentCard.tsx  static for now (the bouquet comes with task 3)
@@ -172,7 +173,7 @@ src/features/               one folder per product area; a screen + its own comp
     components/PlantActions.tsx    shutter + library, then "Retake both" + "Plant sketch"
     usePlantCapture.ts             slot state machine, camera permission, library fallback
     usePlaceLookup.ts              location permission + position + reverse geocode
-    components/LocationExplainer.tsx  "Pin it where you drew it?" before the system prompt (O.5)
+    components/PermissionSheet.tsx "Turn on camera?" then "Turn on location?", each before its system prompt (O.4, O.5)
   flowers/
     FlowersScreen.tsx              Map / List switch (2.7, 2.8, 2.8b, 2.9)
     FlowerDetailScreen.tsx         detail + delete (2.10, 2.11)
@@ -188,7 +189,8 @@ src/features/               one folder per product area; a screen + its own comp
     GuestNameScreen.tsx            A.1b: name, then a guest account
     EmailScreen.tsx                A.2: email + password, "Create account" or "Log in" (no email codes, no A.3)
     NameScreen.tsx                 name step after a new email account
-    components/ConceptRow.tsx, NameStep.tsx
+    components/ConceptRow.tsx, NameStep.tsx, PasswordRules.tsx
+    passwordRules.ts               password rules for a new account (checked on submit, listed under the field)
   onboarding/
     TourStartScreen.tsx (O.1), PickSeedScreen.tsx (O.2), DrawItScreen.tsx (O.3),
     PlantedScreen.tsx (O.6), ShareScreen.tsx (O.7); O.4 and O.5 reuse PlantScreen with a `tour` prop
@@ -206,7 +208,7 @@ src/ui/                     shared building blocks with no feature knowledge:
                             PlaceholderScreen, PaperScreen (paper + glows + header + footer), TextField,
                             TextLink, HeaderAction, map/FlowerMap + map/FlowerMarker (zoom-scaled; a bloom is centered on its coordinate, a stem stands on it), icons.tsx,
                             art.ts (bundled art by catalog slug, and the point of each art that sits on the map coordinate), format.ts (dates and times as UI copy),
-                            useReduceMotion.ts
+                            useReduceMotion.ts, Avatar (the shared artist avatar)
 src/state/                  AuthProvider + useAuth (status: loading, signedOut, needsName, touring, ready);
                             FlowersProvider + useFlowers / useFlower(id); SeedPacketProvider + useTodaySeedPacket;
                             PlaceSavingProvider + usePlaceSaving ("Save sketch locations" in Settings);

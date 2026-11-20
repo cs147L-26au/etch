@@ -12,9 +12,11 @@ import TextField from "@/ui/TextField";
 import TextLink from "@/ui/TextLink";
 import { colors, spacing, textStyles } from "@/theme";
 
+import PasswordRules from "./components/PasswordRules";
+import { minPasswordLength, passwordRules, unmetPasswordRules } from "./passwordRules";
+
 type Mode = "create" | "logIn";
 
-const minPasswordLength = 6;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const copy: Record<Mode, { title: string; lede: string; action: string; switchLabel: string }> = {
@@ -45,11 +47,12 @@ const EmailScreen = () => {
   const [busy, setBusy] = useState(false);
   const passwordRef = useRef<TextInputInstance>(null);
   const text = copy[mode];
+  const creating = mode === "create";
 
   const submit = async () => {
     const nextEmailError = emailPattern.test(email.trim()) ? null : "Type an email address, for example sam@example.com.";
     const nextPasswordError =
-      password.length >= minPasswordLength ? null : `Use at least ${minPasswordLength} characters.`;
+      unmetPasswordRules(password).length === 0 ? null : `Use at least ${minPasswordLength} characters.`;
 
     setEmailError(nextEmailError);
     setPasswordError(nextPasswordError);
@@ -71,6 +74,18 @@ const EmailScreen = () => {
     }
   };
 
+  // Clears the red state as soon as the password meets every rule.
+  const changePassword = (value: string) => {
+    setPassword(value);
+
+    if (passwordError && unmetPasswordRules(value).length === 0) {
+      setPasswordError(null);
+    }
+  };
+
+  // Back goes to Welcome even when this screen opened first (nothing to go back to).
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/welcome"));
+
   const switchMode = () => {
     setMode((current) => (current === "create" ? "logIn" : "create"));
     setFormError(null);
@@ -79,7 +94,7 @@ const EmailScreen = () => {
 
   return (
     <PaperScreen
-      header={<BackLink label="Back" onPress={() => router.back()} />}
+      header={<BackLink label="Back" onPress={goBack} />}
       footer={
         <>
           {formError && (
@@ -121,8 +136,11 @@ const EmailScreen = () => {
           ref={passwordRef}
           label="Password"
           value={password}
-          onChangeText={setPassword}
-          error={passwordError}
+          onChangeText={changePassword}
+          // Creating an account: the rule list under the field shows what is missing.
+          error={creating ? null : passwordError}
+          invalid={creating && passwordError !== null}
+          hint={creating ? passwordRules.map((rule) => rule.label).join(". ") : undefined}
           secureTextEntry
           autoCapitalize="none"
           autoCorrect={false}
@@ -132,6 +150,7 @@ const EmailScreen = () => {
           onSubmitEditing={submit}
         />
       </View>
+      {creating && <PasswordRules password={password} showUnmet={passwordError !== null} />}
     </PaperScreen>
   );
 };
