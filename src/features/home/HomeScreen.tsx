@@ -12,6 +12,7 @@ import RiseIn from "@/ui/RiseIn";
 import StatusMessage from "@/ui/StatusMessage";
 import { spacing } from "@/theme";
 
+import AboutEtchCard from "./components/AboutEtchCard";
 import HomeHeader from "./components/HomeHeader";
 import SeedCard from "./components/SeedCard";
 import SeedPacket from "./components/SeedPacket";
@@ -28,6 +29,7 @@ const HomeScreen = () => {
   const { profile } = useAuth();
   const [justOpened, setJustOpened] = useState(false);
   const [openError, setOpenError] = useState<string | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const todayLabel = formatShortDate(new Date());
 
   const handleTorn = async () => {
@@ -91,6 +93,7 @@ const HomeScreen = () => {
         <HomeHeader
           dateLabel={todayLabel}
           initial={(profile?.displayName.trim()[0] ?? "").toUpperCase()}
+          onOpenAbout={() => setAboutOpen(true)}
           onOpenSettings={() => router.push("/settings")}
         />
         <MonoLabel style={styles.sectionLabel}>
@@ -105,6 +108,7 @@ const HomeScreen = () => {
           />
         </View>
       </ScrollView>
+      <AboutEtchCard visible={aboutOpen} onDismiss={() => setAboutOpen(false)} />
     </View>
   );
 };

@@ -8,17 +8,22 @@ type HomeHeaderProps = {
   dateLabel: string;
   /** The first letter of the user's name. */
   initial: string;
+  onOpenAbout: () => void;
   onOpenSettings: () => void;
 };
 
-const HomeHeader = ({ dateLabel, initial, onOpenSettings }: HomeHeaderProps) => (
+const HomeHeader = ({ dateLabel, initial, onOpenAbout, onOpenSettings }: HomeHeaderProps) => (
   <View style={styles.root}>
-    <View>
-      <Text accessibilityRole="header" style={styles.wordmark}>
-        etch
-      </Text>
+    <Pressable
+      onPress={onOpenAbout}
+      accessibilityRole="button"
+      accessibilityLabel="etch"
+      accessibilityHint="Opens why etch"
+      hitSlop={8}
+    >
+      <Text style={styles.wordmark}>etch</Text>
       <DashedSquiggle />
-    </View>
+    </Pressable>
     <View style={styles.trailing}>
       <MonoLabel>{dateLabel}</MonoLabel>
       <Pressable
