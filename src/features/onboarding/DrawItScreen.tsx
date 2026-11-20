@@ -11,7 +11,7 @@ import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
 import SeedPromptCard from "@/ui/SeedPromptCard";
 import TextLink from "@/ui/TextLink";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import StepHeader from "./components/StepHeader";
 import useFinishTour from "./useFinishTour";
@@ -53,7 +53,7 @@ const DrawItScreen = ({ seedId }: DrawItScreenProps) => {
       }
     >
       <StepHeader step={2} name="Draw" />
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         Draw it on paper
       </Text>
       <Text style={styles.lede}>Look around and sketch what you find. There's no timer.</Text>

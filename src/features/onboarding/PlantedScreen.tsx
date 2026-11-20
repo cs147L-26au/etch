@@ -8,7 +8,7 @@ import FlowerMap from "@/ui/map/FlowerMap";
 import MonoLabel from "@/ui/MonoLabel";
 import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
-import { colors, paperShadow, radii, spacing, textStyles } from "@/theme";
+import { colors, maxScale, paperShadow, radii, spacing, textStyles } from "@/theme";
 
 import StepHeader from "./components/StepHeader";
 
@@ -59,12 +59,12 @@ const PlantedScreen = ({ flowerId }: PlantedScreenProps) => {
           </View>
         )}
       </View>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         Your first flower is planted
       </Text>
       <View style={styles.budRow}>
         <LockIcon color={colors.inkMuted} />
-        <Text style={styles.heading}>It starts as a bud</Text>
+        <Text maxFontSizeMultiplier={maxScale.title} style={styles.heading}>It starts as a bud</Text>
       </View>
       <Text style={styles.body}>
         It stays locked until it arrives in your weekly present. Open the present and it blooms,

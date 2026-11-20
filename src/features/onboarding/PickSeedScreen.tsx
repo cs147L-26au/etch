@@ -8,7 +8,7 @@ import HeaderAction from "@/ui/HeaderAction";
 import PaperScreen from "@/ui/PaperScreen";
 import SeedPromptCard from "@/ui/SeedPromptCard";
 import StatusMessage from "@/ui/StatusMessage";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import StepHeader from "./components/StepHeader";
 import useFinishTour from "./useFinishTour";
@@ -59,7 +59,7 @@ const PickSeedScreen = () => {
       footer={<Text style={styles.hint}>Tap a seed to try it</Text>}
     >
       <StepHeader step={1} name="Seed" />
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         Pick a seed
       </Text>
       <Text style={styles.lede}>

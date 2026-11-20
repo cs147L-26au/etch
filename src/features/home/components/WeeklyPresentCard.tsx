@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { SpeciesId } from "@/domain/types";
 import MonoLabel from "@/ui/MonoLabel";
 import SpeciesArt from "@/ui/SpeciesArt";
-import { colors, paperShadow, spacing, textStyles } from "@/theme";
+import { colors, maxScale, paperShadow, spacing, textStyles } from "@/theme";
 
 type WeeklyPresentCardProps = {
   growingCount: number;
@@ -44,7 +44,7 @@ const WeeklyPresentCard = ({ growingCount, presentWeekday, presentIn }: WeeklyPr
       </View>
       <View style={styles.text}>
         <MonoLabel size="small">{`Weekly present ${presentIn}`}</MonoLabel>
-        <Text style={styles.title}>{`Arrives ${presentWeekday}`}</Text>
+        <Text maxFontSizeMultiplier={maxScale.title} style={styles.title}>{`Arrives ${presentWeekday}`}</Text>
         <Text style={styles.message}>{message}</Text>
       </View>
     </View>

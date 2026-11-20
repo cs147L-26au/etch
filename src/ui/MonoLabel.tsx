@@ -7,13 +7,15 @@ import {
   type TextStyle,
 } from "react-native";
 
-import { colors, textStyles } from "@/theme";
+import { colors, maxScale, textStyles } from "@/theme";
 
 type MonoLabelProps = {
   children: ReactNode;
   size?: "regular" | "small";
   color?: string;
   accessibilityRole?: AccessibilityRole;
+  /** Truncates with an ellipsis after this many lines. */
+  numberOfLines?: number;
   style?: StyleProp<TextStyle>;
 };
 
@@ -23,11 +25,13 @@ const MonoLabel = ({
   size = "regular",
   color = colors.inkMuted,
   accessibilityRole,
+  numberOfLines,
   style,
 }: MonoLabelProps) => (
   <Text
     accessibilityRole={accessibilityRole}
-    maxFontSizeMultiplier={1.6}
+    numberOfLines={numberOfLines}
+    maxFontSizeMultiplier={maxScale.label}
     style={[size === "small" ? styles.small : styles.regular, { color }, style]}
   >
     {children}

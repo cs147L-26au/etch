@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, fonts, radii } from "@/theme";
+import { colors, maxScale, radii, textStyles } from "@/theme";
 
 type Option<T extends string> = {
   value: T;
@@ -35,7 +35,13 @@ const SegmentedControl = <T extends string>({
           hitSlop={4}
           style={[styles.segment, selected && styles.selected]}
         >
-          <Text style={[styles.label, selected && styles.selectedLabel]}>{option.label}</Text>
+          <Text
+            maxFontSizeMultiplier={maxScale.control}
+            numberOfLines={1}
+            style={[styles.label, selected && styles.selectedLabel]}
+          >
+            {option.label}
+          </Text>
         </Pressable>
       );
     })}
@@ -63,10 +69,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   label: {
-    fontFamily: fonts.mono,
-    fontSize: 11,
-    letterSpacing: 1,
-    textTransform: "uppercase",
+    ...textStyles.control,
     color: colors.ink,
   },
   selectedLabel: {

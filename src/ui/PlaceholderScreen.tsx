@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import GlowBackground from "./GlowBackground";
 import StatusMessage from "./StatusMessage";
@@ -20,7 +20,7 @@ const PlaceholderScreen = ({ title, message, header }: PlaceholderScreenProps) =
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <GlowBackground />
       {header}
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
       <View style={styles.body}>

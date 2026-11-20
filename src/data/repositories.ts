@@ -54,6 +54,14 @@ export interface SeedPacketRepository {
   getSeeds(ids: SeedId[]): Promise<Seed[]>;
 }
 
+export interface PlaceRepository {
+  /**
+   * The most specific known name for a point ("Lake Lagunita"), from map data.
+   * Null when there is none or the lookup is too slow; callers keep their own name then.
+   */
+  nameAt(coordinates: Coordinates): Promise<string | null>;
+}
+
 export interface PhotoRepository {
   /** Display URLs for stored photos, keyed by path. Unknown paths are left out. */
   displayUrls(paths: string[]): Promise<Map<string, string>>;

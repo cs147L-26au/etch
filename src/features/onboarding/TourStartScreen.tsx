@@ -9,7 +9,7 @@ import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
 import SpeciesArt from "@/ui/SpeciesArt";
 import TextLink from "@/ui/TextLink";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import useFinishTour from "./useFinishTour";
 
@@ -52,7 +52,7 @@ const TourStartScreen = () => {
         <SpeciesArt speciesId="geranium" size={120} tilt={12} style={styles.big} />
       </View>
       <MonoLabel>{profile ? `Welcome, ${profile.displayName}` : "Welcome"}</MonoLabel>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         Let's plant your first flower
       </Text>
       <Text style={styles.lede}>About 5 minutes. Grab paper and a pen.</Text>
@@ -63,7 +63,7 @@ const TourStartScreen = () => {
             <View style={[styles.number, index === 0 && styles.numberCurrent]}>
               <MonoLabel color={index === 0 ? colors.cream : colors.ink}>{String(index + 1)}</MonoLabel>
             </View>
-            <Text style={styles.stepText}>{step}</Text>
+            <Text maxFontSizeMultiplier={maxScale.title} style={styles.stepText}>{step}</Text>
           </View>
         ))}
       </View>

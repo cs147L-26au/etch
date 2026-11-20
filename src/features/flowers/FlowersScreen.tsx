@@ -15,7 +15,7 @@ import PillButton from "@/ui/PillButton";
 import SegmentedControl from "@/ui/SegmentedControl";
 import StatusMessage from "@/ui/StatusMessage";
 import useReduceMotion from "@/ui/useReduceMotion";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import FlowerMap from "@/ui/map/FlowerMap";
 
@@ -218,7 +218,7 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
         }}
       >
         <View style={styles.titleRow}>
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
             Sketches
           </Text>
           <SegmentedControl
@@ -286,10 +286,15 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
     backgroundColor: colors.frostedPaper,
   },
+  // At large text sizes the Map / List switch wraps under the title instead of
+  // running off the screen. The header measures itself, so the list follows.
   titleRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
+    columnGap: spacing.sm,
+    rowGap: spacing.xs,
   },
   title: {
     ...textStyles.screenTitle,

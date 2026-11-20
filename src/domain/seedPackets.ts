@@ -26,6 +26,5 @@ export const promptsForDay = (issuedOn: LocalDate): Prompt[] => {
 export const nextSeedNumber = (existingSeeds: Seed[]): number =>
   existingSeeds.reduce((highest, seed) => Math.max(highest, seed.number), 0) + 1;
 
-/** "Nº 014" */
-export const formatSeedNumber = (number: number): string =>
-  `Nº ${String(number).padStart(3, "0")}`;
+/** "Seed 14" */
+export const formatSeedNumber = (number: number): string => `Seed ${number}`;

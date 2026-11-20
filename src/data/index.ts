@@ -6,6 +6,7 @@ import type {
   DevicePreferencesRepository,
   FlowerRepository,
   PhotoRepository,
+  PlaceRepository,
   ProfileRepository,
   SeedPacketRepository,
 } from "./repositories";
@@ -16,6 +17,7 @@ import {
 import { createSupabaseFlowerRepository } from "./supabase/supabaseFlowerRepository";
 import { createSupabaseSeedPacketRepository } from "./supabase/supabaseSeedPacketRepository";
 import { createPhotoRepository } from "./supabase/photoStorage";
+import { createSupabasePlaceRepository } from "./supabase/supabasePlaceRepository";
 
 export { supabaseConfigError as backendConfigError } from "./supabase/client";
 
@@ -24,6 +26,7 @@ export const profileRepository: ProfileRepository = createSupabaseProfileReposit
 export const flowerRepository: FlowerRepository = createSupabaseFlowerRepository();
 export const seedPacketRepository: SeedPacketRepository = createSupabaseSeedPacketRepository();
 export const photoRepository: PhotoRepository = createPhotoRepository();
+export const placeRepository: PlaceRepository = createSupabasePlaceRepository();
 export const devicePreferences: DevicePreferencesRepository = createAsyncStorageDevicePreferences();
 
 export type {
@@ -34,6 +37,7 @@ export type {
   FlowerRepository,
   IssuedSeedPacket,
   PhotoRepository,
+  PlaceRepository,
   PlantFlowerInput,
   ProfileRepository,
   SeedPacketRepository,

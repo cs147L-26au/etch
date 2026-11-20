@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { PinIcon } from "@/ui/icons";
 import PillButton from "@/ui/PillButton";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 type LocationOffCardProps = {
   /** False after a "Don't Allow" on iOS: the system cannot show its prompt again, so the button opens Settings. */
@@ -20,7 +20,7 @@ const LocationOffCard = ({ canAskAgain, onUpdateSettings, onShowList }: Location
     <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.icon}>
       <PinIcon size={32} color={colors.ink} />
     </View>
-    <Text accessibilityRole="header" style={styles.title}>
+    <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.title}>
       The map needs your location
     </Text>
     <Text style={styles.body}>Turn it on to pin each sketch where you draw it.</Text>

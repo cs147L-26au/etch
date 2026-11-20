@@ -3,7 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { LockIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
-import { colors, paperShadow, spacing, textStyles } from "@/theme";
+import { colors, maxScale, paperShadow, spacing, textStyles } from "@/theme";
 
 type GrowingFlowerSheetProps = {
   visible: boolean;
@@ -35,7 +35,7 @@ const GrowingFlowerSheet = ({
       <View accessibilityViewIsModal style={styles.card}>
         <View style={styles.titleRow}>
           <LockIcon size={18} />
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.title}>
             {`${placeName} is still growing`}
           </Text>
         </View>

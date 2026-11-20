@@ -24,7 +24,7 @@ Applied to the sketch/flower tension: the object grows, blooms, has a species, g
 |---|---|---|
 | **Prompt** | A reusable idea in the global catalog, for example "Find something that repeats." | (never shown alone) |
 | **Prompt category** | The kind of prompt: `texture`, `pattern`, `color`. Decides the default species. | "Texture", "Pattern", "Color" |
-| **Seed** | One prompt issued to one user, with a per-user number. | "seed", "Nº 014" |
+| **Seed** | One prompt issued to one user, with a per-user number. | "seed", "Seed 14" |
 | **Seed packet** | A user's daily set of 3 seeds. It opens (tears) once. | "Today's packet", "Today's seeds" |
 | **Flower** | What a user plants: artwork + inspo photo + place, optionally from a seed. Grows, then blooms. | "sketch", "flower", "Plant sketch", "Sketches" tab |
 | **Artwork** | The photo of the user's drawing. | "Artwork", "the artwork", "Your artwork" |
@@ -77,7 +77,7 @@ seeds         id uuid PK, user_id uuid FK profiles cascade, packet_id uuid FK se
               prompt_id uuid FK prompts, number int, position smallint (0..2), created_at
               unique (user_id, number), unique (packet_id, position)
 ```
-- `number` is the per-user running count (Nº 001 on the first day). The DB function `issue_seed_packet(issued_on, prompt_ids)` returns the day's packet, or creates it and allocates numbers in one transaction, so two devices cannot make the same number. The app picks the prompts (`promptsForDay`).
+- `number` is the per-user running count (Seed 1 on the first day). The DB function `issue_seed_packet(issued_on, prompt_ids)` returns the day's packet, or creates it and allocates numbers in one transaction, so two devices cannot make the same number. The app picks the prompts (`promptsForDay`).
 - Composite foreign keys (`(packet_id, user_id)`, `(seed_id, user_id)`) make sure that a seed and a flower can only point at rows of the same user.
 - `user_id` on `seeds` repeats the packet's owner on purpose: simpler RLS and queries.
 

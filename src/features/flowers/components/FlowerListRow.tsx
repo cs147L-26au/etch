@@ -6,7 +6,7 @@ import { formatTime } from "@/ui/format";
 import { ChevronRightIcon, GrowingBudIcon, LockIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import SpeciesArt from "@/ui/SpeciesArt";
-import { colors, textStyles } from "@/theme";
+import { colors, maxScale, textStyles } from "@/theme";
 
 type FlowerListRowProps = {
   flower: Flower;
@@ -39,7 +39,7 @@ const FlowerListRow = ({ flower, onPress }: FlowerListRowProps) => {
         )}
       </View>
       <View style={styles.text}>
-        <Text style={styles.place}>{title}</Text>
+        <Text maxFontSizeMultiplier={maxScale.title} style={styles.place}>{title}</Text>
         <View style={styles.metaRow}>
           <MonoLabel size="small">{meta}</MonoLabel>
           {growing && (

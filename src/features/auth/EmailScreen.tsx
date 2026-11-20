@@ -10,7 +10,7 @@ import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
 import TextField from "@/ui/TextField";
 import TextLink from "@/ui/TextLink";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import PasswordRules from "./components/PasswordRules";
 import { minPasswordLength, passwordRules, unmetPasswordRules } from "./passwordRules";
@@ -113,7 +113,7 @@ const EmailScreen = () => {
         </>
       }
     >
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         {text.title}
       </Text>
       <Text style={styles.lede}>{text.lede}</Text>

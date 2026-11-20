@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { colors, fonts, minTouchTarget, radii } from "@/theme";
+import { colors, maxScale, minTouchTarget, radii, textStyles } from "@/theme";
 
 type Variant = "solid" | "outline" | "light" | "outlineLight" | "danger";
 
@@ -72,7 +72,7 @@ const PillButton = ({
       ) : (
         <>
           {iconPosition === "start" && icon}
-          <Text maxFontSizeMultiplier={1.4} style={[styles.label, { color: look.text }]}>
+          <Text maxFontSizeMultiplier={maxScale.control} style={[styles.label, { color: look.text }]}>
             {label}
           </Text>
           {iconPosition === "end" && icon}
@@ -104,9 +104,8 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   label: {
-    fontFamily: fonts.mono,
-    fontSize: 12,
-    letterSpacing: 1,
-    textTransform: "uppercase",
+    ...textStyles.control,
+    flexShrink: 1,
+    textAlign: "center",
   },
 });

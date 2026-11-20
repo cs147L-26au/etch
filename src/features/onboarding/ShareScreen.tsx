@@ -8,7 +8,7 @@ import { BouquetIcon } from "@/ui/icons";
 import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
 import SpeciesArt from "@/ui/SpeciesArt";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import StepHeader from "./components/StepHeader";
 import useFinishTour from "./useFinishTour";
@@ -25,7 +25,7 @@ const Idea = ({ art, title, body }: IdeaProps) => (
       {art}
     </View>
     <View style={styles.ideaText}>
-      <Text style={styles.ideaTitle}>{title}</Text>
+      <Text maxFontSizeMultiplier={maxScale.title} style={styles.ideaTitle}>{title}</Text>
       <Text style={styles.ideaBody}>{body}</Text>
     </View>
   </View>
@@ -57,7 +57,7 @@ const ShareScreen = () => {
       }
     >
       <StepHeader step={5} name="Share" />
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         Then, share what grew
       </Text>
       <View style={styles.ideas}>

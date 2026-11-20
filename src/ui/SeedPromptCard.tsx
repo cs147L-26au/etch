@@ -4,7 +4,7 @@ import { promptCategories } from "@/domain/catalog";
 import { speciesName } from "@/domain/flowerLifecycle";
 import { formatSeedNumber } from "@/domain/seedPackets";
 import type { Prompt, Seed } from "@/domain/types";
-import { colors, textStyles } from "@/theme";
+import { colors, maxScale, textStyles } from "@/theme";
 
 import MonoLabel from "./MonoLabel";
 import PaperCard from "./PaperCard";
@@ -29,13 +29,13 @@ const SeedPromptCard = ({
 }: SeedPromptCardProps) => {
   const category = promptCategories[prompt.categoryId];
   const species = category.defaultSpeciesId;
-  const label = `${category.displayName} seed, ${formatSeedNumber(seed.number)}. ${prompt.body} Grows a ${speciesName(species).toLowerCase()}.`;
+  const label = `${formatSeedNumber(seed.number)}, ${category.displayName}. ${prompt.body} Grows a ${speciesName(species).toLowerCase()}.`;
 
   const card = (
     <PaperCard tilt={tilt} contentStyle={styles.content}>
       <View style={styles.text}>
         <MonoLabel size="small">{formatSeedNumber(seed.number)}</MonoLabel>
-        <Text style={styles.title}>{category.displayName}</Text>
+        <Text maxFontSizeMultiplier={maxScale.title} style={styles.title}>{category.displayName}</Text>
         <Text style={styles.prompt}>{prompt.body}</Text>
         <MonoLabel size="small" style={styles.grows}>
           {`Grows a ${speciesName(species).toLowerCase()}`}

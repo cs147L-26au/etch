@@ -8,7 +8,7 @@ import { ScissorsIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PaperCard from "@/ui/PaperCard";
 import useReduceMotion from "@/ui/useReduceMotion";
-import { colors, fonts, paperShadow, radii, textStyles } from "@/theme";
+import { colors, fonts, maxScale, paperShadow, radii, textStyles } from "@/theme";
 
 type SeedPacketProps = {
   firstSeedNumber: number;
@@ -96,7 +96,7 @@ const SeedPacket = ({ firstSeedNumber, dateLabel, categories, onTorn }: SeedPack
               {`${formatSeedNumber(firstSeedNumber)}, ${dateLabel}`}
             </MonoLabel>
             <View style={styles.headlineRow}>
-              <Text style={styles.headline}>{`${seedsPerPacket} seeds\nfor today`}</Text>
+              <Text maxFontSizeMultiplier={maxScale.display} style={styles.headline}>{`${seedsPerPacket} seeds\nfor today`}</Text>
               <View style={styles.fan}>
                 {categories.map((categoryId, index) => (
                   <Image
@@ -110,7 +110,9 @@ const SeedPacket = ({ firstSeedNumber, dateLabel, categories, onTorn }: SeedPack
             </View>
             <View style={styles.cta}>
               <ScissorsIcon size={15} color={colors.cream} />
-              <Text style={styles.ctaLabel}>Tear open</Text>
+              <Text maxFontSizeMultiplier={maxScale.control} style={styles.ctaLabel}>
+                Tear open
+              </Text>
             </View>
           </PaperCard>
         </View>
@@ -194,10 +196,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   ctaLabel: {
-    fontFamily: fonts.mono,
-    fontSize: 11,
-    letterSpacing: 1,
-    textTransform: "uppercase",
+    ...textStyles.control,
     color: colors.cream,
   },
 });
