@@ -35,14 +35,30 @@ const SeedArt = () => (
   </PaperCard>
 );
 
+// A folded paper cone: three facets whose folds meet at the tip. The side
+// facets get a faint shade so the cone reads as folded, not flat.
+const BouquetWrap = () => (
+  <Svg width={84} height={84} viewBox="0 0 64 64" style={StyleSheet.absoluteFill}>
+    <Path d="M17 37 L32 63 L47 37 Z" fill={colors.card} />
+    <Path d="M17 37 L25.5 38.5 L32 63 Z" fill={colors.hairlineFaint} />
+    <Path d="M38.5 38.5 L47 37 L32 63 Z" fill={colors.hairlineFaint} />
+    <Path
+      d="M17 37 L32 63 L47 37 M25.5 38.5 L32 63 L38.5 38.5 M17 37 L25.5 38.5 L38.5 38.5 L47 37"
+      fill="none"
+      stroke={colors.hairline}
+      strokeWidth={0.9}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
 const BouquetArt = () => (
   <View style={styles.bouquet}>
-    <SpeciesArt speciesId="geranium" size={50} tilt={-12} style={[styles.stem, { left: -1, top: 3 }]} />
-    <SpeciesArt speciesId="cherry-blossom" size={50} tilt={10} style={[styles.stem, { left: 33, top: 1 }]} />
-    <SpeciesArt speciesId="pressed-larkspur" size={52} style={[styles.stem, { left: 16, top: -10 }]} />
-    <Svg width={84} height={84} viewBox="0 0 64 64" style={StyleSheet.absoluteFill}>
-      <Path d="M20 38 L32 63 L44 38 Z" fill={colors.frostedCard} stroke={colors.hairline} strokeWidth={1} />
-    </Svg>
+    <SpeciesArt speciesId="geranium" size={56} tilt={-14} style={[styles.stem, { left: -6, top: -2 }]} />
+    <SpeciesArt speciesId="cherry-blossom" size={52} tilt={12} style={[styles.stem, { left: 36, top: 2 }]} />
+    <SpeciesArt speciesId="pressed-larkspur" size={60} tilt={-4} style={[styles.stem, { left: 13, top: -14 }]} />
+    <BouquetWrap />
   </View>
 );
 

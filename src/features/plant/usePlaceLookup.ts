@@ -3,17 +3,19 @@ import { useCallback, useRef, useState } from "react";
 
 import { placeRepository } from "@/data";
 import type { Coordinates } from "@/domain/types";
+import { usePlaceSaving } from "@/state/PlaceSavingProvider";
 import useLocationPermission, {
   type LocationPermissionStatus,
 } from "@/state/useLocationPermission";
 
-export type PlaceLookupStatus = "idle" | "locating" | "found" | "denied" | "failed";
+export type PlaceLookupStatus = "idle" | "locating" | "found" | "denied" | "failed" | "off";
 
 /**
  * The permission as the camera screen sees it. "declined" means the user tapped
  * "Not now" in the explainer (O.5): the app does not ask again on this screen.
+ * "off" means "Save sketch locations" is off in Settings: the app does not ask at all.
  */
-export type CameraLocationPermission = LocationPermissionStatus | "declined";
+export type CameraLocationPermission = LocationPermissionStatus | "declined" | "off";
 
 export type PlaceLookup = {
   status: PlaceLookupStatus;
@@ -35,17 +37,24 @@ const nameOf = (address: Location.LocationGeocodedAddress | undefined): string |
  * permission (only while using the app), current position, then a place
  * name. The name comes from map data when it knows the spot ("Lake Lagunita"),
  * else from the phone's reverse geocoding ("Stanford University"). A denied
- * permission is not an error: the flower is planted without a place.
+ * permission, or "Save sketch locations" off in Settings, is not an error: the
+ * flower is planted without a place.
  */
 const usePlaceLookup = (): PlaceLookup => {
   const location = useLocationPermission();
+  const placeSaving = usePlaceSaving();
+  // Until the saved choice loads, act as if it is off, so the app never asks too early.
+  const savingPlaces = placeSaving.ready && placeSaving.savePlaces;
   const [declined, setDeclined] = useState(false);
   const [status, setStatus] = useState<PlaceLookupStatus>("idle");
   const [placeName, setPlaceName] = useState<string | null>(null);
   const [coordinates, setCoordinates] = useState<Coordinates | null>(null);
   const inFlight = useRef(false);
-  const permission: CameraLocationPermission =
-    declined && location.status !== "granted" ? "declined" : location.status;
+  const permission: CameraLocationPermission = !savingPlaces
+    ? "off"
+    : declined && location.status !== "granted"
+      ? "declined"
+      : location.status;
 
   const { request } = location;
 
@@ -60,6 +69,13 @@ const usePlaceLookup = (): PlaceLookup => {
 
   const lookUp = useCallback(async () => {
     if (inFlight.current) {
+      return;
+    }
+
+    // "Save sketch locations" is off: plant without a place, and do not read the location.
+    if (!savingPlaces) {
+      setStatus("off");
+
       return;
     }
 
@@ -108,7 +124,7 @@ const usePlaceLookup = (): PlaceLookup => {
     } finally {
       inFlight.current = false;
     }
-  }, [declined, location.canAskAgain, location.status, request]);
+  }, [declined, location.canAskAgain, location.status, request, savingPlaces]);
 
   return { status, permission, placeName, coordinates, allow, decline, lookUp };
 };

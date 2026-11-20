@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,6 +10,7 @@ import { formatSeedNumber } from "@/domain/seedPackets";
 import type { FlowerId, SeedId } from "@/domain/types";
 import { errorMessage } from "@/state/errors";
 import { useFlowers } from "@/state/FlowersProvider";
+import { usePlaceSaving } from "@/state/PlaceSavingProvider";
 import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
 import { CloseIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
@@ -17,7 +18,7 @@ import { colors, minTouchTarget, spacing, textStyles } from "@/theme";
 
 import CameraStage from "./components/CameraStage";
 import CaptureSlot, { type CaptureSlotState } from "./components/CaptureSlot";
-import LocationExplainer from "./components/LocationExplainer";
+import PermissionSheet, { type PermissionKind } from "./components/PermissionSheet";
 import PlantActions from "./components/PlantActions";
 import usePlaceLookup, { type PlaceLookup } from "./usePlaceLookup";
 import usePlantCapture, { type CaptureSlotId } from "./usePlantCapture";
@@ -46,7 +47,13 @@ const placeFootnote = (place: PlaceLookup): string | null => {
     case "denied":
     case "failed":
       return "Place not saved";
+    case "off":
+      return "Sketch locations are off";
     case "idle":
+      if (place.permission === "off") {
+        return "Sketch locations are off";
+      }
+
       return place.permission === "declined" ? "Place not saved" : null;
     default:
       return null;
@@ -73,6 +80,60 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
     [lookUp],
   );
   const capture = usePlantCapture({ onSlotFilled });
+  const { cameraPermission, requestCameraPermission } = capture;
+
+  // Before the camera opens: explain the camera, then the location, each before
+  // its system prompt (O.4, O.5). "Not now" skips the system prompt, and Etch
+  // treats that permission as off.
+  const [permissionSheet, setPermissionSheet] = useState<PermissionKind | null>(null);
+  const sheetShown = useRef(false);
+  // Location reads as "off" until the "Save sketch locations" choice loads, so wait for it.
+  const { ready: placeSavingReady } = usePlaceSaving();
+  const needsCamera =
+    cameraPermission !== null &&
+    cameraPermission.status === "undetermined" &&
+    cameraPermission.canAskAgain;
+  const needsLocation = place.permission === "undetermined";
+  const afterCamera = (): PermissionKind | null => (needsLocation ? "location" : null);
+
+  // Opens once, when both permissions are known. With "Save sketch locations" off,
+  // only the camera is asked.
+  useEffect(() => {
+    if (
+      sheetShown.current ||
+      cameraPermission === null ||
+      !placeSavingReady ||
+      place.permission === "checking"
+    ) {
+      return;
+    }
+
+    sheetShown.current = true;
+    setPermissionSheet(needsCamera ? "camera" : needsLocation ? "location" : null);
+  }, [cameraPermission, placeSavingReady, place.permission, needsCamera, needsLocation]);
+
+  const allowPermission = async () => {
+    if (permissionSheet === "camera") {
+      await requestCameraPermission();
+      setPermissionSheet(afterCamera());
+
+      return;
+    }
+
+    await place.allow();
+    setPermissionSheet(null);
+  };
+
+  const skipPermission = () => {
+    if (permissionSheet === "camera") {
+      setPermissionSheet(afterCamera());
+
+      return;
+    }
+
+    place.decline();
+    setPermissionSheet(null);
+  };
 
   const seed = seeds.find((item) => item.id === seedId) ?? null;
   const prompt = seed ? getPrompt(seed.promptId) : undefined;
@@ -92,8 +153,8 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
   const camera = (
     <CameraStage
       cameraRef={capture.cameraRef}
-      permission={capture.cameraPermission}
-      onRequestPermission={() => void capture.requestCameraPermission()}
+      permission={cameraPermission}
+      onTurnOn={() => setPermissionSheet("camera")}
     />
   );
 
@@ -129,11 +190,6 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
   };
 
   const error = plantError ?? capture.error;
-  // Ask about location once the artwork is in, before the inspo pic (O.5).
-  const showLocationExplainer =
-    capture.slots.artwork !== null &&
-    capture.slots.inspo === null &&
-    place.permission === "undetermined";
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.md }]}>
@@ -209,9 +265,7 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
       )}
 
       <View style={styles.actions}>
-        {showLocationExplainer ? (
-          <LocationExplainer onAllow={() => void place.allow()} onNotNow={place.decline} />
-        ) : capture.isComplete ? (
+        {capture.isComplete ? (
           <PlantActions
             mode="plant"
             planting={planting || place.status === "locating"}
@@ -228,6 +282,12 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
           />
         )}
       </View>
+
+      <PermissionSheet
+        kind={permissionSheet}
+        onAllow={() => void allowPermission()}
+        onNotNow={skipPermission}
+      />
     </View>
   );
 };

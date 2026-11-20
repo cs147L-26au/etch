@@ -2,71 +2,60 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { PinIcon } from "@/ui/icons";
 import PillButton from "@/ui/PillButton";
-import { colors, paperShadow, radii, spacing, textStyles } from "@/theme";
+import { colors, spacing, textStyles } from "@/theme";
 
 type LocationOffCardProps = {
-  /** False after a "Don't Allow" on iOS: the button then opens the Settings app. */
+  /** False after a "Don't Allow" on iOS: the system cannot show its prompt again, so the button opens Settings. */
   canAskAgain: boolean;
-  onTurnOn: () => void;
-  onDismiss: () => void;
+  onUpdateSettings: () => void;
+  onShowList: () => void;
 };
 
-/** On the map when location is off: a way back after a "Don't Allow". */
-const LocationOffCard = ({ canAskAgain, onTurnOn, onDismiss }: LocationOffCardProps) => (
-  <View style={styles.root}>
-    <View style={styles.titleRow}>
-      <PinIcon color={colors.ink} />
-      <Text accessibilityRole="header" style={styles.title}>
-        Location is off
-      </Text>
+/**
+ * Card content for the map when the system location permission is off. The map needs
+ * location, but planting does not: flowers without a place still show in the list.
+ */
+const LocationOffCard = ({ canAskAgain, onUpdateSettings, onShowList }: LocationOffCardProps) => (
+  <>
+    <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.icon}>
+      <PinIcon size={32} color={colors.ink} />
     </View>
-    <Text style={styles.body}>
-      {canAskAgain
-        ? "Turn it on to see where you are and to pin new flowers where you draw them."
-        : "Turn it on in Settings to see where you are and to pin new flowers where you draw them."}
+    <Text accessibilityRole="header" style={styles.title}>
+      The map needs your location
     </Text>
+    <Text style={styles.body}>Turn it on to pin each sketch where you draw it.</Text>
+    <Text style={styles.body}>You can still plant sketches without it. They show in your list.</Text>
     <View style={styles.actions}>
-      <PillButton label="Not now" variant="outline" size="compact" onPress={onDismiss} style={styles.action} />
       <PillButton
-        label={canAskAgain ? "Turn on" : "Open Settings"}
-        size="compact"
-        onPress={onTurnOn}
+        label="Update settings"
+        onPress={onUpdateSettings}
         accessibilityHint={canAskAgain ? "Asks for your location" : "Opens the Settings app"}
-        style={styles.action}
       />
+      <PillButton label="See list" variant="outline" onPress={onShowList} />
     </View>
-  </View>
+  </>
 );
 
 export default LocationOffCard;
 
 const styles = StyleSheet.create({
-  root: {
-    padding: spacing.md,
-    borderRadius: radii.sheet,
-    backgroundColor: colors.card,
-    ...paperShadow,
-  },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
+  icon: {
+    marginBottom: spacing.sm,
   },
   title: {
     ...textStyles.heading,
     color: colors.ink,
+    textAlign: "center",
   },
   body: {
     ...textStyles.bodySmall,
-    marginTop: spacing.xxs,
     color: colors.inkSoft,
+    textAlign: "center",
+    marginTop: spacing.xs,
   },
   actions: {
-    flexDirection: "row",
+    alignSelf: "stretch",
     gap: 10,
-    marginTop: spacing.sm,
-  },
-  action: {
-    flex: 1,
+    marginTop: spacing.lg,
   },
 });

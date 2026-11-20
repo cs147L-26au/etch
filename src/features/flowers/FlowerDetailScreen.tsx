@@ -120,10 +120,12 @@ const FlowerDetailScreen = ({ flowerId }: FlowerDetailScreenProps) => {
           </Text>
         </View>
 
-        <View style={styles.placeRow}>
-          <PinIcon size={18} />
-          <Text style={styles.place}>{flower.placeName ?? "Place not saved"}</Text>
-        </View>
+        {flower.placeName && (
+          <View style={styles.placeRow}>
+            <PinIcon size={18} />
+            <Text style={styles.place}>{flower.placeName}</Text>
+          </View>
+        )}
 
         {flower.coordinates && (
           <PillButton

@@ -1,5 +1,5 @@
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { type Href, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { type ReactNode, useEffect } from "react";
@@ -8,6 +8,7 @@ import { StyleSheet, View } from "react-native";
 import { backendConfigError } from "@/data";
 import AuthProvider, { useAuth } from "@/state/AuthProvider";
 import FlowersProvider from "@/state/FlowersProvider";
+import PlaceSavingProvider from "@/state/PlaceSavingProvider";
 import SeedPacketProvider from "@/state/SeedPacketProvider";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, fontAssets } from "@/theme";
@@ -29,6 +30,16 @@ const DataProviders = ({ children }: { children: ReactNode }) => {
       <SeedPacketProvider userId={userId}>{children}</SeedPacketProvider>
     </FlowersProvider>
   );
+};
+
+// The first screen for each account status. A guard that turns false sends the
+// user here. Without it, Expo Router picks the first allowed route file in name
+// order, which opened "email" before "welcome".
+const entryScreens: Record<"signedOut" | "needsName" | "touring" | "ready", Href> = {
+  signedOut: "/welcome",
+  needsName: "/name",
+  touring: "/onboarding",
+  ready: "/",
 };
 
 /**
@@ -57,6 +68,8 @@ const RootStack = ({ fontsReady }: { fontsReady: boolean }) => {
     );
   }
 
+  const entry = entryScreens[status];
+
   return (
     <>
       <StatusBar style="dark" />
@@ -66,18 +79,18 @@ const RootStack = ({ fontsReady }: { fontsReady: boolean }) => {
           contentStyle: { backgroundColor: colors.paper },
         }}
       >
-        <Stack.Protected guard={status === "signedOut"}>
+        <Stack.Protected guard={status === "signedOut"} redirectTo={entry}>
           <Stack.Screen name="welcome" />
           <Stack.Screen name="guest" />
           <Stack.Screen name="email" />
         </Stack.Protected>
-        <Stack.Protected guard={status === "needsName"}>
+        <Stack.Protected guard={status === "needsName"} redirectTo={entry}>
           <Stack.Screen name="name" />
         </Stack.Protected>
-        <Stack.Protected guard={status === "touring"}>
+        <Stack.Protected guard={status === "touring"} redirectTo={entry}>
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
-        <Stack.Protected guard={status === "ready"}>
+        <Stack.Protected guard={status === "ready"} redirectTo={entry}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="draw" />
           <Stack.Screen
@@ -120,9 +133,11 @@ const RootLayout = () => {
 
   return (
     <AuthProvider>
-      <DataProviders>
-        <RootStack fontsReady={fontsReady} />
-      </DataProviders>
+      <PlaceSavingProvider>
+        <DataProviders>
+          <RootStack fontsReady={fontsReady} />
+        </DataProviders>
+      </PlaceSavingProvider>
     </AuthProvider>
   );
 };

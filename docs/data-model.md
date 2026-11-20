@@ -134,7 +134,7 @@ push_tokens   (later, for alerts) id uuid, user_id, token text unique, platform 
 - `tour_finished_at` null = the app shows the tour. Finishing or skipping it sets the time. "Replay the tour" clears it.
 - Guest = Supabase anonymous auth. Do not store a separate `is_guest` flag; `auth.users.is_anonymous` already has it.
 - The DB function `delete_my_account()` deletes the caller's auth user now (for "Start over" and guest log out). Cascades remove all rows. The app removes the photos first, because SQL cannot delete storage files.
-- Device-only settings (daily seed widget, location permission) stay on the device, not in `profiles`.
+- Device-only settings (daily seed widget, location permission, the "Save sketch locations" toggle) stay on the device, not in `profiles`. "Save sketch locations" (`savePlaces` in code) is saved with AsyncStorage behind `DevicePreferencesRepository` (`src/data/device/`). When it is off, new flowers have no `place_name`, `latitude` or `longitude`.
 - Account deletion sets `deletion_requested_at`. A job hard-deletes after 30 days (A.7: "Log back in within 30 days to undo"). Cascades remove everything, so shared links stop working.
 
 ### RLS summary
@@ -159,7 +159,8 @@ src/app/                    routes only (thin; see the example below)
 src/features/               one folder per product area; a screen + its own components and hooks
   home/
     HomeScreen.tsx                 layout + wiring for H.0 / H.1 / H.2
-    components/HomeHeader.tsx      wordmark, date, settings button
+    components/HomeHeader.tsx      wordmark (opens AboutEtchCard), date, settings button
+    components/AboutEtchCard.tsx   "Why etch?" note card that spins out of the wordmark
     components/SeedPacket.tsx      kraft packet + tear animation
     components/SeedCard.tsx        one seed (prompt, number, example image, "Planted today" state)
     components/WeeklyPresentCard.tsx  static for now (the bouquet comes with task 3)
@@ -172,28 +173,32 @@ src/features/               one folder per product area; a screen + its own comp
     components/PlantActions.tsx    shutter + library, then "Retake both" + "Plant sketch"
     usePlantCapture.ts             slot state machine, camera permission, library fallback
     usePlaceLookup.ts              location permission + position + reverse geocode
-    components/LocationExplainer.tsx  "Pin it where you drew it?" before the system prompt (O.5)
+    components/PermissionSheet.tsx "Turn on camera?" then "Turn on location?", each before its system prompt (O.4, O.5)
   flowers/
     FlowersScreen.tsx              Map / List switch (2.7, 2.8, 2.8b, 2.9)
     FlowerDetailScreen.tsx         detail + delete (2.10, 2.11)
     components/FlowerList.tsx, FlowerListRow.tsx, GrowingFlowerSheet.tsx,
-               PhotoPair.tsx (artwork + inset swap), StoredPhoto.tsx, PlantedToast.tsx
+               PhotoPair.tsx (artwork + inset swap), StoredPhoto.tsx, PlantedToast.tsx,
+               OverlayCard.tsx (card over the map or the empty list),
+               EmptyFlowers.tsx ("No sketches yet"), LocationOffCard.tsx (location permission off),
+               PlacesOffBanner.tsx ("Save sketch locations" off in Settings)
     useFlowerSections.ts           groups flowers by day for the list ("Today", "Yesterday", dates)
-    useFlowerCategories.ts         each flower's seed category ("Texture"), via the seeds it grew from
     growth.ts                      growth progress and bloom timing for growing flowers
   auth/
     WelcomeScreen.tsx              A.1 (Apple and Google buttons are disabled for now)
     GuestNameScreen.tsx            A.1b: name, then a guest account
     EmailScreen.tsx                A.2: email + password, "Create account" or "Log in" (no email codes, no A.3)
     NameScreen.tsx                 name step after a new email account
-    components/ConceptRow.tsx, NameStep.tsx
+    components/ConceptRow.tsx, NameStep.tsx, PasswordRules.tsx
+    passwordRules.ts               password rules for a new account (checked on submit, listed under the field)
   onboarding/
     TourStartScreen.tsx (O.1), PickSeedScreen.tsx (O.2), DrawItScreen.tsx (O.3),
     PlantedScreen.tsx (O.6), ShareScreen.tsx (O.7); O.4 and O.5 reuse PlantScreen with a `tour` prop
     components/StepHeader.tsx
     useFinishTour.ts               "Skip tour" and "Go to Home"
   settings/
-    SettingsScreen.tsx             part of A.4: profile, replay the tour, log out (A.5), dev-only "Start over"
+    SettingsScreen.tsx             part of A.4: profile, replay the tour, log out (A.5), "Save sketch locations", dev-only "Start over"
+    components/SettingsRow.tsx, SettingsToggleRow.tsx
   bouquets/                        later (task 3)
 src/ui/                     shared building blocks with no feature knowledge:
                             PaperCard + CrimpEdge (crimped paper), PillButton, MonoLabel, BackLink,
@@ -201,13 +206,15 @@ src/ui/                     shared building blocks with no feature knowledge:
                             (a seed with the flower it grows), StatusMessage
                             (loading / error / empty), TabBar, GlowBackground, SpeciesArt, RiseIn,
                             PlaceholderScreen, PaperScreen (paper + glows + header + footer), TextField,
-                            TextLink, HeaderAction, map/FlowerMap + map/FlowerMarker, icons.tsx,
-                            art.ts (bundled art by catalog slug), format.ts (dates and times as UI copy),
-                            useReduceMotion.ts
+                            TextLink, HeaderAction, map/FlowerMap + map/FlowerMarker (zoom-scaled; a bloom is centered on its coordinate, a stem stands on it), icons.tsx,
+                            art.ts (bundled art by catalog slug, and the point of each art that sits on the map coordinate), format.ts (dates and times as UI copy),
+                            useReduceMotion.ts, Avatar (the shared artist avatar)
 src/state/                  AuthProvider + useAuth (status: loading, signedOut, needsName, touring, ready);
                             FlowersProvider + useFlowers / useFlower(id); SeedPacketProvider + useTodaySeedPacket;
+                            PlaceSavingProvider + usePlaceSaving ("Save sketch locations" in Settings);
                             usePhotoSource (signed photo URLs, batched)
-src/data/                   repositories.ts (interfaces), supabase/ (client, rows, repositories, photo storage)
+src/data/                   repositories.ts (interfaces), supabase/ (client, rows, repositories, photo storage),
+                            device/ (device-only settings in AsyncStorage)
 src/domain/                 types.ts, catalog.ts, flowerLifecycle.ts, seedPackets.ts (pure functions, no React)
 src/theme/                  colors.ts, typography.ts, spacing.ts, index.ts
 ```

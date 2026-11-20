@@ -95,3 +95,13 @@ export interface ProfileRepository {
   /** Clears `tourFinishedAt`, so the app shows the tour again. */
   replayTour(): Promise<Profile>;
 }
+
+/**
+ * Settings that belong to this device, not to the account (see data-model.md,
+ * "Device-only settings"). They stay when the user logs out or switches accounts.
+ */
+export interface DevicePreferencesRepository {
+  /** Whether new flowers save where they were planted. Default: true. */
+  getSavePlaces(): Promise<boolean>;
+  setSavePlaces(savePlaces: boolean): Promise<void>;
+}

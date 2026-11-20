@@ -17,10 +17,14 @@ type TextFieldProps = Omit<TextInputProps, "style" | "ref"> & {
   label: string;
   /** Shown under the line and read by screen readers. */
   error?: string | null;
+  /** Read by screen readers when there is no error, for example the field's rules. */
+  hint?: string;
+  /** Turns the line red when the error is shown somewhere else (for example a rule list). */
+  invalid?: boolean;
 };
 
 /** An underlined input with a mono label (A.1b, A.2). */
-const TextField = ({ ref, label, error, ...inputProps }: TextFieldProps) => {
+const TextField = ({ ref, label, error, hint, invalid = false, ...inputProps }: TextFieldProps) => {
   return (
     <View>
       <MonoLabel size="small" style={styles.label}>
@@ -29,10 +33,10 @@ const TextField = ({ ref, label, error, ...inputProps }: TextFieldProps) => {
       <TextInput
         ref={ref}
         accessibilityLabel={label}
-        accessibilityHint={error ?? undefined}
+        accessibilityHint={error ?? hint}
         placeholderTextColor={colors.inkMuted}
         selectionColor={colors.ink}
-        style={[styles.input, error ? styles.inputError : null]}
+        style={[styles.input, error || invalid ? styles.inputError : null]}
         {...inputProps}
       />
       {error ? (
