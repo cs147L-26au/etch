@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...textStyles.control,
-    fontSize: 12,
+    fontSize: 14,
   },
   marker: {
     height: 6,

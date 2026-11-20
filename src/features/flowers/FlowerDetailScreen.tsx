@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   place: {
     ...textStyles.body,
-    fontSize: 17,
+    fontSize: 20,
     color: colors.ink,
   },
   showOnMap: {

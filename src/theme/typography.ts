@@ -19,36 +19,36 @@ export const fonts = {
 } as const;
 
 // Text styles from the design. Mono labels are always uppercase with tracking.
-// Minimum sizes (heuristic evaluation: "the text is small"): body 17 pt like iOS
-// body text, captions 15 pt, mono labels 12 pt or more. Uppercase mono reads
-// smaller than its point size, so labels get less tracking as they grow.
+// Minimum sizes (heuristic evaluation and phone testing: "the text is small"):
+// body 20 pt, prompts 19 pt, captions 17 pt, mono labels 14 pt or more. Uppercase
+// mono reads smaller than its point size, so labels get less tracking as they grow.
 // Every style scales with the system text size (Dynamic Type); see `maxScale`.
 export const textStyles = {
   wordmark: { fontFamily: fonts.serif, fontSize: 40, lineHeight: 42, letterSpacing: -0.5 },
-  screenTitle: { fontFamily: fonts.serif, fontSize: 34, lineHeight: 38 },
+  screenTitle: { fontFamily: fonts.serif, fontSize: 38, lineHeight: 42 },
   display: { fontFamily: fonts.serif, fontSize: 40, lineHeight: 40, letterSpacing: -0.5 },
-  title: { fontFamily: fonts.serif, fontSize: 24, lineHeight: 26 },
-  heading: { fontFamily: fonts.serif, fontSize: 22, lineHeight: 25 },
-  body: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 23 },
-  bodySmall: { fontFamily: fonts.serif, fontSize: 16, lineHeight: 21 },
-  caption: { fontFamily: fonts.serif, fontSize: 15, lineHeight: 20 },
+  title: { fontFamily: fonts.serif, fontSize: 30, lineHeight: 33 },
+  heading: { fontFamily: fonts.serif, fontSize: 27, lineHeight: 31 },
+  body: { fontFamily: fonts.serif, fontSize: 20, lineHeight: 27 },
+  bodySmall: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 25 },
+  caption: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 23 },
   label: {
     fontFamily: fonts.mono,
-    fontSize: 13,
-    letterSpacing: 0.8,
+    fontSize: 15,
+    letterSpacing: 0.7,
     textTransform: "uppercase",
   },
   labelSmall: {
     fontFamily: fonts.mono,
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.6,
     textTransform: "uppercase",
   },
-  /** Buttons, tabs and the Map / List switch: mono, uppercase, 13 pt. */
+  /** Buttons, tabs and the Map / List switch: mono, uppercase, 15 pt. */
   control: {
     fontFamily: fonts.mono,
-    fontSize: 13,
-    letterSpacing: 0.8,
+    fontSize: 15,
+    letterSpacing: 0.7,
     textTransform: "uppercase",
   },
 } as const;

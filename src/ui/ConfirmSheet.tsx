@@ -57,8 +57,8 @@ export default ConfirmSheet;
 const styles = StyleSheet.create({
   title: {
     fontFamily: textStyles.title.fontFamily,
-    fontSize: 26,
-    lineHeight: 30,
+    fontSize: 28,
+    lineHeight: 32,
     color: colors.ink,
   },
   message: {

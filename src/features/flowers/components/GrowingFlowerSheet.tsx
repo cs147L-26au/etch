@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   title: {
     ...textStyles.heading,
     flex: 1,
-    fontSize: 21,
+    fontSize: 23,
     color: colors.ink,
   },
   track: {
