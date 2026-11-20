@@ -1,6 +1,7 @@
 import * as Location from "expo-location";
 import { useCallback, useRef, useState } from "react";
 
+import { placeRepository } from "@/data";
 import type { Coordinates } from "@/domain/types";
 import useLocationPermission, {
   type LocationPermissionStatus,
@@ -32,8 +33,9 @@ const nameOf = (address: Location.LocationGeocodedAddress | undefined): string |
 /**
  * Finds where the user is when they take the inspo photo: location
  * permission (only while using the app), current position, then a place
- * name from reverse geocoding. A denied permission is not an error: the
- * flower is planted without a place.
+ * name. The name comes from map data when it knows the spot ("Lake Lagunita"),
+ * else from the phone's reverse geocoding ("Stanford University"). A denied
+ * permission is not an error: the flower is planted without a place.
  */
 const usePlaceLookup = (): PlaceLookup => {
   const location = useLocationPermission();
@@ -78,8 +80,9 @@ const usePlaceLookup = (): PlaceLookup => {
         return;
       }
 
+      // High: about 10 m, so the name is the spot itself, not the campus around it.
       const position = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
+        accuracy: Location.Accuracy.High,
       });
       const found = {
         latitude: position.coords.latitude,
@@ -88,14 +91,16 @@ const usePlaceLookup = (): PlaceLookup => {
 
       setCoordinates(found);
 
-      try {
-        const [address] = await Location.reverseGeocodeAsync(found);
+      // Both lookups run at once. placeRepository never throws and gives up after a few seconds.
+      const [mapName, geocodedName] = await Promise.all([
+        placeRepository.nameAt(found),
+        Location.reverseGeocodeAsync(found)
+          .then(([address]) => nameOf(address))
+          // Coordinates are enough to place the flower on the map.
+          .catch(() => null),
+      ]);
 
-        setPlaceName(nameOf(address));
-      } catch {
-        // Coordinates are enough to place the flower on the map.
-        setPlaceName(null);
-      }
+      setPlaceName(mapName ?? geocodedName);
 
       setStatus("found");
     } catch {
