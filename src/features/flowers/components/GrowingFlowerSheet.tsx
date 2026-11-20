@@ -15,7 +15,7 @@ type GrowingFlowerSheetProps = {
   onDismiss: () => void;
 };
 
-/** "Still growing" card for a locked bud on the map (2.8b). */
+/** "Still growing" card for a locked bud, from the map or the list (2.8b). */
 const GrowingFlowerSheet = ({
   visible,
   placeName,

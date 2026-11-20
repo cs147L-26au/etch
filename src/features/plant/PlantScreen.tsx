@@ -46,7 +46,13 @@ const placeFootnote = (place: PlaceLookup): string | null => {
     case "denied":
     case "failed":
       return "Place not saved";
+    case "off":
+      return "Sketch locations are off";
     case "idle":
+      if (place.permission === "off") {
+        return "Sketch locations are off";
+      }
+
       return place.permission === "declined" ? "Place not saved" : null;
     default:
       return null;

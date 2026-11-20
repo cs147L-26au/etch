@@ -2,28 +2,31 @@ import * as Location from "expo-location";
 import { useEffect, useRef, useState } from "react";
 
 import type { Coordinates } from "@/domain/types";
+import { usePlaceSaving } from "@/state/PlaceSavingProvider";
 import useLocationPermission from "@/state/useLocationPermission";
 
 /**
  * Location for the Sketches map. The first time the map shows, the app asks
  * for permission. With permission, it finds the user's position, so an empty
- * map opens where the user is.
+ * map opens where the user is. With "Save sketch locations" off in Settings, it does neither.
  */
 const useMapLocation = (mapVisible: boolean) => {
   const permission = useLocationPermission();
+  const placeSaving = usePlaceSaving();
+  const savingPlaces = placeSaving.ready && placeSaving.savePlaces;
   const [userCoordinate, setUserCoordinate] = useState<Coordinates | null>(null);
   const asked = useRef(false);
   const { status, request } = permission;
 
   useEffect(() => {
-    if (mapVisible && status === "undetermined" && !asked.current) {
+    if (savingPlaces && mapVisible && status === "undetermined" && !asked.current) {
       asked.current = true;
       void request();
     }
-  }, [mapVisible, status, request]);
+  }, [savingPlaces, mapVisible, status, request]);
 
   useEffect(() => {
-    if (status !== "granted" || userCoordinate) {
+    if (!savingPlaces || status !== "granted" || userCoordinate) {
       return;
     }
 
@@ -52,9 +55,15 @@ const useMapLocation = (mapVisible: boolean) => {
     return () => {
       active = false;
     };
-  }, [status, userCoordinate]);
+  }, [savingPlaces, status, userCoordinate]);
 
-  return { permission, userCoordinate };
+  return {
+    permission,
+    /** "Save sketch locations" is off in Settings. The map then shows a banner, not the permission card. */
+    placesOff: placeSaving.ready && !placeSaving.savePlaces,
+    setSavePlaces: placeSaving.setSavePlaces,
+    userCoordinate: savingPlaces ? userCoordinate : null,
+  };
 };
 
 export default useMapLocation;

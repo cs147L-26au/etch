@@ -10,23 +10,23 @@ import { colors, textStyles } from "@/theme";
 
 type FlowerListRowProps = {
   flower: Flower;
-  categoryName: string | null;
   onPress: () => void;
 };
 
 /** One flower in the Sketches list (2.9). */
-const FlowerListRow = ({ flower, categoryName, onPress }: FlowerListRowProps) => {
+const FlowerListRow = ({ flower, onPress }: FlowerListRowProps) => {
   const growing = isGrowing(flower);
-  const place = flower.placeName ?? "Unnamed place";
-  const meta = `${formatTime(flower.plantedAt)}, ${categoryName ?? "no seed"}`;
+  // Flowers planted with location off have no place name: the row then says "Sketch".
+  const title = flower.placeName ?? "Sketch";
+  const meta = formatTime(flower.plantedAt);
   const status = growing ? "growing" : speciesName(flower.speciesId);
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${place}, ${meta}, ${status}`}
-      accessibilityHint="Opens the flower"
+      accessibilityLabel={`${title}, ${meta}, ${status}`}
+      accessibilityHint={growing ? "Shows when it blooms" : "Opens the flower"}
       style={({ pressed }) => [styles.root, pressed && styles.pressed]}
     >
       <View style={styles.icon}>
@@ -39,7 +39,7 @@ const FlowerListRow = ({ flower, categoryName, onPress }: FlowerListRowProps) =>
         )}
       </View>
       <View style={styles.text}>
-        <Text style={styles.place}>{place}</Text>
+        <Text style={styles.place}>{title}</Text>
         <View style={styles.metaRow}>
           <MonoLabel size="small">{meta}</MonoLabel>
           {growing && (
@@ -50,7 +50,8 @@ const FlowerListRow = ({ flower, categoryName, onPress }: FlowerListRowProps) =>
           )}
         </View>
       </View>
-      <ChevronRightIcon color={colors.inkMuted} />
+      {/* A growing flower does not open a detail screen, so it has no arrow. */}
+      {!growing && <ChevronRightIcon color={colors.inkMuted} />}
     </Pressable>
   );
 };

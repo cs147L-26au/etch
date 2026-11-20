@@ -23,7 +23,7 @@ export const SeedlingIcon = ({ size = 22, color = colors.ink, strokeWidth = 1.6 
 export const PencilIcon = ({ size = 22, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
     <Path d="M4 20l3-1 11-11-2-2L5 17z" />
-    <Path d="M14 6l2 2" />
+    <Path d="M14 8l2 2" />
   </Svg>
 );
 
@@ -100,6 +100,12 @@ export const ChevronLeftIcon = ({ size = 16, color = colors.ink, strokeWidth = 1
   </Svg>
 );
 
+export const PlusIcon = ({ size = 16, color = colors.ink, strokeWidth = 1.8 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
+    <Path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+
 export const ChevronRightIcon = ({ size = 16, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
     <Path d="M9 5l7 7-7 7" />
@@ -126,10 +132,15 @@ export const MapIcon = ({ size = 16, color = colors.ink, strokeWidth = 1.6 }: Ic
   </Svg>
 );
 
-/** A growing bud with a lock, from the Sketches map (2.8). */
-export const GrowingBudIcon = ({ size = 36 }: { size?: number }) => (
+/**
+ * A growing bud with a lock, from the Sketches map (2.8). The map leaves out the stem
+ * (`stem={false}`) so the bud can sit centered on its place. The size stays the same.
+ */
+export const GrowingBudIcon = ({ size = 36, stem = true }: { size?: number; stem?: boolean }) => (
   <Svg width={(size * 24) / 29} height={size} viewBox="0 0 24 29">
-    <Path d="M10 28 C 10 22, 9 18, 10 14" fill="none" stroke={colors.budStem} strokeWidth={1.6} strokeLinecap="round" />
+    {stem && (
+      <Path d="M10 28 C 10 22, 9 18, 10 14" fill="none" stroke={colors.budStem} strokeWidth={1.6} strokeLinecap="round" />
+    )}
     <Path d="M10 15 C 4 13, 4 5, 10 1 C 16 5, 16 13, 10 15 Z" fill={colors.budPetal} stroke={colors.ink} strokeWidth={1.2} />
     <Path d="M10 15 C 8 11, 8 6, 10 1" fill="none" stroke={colors.ink} strokeWidth={0.9} />
     <G transform="translate(13 15)">

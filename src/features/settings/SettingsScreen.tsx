@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/state/AuthProvider";
 import { errorMessage } from "@/state/errors";
+import { usePlaceSaving } from "@/state/PlaceSavingProvider";
 import BackLink from "@/ui/BackLink";
 import ConfirmSheet from "@/ui/ConfirmSheet";
 import MonoLabel from "@/ui/MonoLabel";
@@ -11,13 +12,18 @@ import PaperScreen from "@/ui/PaperScreen";
 import { colors, spacing, textStyles } from "@/theme";
 
 import SettingsRow from "./components/SettingsRow";
+import SettingsToggleRow from "./components/SettingsToggleRow";
 
 type Pending = "logOut" | "startOver" | null;
 
-/** Settings (part of A.4): the account, the tour, log out. Dev builds add a reset for testing. */
+/**
+ * Settings (part of A.4): the account, the tour, log out, and saving sketch locations.
+ * Dev builds add a reset for testing.
+ */
 const SettingsScreen = () => {
   const router = useRouter();
   const { account, profile, replayTour, logOut, deleteAccount } = useAuth();
+  const placeSaving = usePlaceSaving();
   const [pending, setPending] = useState<Pending>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +83,19 @@ const SettingsScreen = () => {
         disabled={busy}
       />
       <SettingsRow label="Log out" onPress={() => setPending("logOut")} />
+
+      <MonoLabel style={styles.section}>Privacy</MonoLabel>
+      <SettingsToggleRow
+        label="Save sketch locations"
+        description={
+          placeSaving.savePlaces
+            ? "Each new sketch keeps the spot where you planted it, so it shows on your map."
+            : "New sketches save without a location. They show in your list, not on the map."
+        }
+        value={placeSaving.savePlaces}
+        onValueChange={(next) => void placeSaving.setSavePlaces(next)}
+        disabled={!placeSaving.ready}
+      />
 
       {__DEV__ && (
         <>
