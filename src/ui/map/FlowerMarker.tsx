@@ -18,8 +18,8 @@ type FlowerMarkerProps = {
   onPress: () => void;
 };
 
-// The bud's stem ends at (10, 28) in its 24 x 29 viewBox (see GrowingBudIcon).
-const budAnchor: ArtAnchor = { x: 10 / 24, y: 28 / 29, aspectRatio: 24 / 29, hasStem: true };
+// The center of the bud's petals, at (10, 8) in its 24 x 29 viewBox (see GrowingBudIcon).
+const budAnchor: ArtAnchor = { x: 10 / 24, y: 8 / 29, aspectRatio: 24 / 29, hasStem: false };
 // Android redraws a custom marker only while `tracksViewChanges` is on. After a resize,
 // keep it on this long, then turn it off again for performance.
 const redrawMs = 300;
@@ -29,24 +29,34 @@ const groundShadowHeight = 4;
 const groundPad = groundShadowHeight / 2;
 
 /**
- * Where the art sits in the marker's frame, and where its anchor point is. The frame is
- * at least 44 x 44 pt so small markers stay easy to tap.
+ * Places the art so that its anchor point is the exact center of the marker's frame.
+ * Both map providers put a marker's center on its coordinate by default, so the anchor
+ * stays on the coordinate at every size, with no offset to update while zooming.
+ * The frame is at least 44 x 44 pt so small markers stay easy to tap.
  */
 const layoutFor = (size: number, anchor: ArtAnchor) => {
   const artWidth = size * anchor.aspectRatio;
-  const frameWidth = Math.max(artWidth, minTouchTarget);
-  const frameHeight = Math.max(size + groundPad, minTouchTarget);
-  const artLeft = (frameWidth - artWidth) / 2;
-  const artTop = frameHeight - groundPad - size;
-  const anchorX = artLeft + anchor.x * artWidth;
-  const anchorY = artTop + anchor.y * size;
+  const anchorInArtX = anchor.x * artWidth;
+  const anchorInArtY = anchor.y * size;
+  const halfWidth = Math.max(anchorInArtX, artWidth - anchorInArtX, minTouchTarget / 2);
+  const halfHeight = Math.max(
+    anchorInArtY,
+    size - anchorInArtY + (anchor.hasStem ? groundPad : 0),
+    minTouchTarget / 2,
+  );
 
-  return { artWidth, frameWidth, frameHeight, artLeft, artTop, anchorX, anchorY };
+  return {
+    artWidth,
+    frameWidth: halfWidth * 2,
+    frameHeight: halfHeight * 2,
+    artLeft: halfWidth - anchorInArtX,
+    artTop: halfHeight - anchorInArtY,
+  };
 };
 
 /**
  * A flower on the map: its species art when bloomed, a locked bud while growing (2.8).
- * A bloom is centered on the flower's coordinate; a stem stands on it.
+ * A bloom or bud is centered on the flower's coordinate; a stem stands on it.
  */
 const FlowerMarker = ({ flower, coordinate, size, justPlanted, onPress }: FlowerMarkerProps) => {
   const growing = isGrowing(flower);
@@ -82,12 +92,9 @@ const FlowerMarker = ({ flower, coordinate, size, justPlanted, onPress }: Flower
     <Marker
       coordinate={coordinate}
       onPress={onPress}
-      // Android and Google Maps use `anchor`; Apple Maps uses `centerOffset`. Both pin the same point.
-      anchor={{ x: layout.anchorX / layout.frameWidth, y: layout.anchorY / layout.frameHeight }}
-      centerOffset={{
-        x: layout.frameWidth / 2 - layout.anchorX,
-        y: layout.frameHeight / 2 - layout.anchorY,
-      }}
+      // The art's anchor point is the frame's center (see layoutFor). `anchor` is for
+      // Android; Apple Maps centers the view on the coordinate without a `centerOffset`.
+      anchor={{ x: 0.5, y: 0.5 }}
       tracksViewChanges={tracksViewChanges}
       accessibilityLabel={label}
       accessibilityRole="button"
@@ -98,15 +105,15 @@ const FlowerMarker = ({ flower, coordinate, size, justPlanted, onPress }: Flower
             style={[
               styles.groundShadow,
               {
-                left: layout.anchorX - groundShadowWidth / 2,
-                top: layout.anchorY - groundShadowHeight / 2,
+                left: layout.frameWidth / 2 - groundShadowWidth / 2,
+                top: layout.frameHeight / 2 - groundShadowHeight / 2,
               },
             ]}
           />
         )}
         <View style={[styles.art, { left: layout.artLeft, top: layout.artTop }]}>
           {growing ? (
-            <GrowingBudIcon size={size} />
+            <GrowingBudIcon size={size} stem={false} />
           ) : (
             <SpeciesArt
               speciesId={flower.speciesId}

@@ -10,16 +10,15 @@ import { colors, textStyles } from "@/theme";
 
 type FlowerListRowProps = {
   flower: Flower;
-  categoryName: string | null;
   onPress: () => void;
 };
 
 /** One flower in the Sketches list (2.9). */
-const FlowerListRow = ({ flower, categoryName, onPress }: FlowerListRowProps) => {
+const FlowerListRow = ({ flower, onPress }: FlowerListRowProps) => {
   const growing = isGrowing(flower);
   // Flowers planted with location off have no place name: the row then says "Sketch".
   const title = flower.placeName ?? "Sketch";
-  const meta = `${formatTime(flower.plantedAt)}, ${categoryName ?? "no seed"}`;
+  const meta = formatTime(flower.plantedAt);
   const status = growing ? "growing" : speciesName(flower.speciesId);
 
   return (
@@ -27,7 +26,7 @@ const FlowerListRow = ({ flower, categoryName, onPress }: FlowerListRowProps) =>
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${meta}, ${status}`}
-      accessibilityHint="Opens the flower"
+      accessibilityHint={growing ? "Shows when it blooms" : "Opens the flower"}
       style={({ pressed }) => [styles.root, pressed && styles.pressed]}
     >
       <View style={styles.icon}>
@@ -51,7 +50,8 @@ const FlowerListRow = ({ flower, categoryName, onPress }: FlowerListRowProps) =>
           )}
         </View>
       </View>
-      <ChevronRightIcon color={colors.inkMuted} />
+      {/* A growing flower does not open a detail screen, so it has no arrow. */}
+      {!growing && <ChevronRightIcon color={colors.inkMuted} />}
     </Pressable>
   );
 };

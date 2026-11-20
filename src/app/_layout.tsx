@@ -8,6 +8,7 @@ import { StyleSheet, View } from "react-native";
 import { backendConfigError } from "@/data";
 import AuthProvider, { useAuth } from "@/state/AuthProvider";
 import FlowersProvider from "@/state/FlowersProvider";
+import PlaceSavingProvider from "@/state/PlaceSavingProvider";
 import SeedPacketProvider from "@/state/SeedPacketProvider";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, fontAssets } from "@/theme";
@@ -120,9 +121,11 @@ const RootLayout = () => {
 
   return (
     <AuthProvider>
-      <DataProviders>
-        <RootStack fontsReady={fontsReady} />
-      </DataProviders>
+      <PlaceSavingProvider>
+        <DataProviders>
+          <RootStack fontsReady={fontsReady} />
+        </DataProviders>
+      </PlaceSavingProvider>
     </AuthProvider>
   );
 };

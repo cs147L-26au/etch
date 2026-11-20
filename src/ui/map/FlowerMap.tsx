@@ -15,6 +15,8 @@ type FlowerMapProps = {
   edgePadding: { top: number; bottom: number };
   /** Where the user is. The map centers here when no flower has a place yet. */
   userCoordinate?: Coordinates | null;
+  /** The blue dot. Off when the user turned off "Save sketch locations". */
+  showsUserLocation?: boolean;
 };
 
 type PlacedFlower = { flower: Flower; coordinate: Coordinates };
@@ -56,6 +58,7 @@ const FlowerMap = ({
   onPressFlower,
   edgePadding,
   userCoordinate = null,
+  showsUserLocation = true,
 }: FlowerMapProps) => {
   const mapRef = useRef<MapView>(null);
 
@@ -109,7 +112,7 @@ const FlowerMap = ({
       initialRegion={initialRegion}
       mapType="mutedStandard"
       userInterfaceStyle="light"
-      showsUserLocation
+      showsUserLocation={showsUserLocation}
       showsPointsOfInterests={false}
       toolbarEnabled={false}
       mapPadding={{ top: edgePadding.top, bottom: edgePadding.bottom, left: 0, right: 0 }}
