@@ -8,11 +8,12 @@ import { colors, spacing, textStyles } from "@/theme";
 type CameraStageProps = {
   cameraRef: RefObject<CameraView | null>;
   permission: PermissionResponse | null;
-  onRequestPermission: () => void;
+  /** Opens the camera explainer, which then shows the system prompt. */
+  onTurnOn: () => void;
 };
 
 /** The live camera inside the active slot, or the permission request. */
-const CameraStage = ({ cameraRef, permission, onRequestPermission }: CameraStageProps) => {
+const CameraStage = ({ cameraRef, permission, onTurnOn }: CameraStageProps) => {
   if (permission?.granted) {
     return <CameraView ref={cameraRef} facing="back" style={StyleSheet.absoluteFill} />;
   }
@@ -25,11 +26,11 @@ const CameraStage = ({ cameraRef, permission, onRequestPermission }: CameraStage
     <View style={styles.permission}>
       <Text style={styles.message}>
         {permission.canAskAgain
-          ? "Etch needs your camera to snap your drawing."
+          ? "Camera is off. Turn it on to snap your drawing, or choose a photo from your library."
           : "Camera access is off. Turn it on in Settings, or choose a photo from your library."}
       </Text>
       {permission.canAskAgain && (
-        <PillButton label="Allow camera" variant="light" size="compact" onPress={onRequestPermission} />
+        <PillButton label="Turn on camera" variant="light" size="compact" onPress={onTurnOn} />
       )}
     </View>
   );

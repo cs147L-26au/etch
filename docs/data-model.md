@@ -173,7 +173,7 @@ src/features/               one folder per product area; a screen + its own comp
     components/PlantActions.tsx    shutter + library, then "Retake both" + "Plant sketch"
     usePlantCapture.ts             slot state machine, camera permission, library fallback
     usePlaceLookup.ts              location permission + position + reverse geocode
-    components/LocationExplainer.tsx  "Pin it where you drew it?" before the system prompt (O.5)
+    components/PermissionSheet.tsx "Turn on camera?" then "Turn on location?", each before its system prompt (O.4, O.5)
   flowers/
     FlowersScreen.tsx              Map / List switch (2.7, 2.8, 2.8b, 2.9)
     FlowerDetailScreen.tsx         detail + delete (2.10, 2.11)
