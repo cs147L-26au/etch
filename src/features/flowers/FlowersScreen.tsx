@@ -18,9 +18,11 @@ import { colors, spacing, textStyles } from "@/theme";
 
 import FlowerMap from "@/ui/map/FlowerMap";
 
+import EmptyFlowers from "./components/EmptyFlowers";
 import FlowerList from "./components/FlowerList";
 import GrowingFlowerSheet from "./components/GrowingFlowerSheet";
 import LocationOffCard from "./components/LocationOffCard";
+import OverlayCard from "./components/OverlayCard";
 import PlantedToast from "./components/PlantedToast";
 import { bloomTiming, growthProgress } from "./growth";
 import useFlowerCategories from "./useFlowerCategories";
@@ -57,11 +59,12 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
   const sections = useFlowerSections(flowers, today);
   const categories = useFlowerCategories(flowers);
   const growingCount = flowers.filter(isGrowing).length;
+  const isEmpty = !loading && !error && flowers.length === 0;
   const focused = useIsFocused();
   const mapLocation = useMapLocation(focused && view === "map");
-  const [locationCardDismissed, setLocationCardDismissed] = useState(false);
-  const showLocationCard =
-    view === "map" && mapLocation.permission.status === "denied" && !locationCardDismissed;
+  const locationOff = mapLocation.permission.status === "denied";
+  // On the map, the location card comes first. It keeps "Plant sketch" so the user can still plant.
+  const showEmptyCard = isEmpty && (view === "list" || !locationOff);
 
   useEffect(() => {
     setToastFor(plantedFlowerId);
@@ -94,6 +97,9 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
   // the "Plant sketch" button; the map keeps no bottom padding so Apple's logo
   // and Legal link sit in the bottom-left corner.
   const listBottomInset = plantButtonSpace;
+  const overlayInset = { top: topInset, bottom: plantButtonSpace };
+  const plantFlower = () =>
+    router.push(nextSeedId ? { pathname: "/plant", params: { seedId: nextSeedId } } : "/plant");
 
   const renderContent = () => {
     if (loading && flowers.length === 0) {
@@ -104,17 +110,15 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
       return <StatusMessage kind="error" message={error} onRetry={reload} />;
     }
 
-    if (view === "list" && flowers.length === 0) {
-      return (
-        <StatusMessage
-          kind="empty"
-          title="No sketches yet"
-          message="Open today's packet on Home, then plant your first sketch."
-        />
-      );
-    }
-
     if (view === "list") {
+      if (isEmpty) {
+        return (
+          <OverlayCard contentInset={overlayInset}>
+            <EmptyFlowers onPlant={plantFlower} />
+          </OverlayCard>
+        );
+      }
+
       return (
         <FlowerList
           sections={sections}
@@ -126,14 +130,31 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
     }
 
     return (
-      <FlowerMap
-        flowers={flowers}
-        focusFlowerId={focusFlowerId ?? plantedFlowerId}
-        justPlantedFlowerId={plantedFlowerId}
-        onPressFlower={onPressMapFlower}
-        edgePadding={{ top: topInset, bottom: 0 }}
-        userCoordinate={mapLocation.userCoordinate}
-      />
+      <>
+        <FlowerMap
+          flowers={flowers}
+          focusFlowerId={focusFlowerId ?? plantedFlowerId}
+          justPlantedFlowerId={plantedFlowerId}
+          onPressFlower={onPressMapFlower}
+          edgePadding={{ top: topInset, bottom: 0 }}
+          userCoordinate={mapLocation.userCoordinate}
+        />
+        {locationOff ? (
+          <OverlayCard contentInset={overlayInset}>
+            <LocationOffCard
+              canAskAgain={mapLocation.permission.canAskAgain}
+              onTurnOn={() => void mapLocation.permission.request()}
+              onShowList={() => setView("list")}
+            />
+          </OverlayCard>
+        ) : (
+          showEmptyCard && (
+            <OverlayCard contentInset={overlayInset}>
+              <EmptyFlowers onPlant={plantFlower} />
+            </OverlayCard>
+          )
+        )}
+      </>
     );
   };
 
@@ -172,25 +193,15 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
         )}
       </View>
 
-      {showLocationCard && (
-        <View style={[styles.locationCard, { bottom: plantButtonSpace }]}>
-          <LocationOffCard
-            canAskAgain={mapLocation.permission.canAskAgain}
-            onTurnOn={() => void mapLocation.permission.request()}
-            onDismiss={() => setLocationCardDismissed(true)}
+      {!showEmptyCard && (
+        <View style={styles.plant}>
+          <PillButton
+            label="Plant sketch"
+            onPress={plantFlower}
+            accessibilityHint="Opens the camera"
           />
         </View>
       )}
-
-      <View style={styles.plant}>
-        <PillButton
-          label="Plant sketch"
-          onPress={() =>
-            router.push(nextSeedId ? { pathname: "/plant", params: { seedId: nextSeedId } } : "/plant")
-          }
-          accessibilityHint="Opens the camera"
-        />
-      </View>
 
       <GrowingFlowerSheet
         visible={growingSheetFlower !== null}
@@ -253,10 +264,5 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 20,
     bottom: spacing.md,
-  },
-  locationCard: {
-    position: "absolute",
-    left: spacing.md,
-    right: spacing.md,
   },
 });

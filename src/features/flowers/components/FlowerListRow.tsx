@@ -17,7 +17,8 @@ type FlowerListRowProps = {
 /** One flower in the Sketches list (2.9). */
 const FlowerListRow = ({ flower, categoryName, onPress }: FlowerListRowProps) => {
   const growing = isGrowing(flower);
-  const place = flower.placeName ?? "Unnamed place";
+  // Flowers planted with location off have no place name: the row then says "Sketch".
+  const title = flower.placeName ?? "Sketch";
   const meta = `${formatTime(flower.plantedAt)}, ${categoryName ?? "no seed"}`;
   const status = growing ? "growing" : speciesName(flower.speciesId);
 
@@ -25,7 +26,7 @@ const FlowerListRow = ({ flower, categoryName, onPress }: FlowerListRowProps) =>
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${place}, ${meta}, ${status}`}
+      accessibilityLabel={`${title}, ${meta}, ${status}`}
       accessibilityHint="Opens the flower"
       style={({ pressed }) => [styles.root, pressed && styles.pressed]}
     >
@@ -39,7 +40,7 @@ const FlowerListRow = ({ flower, categoryName, onPress }: FlowerListRowProps) =>
         )}
       </View>
       <View style={styles.text}>
-        <Text style={styles.place}>{place}</Text>
+        <Text style={styles.place}>{title}</Text>
         <View style={styles.metaRow}>
           <MonoLabel size="small">{meta}</MonoLabel>
           {growing && (

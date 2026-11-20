@@ -177,7 +177,9 @@ src/features/               one folder per product area; a screen + its own comp
     FlowersScreen.tsx              Map / List switch (2.7, 2.8, 2.8b, 2.9)
     FlowerDetailScreen.tsx         detail + delete (2.10, 2.11)
     components/FlowerList.tsx, FlowerListRow.tsx, GrowingFlowerSheet.tsx,
-               PhotoPair.tsx (artwork + inset swap), StoredPhoto.tsx, PlantedToast.tsx
+               PhotoPair.tsx (artwork + inset swap), StoredPhoto.tsx, PlantedToast.tsx,
+               OverlayCard.tsx (card over the map or the empty list),
+               EmptyFlowers.tsx ("No sketches yet"), LocationOffCard.tsx (the map needs location)
     useFlowerSections.ts           groups flowers by day for the list ("Today", "Yesterday", dates)
     useFlowerCategories.ts         each flower's seed category ("Texture"), via the seeds it grew from
     growth.ts                      growth progress and bloom timing for growing flowers
@@ -201,8 +203,8 @@ src/ui/                     shared building blocks with no feature knowledge:
                             (a seed with the flower it grows), StatusMessage
                             (loading / error / empty), TabBar, GlowBackground, SpeciesArt, RiseIn,
                             PlaceholderScreen, PaperScreen (paper + glows + header + footer), TextField,
-                            TextLink, HeaderAction, map/FlowerMap + map/FlowerMarker, icons.tsx,
-                            art.ts (bundled art by catalog slug), format.ts (dates and times as UI copy),
+                            TextLink, HeaderAction, map/FlowerMap + map/FlowerMarker (zoom-scaled; a bloom is centered on its coordinate, a stem stands on it), icons.tsx,
+                            art.ts (bundled art by catalog slug, and the point of each art that sits on the map coordinate), format.ts (dates and times as UI copy),
                             useReduceMotion.ts
 src/state/                  AuthProvider + useAuth (status: loading, signedOut, needsName, touring, ready);
                             FlowersProvider + useFlowers / useFlower(id); SeedPacketProvider + useTodaySeedPacket;

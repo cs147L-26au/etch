@@ -19,6 +19,20 @@ type FlowerMapProps = {
 
 type PlacedFlower = { flower: Flower; coordinate: Coordinates };
 
+// Marker size follows the zoom: about 56 pt at street level, smaller when zoomed out,
+// larger when zoomed in, within limits so pins stay tappable and do not cover the map.
+const markerSize = { atReferenceZoom: 56, referenceZoom: 14, growthPerZoom: 0.4, min: 24, max: 96, step: 4 };
+
+const markerSizeFor = (region: Region) => {
+  const zoom = Math.log2(360 / region.longitudeDelta);
+  const size =
+    markerSize.atReferenceZoom * 2 ** ((zoom - markerSize.referenceZoom) * markerSize.growthPerZoom);
+  const clamped = Math.min(markerSize.max, Math.max(markerSize.min, size));
+
+  // Steps, so markers redraw a few times during a pinch instead of on every frame.
+  return Math.round(clamped / markerSize.step) * markerSize.step;
+};
+
 // Stanford campus, where the team and testers are. Used when no flower has a
 // place yet and the app does not know where the user is.
 const fallbackRegion: Region = {
@@ -64,6 +78,8 @@ const FlowerMap = ({
     return userCoordinate ? regionAround(userCoordinate) : fallbackRegion;
   });
 
+  const [size, setSize] = useState(() => markerSizeFor(initialRegion));
+
   // The user's position often arrives after the map. With no flowers to show, go there.
   const hasPlacedFlowers = placed.length > 0;
   const userLatitude = userCoordinate?.latitude;
@@ -98,12 +114,14 @@ const FlowerMap = ({
       toolbarEnabled={false}
       mapPadding={{ top: edgePadding.top, bottom: edgePadding.bottom, left: 0, right: 0 }}
       accessibilityLabel="Map of your flowers"
+      onRegionChange={(region) => setSize(markerSizeFor(region))}
     >
       {placed.map(({ flower, coordinate }) => (
         <FlowerMarker
           key={flower.id}
           flower={flower}
           coordinate={coordinate}
+          size={size}
           justPlanted={flower.id === justPlantedFlowerId}
           onPress={() => onPressFlower(flower)}
         />
