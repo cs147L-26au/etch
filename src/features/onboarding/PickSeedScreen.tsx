@@ -6,11 +6,11 @@ import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
 import BackLink from "@/ui/BackLink";
 import HeaderAction from "@/ui/HeaderAction";
 import PaperScreen from "@/ui/PaperScreen";
+import SeedPromptCard from "@/ui/SeedPromptCard";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, spacing, textStyles } from "@/theme";
 
 import StepHeader from "./components/StepHeader";
-import TourSeedCard from "./components/TourSeedCard";
 import useFinishTour from "./useFinishTour";
 
 const tilts = [-0.6, 0.5, -0.4];
@@ -35,12 +35,13 @@ const PickSeedScreen = () => {
 
       return prompt
         ? [
-            <TourSeedCard
+            <SeedPromptCard
               key={seed.id}
               seed={seed}
               prompt={prompt}
               tilt={tilts[index % tilts.length]}
               onPress={() => router.push({ pathname: "/onboarding/draw", params: { seedId: seed.id } })}
+              accessibilityHint="Picks this seed for your first flower"
             />,
           ]
         : [];

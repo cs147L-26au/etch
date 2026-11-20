@@ -9,11 +9,11 @@ import HeaderAction from "@/ui/HeaderAction";
 import { ChevronRightIcon, PencilIcon } from "@/ui/icons";
 import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
+import SeedPromptCard from "@/ui/SeedPromptCard";
 import TextLink from "@/ui/TextLink";
 import { colors, spacing, textStyles } from "@/theme";
 
 import StepHeader from "./components/StepHeader";
-import TourSeedCard from "./components/TourSeedCard";
 import useFinishTour from "./useFinishTour";
 
 type DrawItScreenProps = {
@@ -59,7 +59,7 @@ const DrawItScreen = ({ seedId }: DrawItScreenProps) => {
       <Text style={styles.lede}>Look around and sketch what you find. There's no timer.</Text>
       {seed && prompt && (
         <View style={styles.seed}>
-          <TourSeedCard seed={seed} prompt={prompt} tilt={-0.6} />
+          <SeedPromptCard seed={seed} prompt={prompt} tilt={-0.6} />
         </View>
       )}
       <View style={styles.note}>

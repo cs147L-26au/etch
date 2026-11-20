@@ -80,6 +80,13 @@ export const CheckIcon = ({ size = 16, color = colors.ink, strokeWidth = 2 }: Ic
   </Svg>
 );
 
+export const TimerIcon = ({ size = 22, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
+    <Circle cx="12" cy="13.5" r="7.5" />
+    <Path d="M12 9.5v4l2.5 1.5M10 2.5h4" />
+  </Svg>
+);
+
 export const LockIcon = ({ size = 14, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
     <Rect x="5" y="11" width="14" height="9" rx="1.5" />

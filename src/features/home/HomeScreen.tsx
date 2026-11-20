@@ -43,8 +43,8 @@ const HomeScreen = () => {
     }
   };
 
-  const plantFrom = (seedId: string) =>
-    router.push({ pathname: "/plant", params: { seedId } });
+  const drawFrom = (seedId: string) =>
+    router.push({ pathname: "/draw", params: { seedId } });
 
   const renderBody = () => {
     if (home.loading && home.packet === null) {
@@ -76,7 +76,7 @@ const HomeScreen = () => {
             <SeedCard
               item={item}
               tilt={cardTilts[index % cardTilts.length]}
-              onPress={() => plantFrom(item.seed.id)}
+              onPress={() => drawFrom(item.seed.id)}
             />
           </RiseIn>
         ))}

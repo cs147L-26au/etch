@@ -79,6 +79,7 @@ const RootStack = ({ fontsReady }: { fontsReady: boolean }) => {
         </Stack.Protected>
         <Stack.Protected guard={status === "ready"}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="draw" />
           <Stack.Screen
             name="plant"
             options={{

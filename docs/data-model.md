@@ -165,6 +165,7 @@ src/features/               one folder per product area; a screen + its own comp
     components/WeeklyPresentCard.tsx  static for now (the bouquet comes with task 3)
     useHomeSeeds.ts                today's packet + which seeds have a flower planted today
   plant/
+    DrawScreen.tsx                 "Draw it on paper": the picked seed, then "I've drawn it" opens PlantScreen
     PlantScreen.tsx                "Snap both" layout + wiring (2.2 to 2.6)
     components/CameraStage.tsx     the live CameraView, or the camera permission request
     components/CaptureSlot.tsx     one slot (active / waiting / taken, retake)
@@ -189,14 +190,15 @@ src/features/               one folder per product area; a screen + its own comp
   onboarding/
     TourStartScreen.tsx (O.1), PickSeedScreen.tsx (O.2), DrawItScreen.tsx (O.3),
     PlantedScreen.tsx (O.6), ShareScreen.tsx (O.7); O.4 and O.5 reuse PlantScreen with a `tour` prop
-    components/StepHeader.tsx, TourSeedCard.tsx
+    components/StepHeader.tsx
     useFinishTour.ts               "Skip tour" and "Go to Home"
   settings/
     SettingsScreen.tsx             part of A.4: profile, replay the tour, log out (A.5), dev-only "Start over"
   bouquets/                        later (task 3)
 src/ui/                     shared building blocks with no feature knowledge:
                             PaperCard + CrimpEdge (crimped paper), PillButton, MonoLabel, BackLink,
-                            BottomSheet, ConfirmSheet, SegmentedControl (Map / List), StatusMessage
+                            BottomSheet, ConfirmSheet, SegmentedControl (Map / List), SeedPromptCard
+                            (a seed with the flower it grows), StatusMessage
                             (loading / error / empty), TabBar, GlowBackground, SpeciesArt, RiseIn,
                             PlaceholderScreen, PaperScreen (paper + glows + header + footer), TextField,
                             TextLink, HeaderAction, map/FlowerMap + map/FlowerMarker, icons.tsx,
