@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { daysBetween } from "@/domain/dates";
-import { useAuth } from "@/state/AuthProvider";
 import { formatDaysAhead, formatShortDate, formatWeekday } from "@/ui/format";
 import GlowBackground from "@/ui/GlowBackground";
 import MonoLabel from "@/ui/MonoLabel";
@@ -26,7 +25,6 @@ const HomeScreen = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const home = useHomeSeeds();
-  const { profile } = useAuth();
   const [justOpened, setJustOpened] = useState(false);
   const [openError, setOpenError] = useState<string | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -92,7 +90,6 @@ const HomeScreen = () => {
       >
         <HomeHeader
           dateLabel={todayLabel}
-          initial={(profile?.displayName.trim()[0] ?? "").toUpperCase()}
           onOpenAbout={() => setAboutOpen(true)}
           onOpenSettings={() => router.push("/settings")}
         />

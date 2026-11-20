@@ -18,6 +18,11 @@ export const promptExampleArt: Record<PromptCategoryId, ImageSourcePropType> = {
   color: require("../../assets/prompts/color-example.jpg"),
 };
 
+// The same avatar for every user (Home header).
+export const avatarArt = {
+  artist: require("../../assets/avatars/artist-avatar.png") as ImageSourcePropType,
+};
+
 export const textureArt = {
   kraft: require("../../assets/textures/kraft.png") as ImageSourcePropType,
 };

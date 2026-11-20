@@ -159,7 +159,8 @@ src/app/                    routes only (thin; see the example below)
 src/features/               one folder per product area; a screen + its own components and hooks
   home/
     HomeScreen.tsx                 layout + wiring for H.0 / H.1 / H.2
-    components/HomeHeader.tsx      wordmark, date, settings button
+    components/HomeHeader.tsx      wordmark (opens AboutEtchCard), date, settings button
+    components/AboutEtchCard.tsx   "Why etch?" note card that spins out of the wordmark
     components/SeedPacket.tsx      kraft packet + tear animation
     components/SeedCard.tsx        one seed (prompt, number, example image, "Planted today" state)
     components/WeeklyPresentCard.tsx  static for now (the bouquet comes with task 3)
@@ -203,7 +204,7 @@ src/ui/                     shared building blocks with no feature knowledge:
                             PlaceholderScreen, PaperScreen (paper + glows + header + footer), TextField,
                             TextLink, HeaderAction, map/FlowerMap + map/FlowerMarker, icons.tsx,
                             art.ts (bundled art by catalog slug), format.ts (dates and times as UI copy),
-                            useReduceMotion.ts
+                            useReduceMotion.ts, Avatar (the shared artist avatar)
 src/state/                  AuthProvider + useAuth (status: loading, signedOut, needsName, touring, ready);
                             FlowersProvider + useFlowers / useFlower(id); SeedPacketProvider + useTodaySeedPacket;
                             usePhotoSource (signed photo URLs, batched)
