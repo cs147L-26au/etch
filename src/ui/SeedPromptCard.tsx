@@ -29,7 +29,7 @@ const SeedPromptCard = ({
 }: SeedPromptCardProps) => {
   const category = promptCategories[prompt.categoryId];
   const species = category.defaultSpeciesId;
-  const label = `${category.displayName} seed, ${formatSeedNumber(seed.number)}. ${prompt.body} Grows a ${speciesName(species).toLowerCase()}.`;
+  const label = `${formatSeedNumber(seed.number)}, ${category.displayName}. ${prompt.body} Grows a ${speciesName(species).toLowerCase()}.`;
 
   const card = (
     <PaperCard tilt={tilt} contentStyle={styles.content}>

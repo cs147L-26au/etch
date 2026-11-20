@@ -78,7 +78,7 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
   const prompt = seed ? getPrompt(seed.promptId) : undefined;
   const subtitle =
     seed && prompt
-      ? `Seed ${formatSeedNumber(seed.number)}, ${promptCategories[prompt.categoryId].displayName}`
+      ? `${formatSeedNumber(seed.number)}, ${promptCategories[prompt.categoryId].displayName}`
       : "No seed";
 
   const slotState = (slot: CaptureSlotId): CaptureSlotState => {

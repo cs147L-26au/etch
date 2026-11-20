@@ -58,7 +58,7 @@ const SeedCard = ({ item, tilt, onPress }: SeedCardProps) => {
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${categoryName} seed, ${formatSeedNumber(seed.number)}. ${prompt.body}`}
+      accessibilityLabel={`${formatSeedNumber(seed.number)}, ${categoryName}. ${prompt.body}`}
       accessibilityHint="Opens the drawing step for this seed"
       style={({ pressed }) => pressed && styles.pressed}
     >
