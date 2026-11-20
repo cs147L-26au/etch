@@ -1,6 +1,6 @@
 import { SectionList, StyleSheet, View } from "react-native";
 
-import type { Flower, FlowerId } from "@/domain/types";
+import type { Flower } from "@/domain/types";
 import MonoLabel from "@/ui/MonoLabel";
 import { spacing } from "@/theme";
 
@@ -10,13 +10,12 @@ import FlowerListRow from "./FlowerListRow";
 
 type FlowerListProps = {
   sections: FlowerSection[];
-  categories: Map<FlowerId, string | null>;
   onPressFlower: (flower: Flower) => void;
   contentInset: { top: number; bottom: number };
 };
 
 /** The Sketches list, grouped by day (2.9). */
-const FlowerList = ({ sections, categories, onPressFlower, contentInset }: FlowerListProps) => (
+const FlowerList = ({ sections, onPressFlower, contentInset }: FlowerListProps) => (
   <SectionList
     sections={sections}
     keyExtractor={(flower) => flower.id}
@@ -33,7 +32,6 @@ const FlowerList = ({ sections, categories, onPressFlower, contentInset }: Flowe
     renderItem={({ item }) => (
       <FlowerListRow
         flower={item}
-        categoryName={categories.get(item.id) ?? null}
         onPress={() => onPressFlower(item)}
       />
     )}

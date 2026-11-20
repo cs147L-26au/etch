@@ -1,7 +1,9 @@
 // The one place that picks the storage implementation (Supabase).
 // Screens and hooks import from "@/data", never from "./supabase" directly.
+import { createAsyncStorageDevicePreferences } from "./device/asyncStorageDevicePreferences";
 import type {
   AuthRepository,
+  DevicePreferencesRepository,
   FlowerRepository,
   PhotoRepository,
   ProfileRepository,
@@ -22,10 +24,12 @@ export const profileRepository: ProfileRepository = createSupabaseProfileReposit
 export const flowerRepository: FlowerRepository = createSupabaseFlowerRepository();
 export const seedPacketRepository: SeedPacketRepository = createSupabaseSeedPacketRepository();
 export const photoRepository: PhotoRepository = createPhotoRepository();
+export const devicePreferences: DevicePreferencesRepository = createAsyncStorageDevicePreferences();
 
 export type {
   AuthRepository,
   CapturedPhoto,
+  DevicePreferencesRepository,
   EmailCredentials,
   FlowerRepository,
   IssuedSeedPacket,

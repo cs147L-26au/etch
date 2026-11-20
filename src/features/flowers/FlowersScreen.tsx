@@ -1,6 +1,6 @@
 import { useIsFocused, useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Animated, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { localDateOf } from "@/domain/dates";
@@ -10,20 +10,23 @@ import { useFlowers } from "@/state/FlowersProvider";
 import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
 import { formatDayHeading } from "@/ui/format";
 import GlowBackground from "@/ui/GlowBackground";
-import { LockIcon } from "@/ui/icons";
+import { PlusIcon } from "@/ui/icons";
 import PillButton from "@/ui/PillButton";
 import SegmentedControl from "@/ui/SegmentedControl";
 import StatusMessage from "@/ui/StatusMessage";
+import useReduceMotion from "@/ui/useReduceMotion";
 import { colors, spacing, textStyles } from "@/theme";
 
 import FlowerMap from "@/ui/map/FlowerMap";
 
+import EmptyFlowers from "./components/EmptyFlowers";
 import FlowerList from "./components/FlowerList";
 import GrowingFlowerSheet from "./components/GrowingFlowerSheet";
 import LocationOffCard from "./components/LocationOffCard";
+import PlacesOffBanner from "./components/PlacesOffBanner";
+import OverlayCard from "./components/OverlayCard";
 import PlantedToast from "./components/PlantedToast";
 import { bloomTiming, growthProgress } from "./growth";
-import useFlowerCategories from "./useFlowerCategories";
 import useFlowerSections from "./useFlowerSections";
 import useMapLocation from "./useMapLocation";
 
@@ -41,7 +44,8 @@ const viewOptions: { value: FlowersView; label: string }[] = [
   { value: "list", label: "List" },
 ];
 
-const headerHeight = 112;
+// The header's height before it is measured: the title row only.
+const headerHeightBeforeLayout = 72;
 // Room the "Plant sketch" button takes at the bottom of the screen, with its margin.
 const plantButtonSpace = 80;
 
@@ -52,28 +56,51 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
   const { flowers, loading, error, reload } = useFlowers();
   const { today, seeds } = useTodaySeedPacket();
   const [view, setView] = useState<FlowersView>("map");
+  // The header floats over the content. Its measured height (with the safe area, and the
+  // toast or banner when they show) is where the content starts, so there is no gap.
+  const [headerHeight, setHeaderHeight] = useState<number | null>(null);
+  const reduceMotion = useReduceMotion();
+  // Eases the list to its new top when the header changes height (toast or banner).
+  const listShift = useRef(new Animated.Value(0)).current;
   const [toastFor, setToastFor] = useState<FlowerId | null>(plantedFlowerId);
+  // The sheet keeps its last flower after closing, so its text stays put while it fades out.
   const [growingSheetFlower, setGrowingSheetFlower] = useState<Flower | null>(null);
+  const [growingSheetOpen, setGrowingSheetOpen] = useState(false);
   const sections = useFlowerSections(flowers, today);
-  const categories = useFlowerCategories(flowers);
-  const growingCount = flowers.filter(isGrowing).length;
+  const isEmpty = !loading && !error && flowers.length === 0;
   const focused = useIsFocused();
   const mapLocation = useMapLocation(focused && view === "map");
-  const [locationCardDismissed, setLocationCardDismissed] = useState(false);
-  const showLocationCard =
-    view === "map" && mapLocation.permission.status === "denied" && !locationCardDismissed;
+  // "Save sketch locations" off in Settings is the user's choice: a line under the title, the map stays usable.
+  // The system permission off: a card, because the map cannot show where the user is.
+  const showPlacesBanner = view === "map" && mapLocation.placesOff;
+  const permissionOff = !mapLocation.placesOff && mapLocation.permission.status === "denied";
+  // On the map, the location card comes first. It keeps "Plant sketch" so the user can still plant.
+  const showEmptyCard = isEmpty && (view === "list" || !permissionOff);
 
   useEffect(() => {
     setToastFor(plantedFlowerId);
   }, [plantedFlowerId]);
 
-  useEffect(() => {
-    if (focusFlowerId || plantedFlowerId) {
-      setView("map");
-    }
-  }, [focusFlowerId, plantedFlowerId]);
+  // After planting, show the new flower where it is: on the map if it has a place,
+  // otherwise in the list (location was off, so it has no pin).
+  const plantedHasPlace = flowers.some(
+    (flower) => flower.id === plantedFlowerId && flower.coordinates !== null,
+  );
 
-  const hideToast = useCallback(() => setToastFor(null), []);
+  useEffect(() => {
+    if (focusFlowerId) {
+      setView("map");
+    } else if (plantedFlowerId) {
+      setView(plantedHasPlace ? "map" : "list");
+    }
+  }, [focusFlowerId, plantedFlowerId, plantedHasPlace]);
+
+  // Clear the route param too. Otherwise the toast shows again each time this screen
+  // remounts (for example after a reload), because the tab keeps its last params.
+  const hideToast = useCallback(() => {
+    setToastFor(null);
+    router.setParams({ plantedFlowerId: undefined });
+  }, [router]);
 
   // "Plant sketch" uses today's first seed that has no flower yet.
   const nextSeedId = useMemo(() => {
@@ -85,15 +112,24 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
   const openFlower = (flower: Flower) =>
     router.push({ pathname: "/flower/[flowerId]", params: { flowerId: flower.id } });
 
-  const onPressMapFlower = (flower: Flower) =>
-    isGrowing(flower) ? setGrowingSheetFlower(flower) : openFlower(flower);
+  const openGrowingSheet = (flower: Flower) => {
+    setGrowingSheetFlower(flower);
+    setGrowingSheetOpen(true);
+  };
 
-  const topInset = insets.top + headerHeight;
+  // A growing flower is locked on the map and in the list: it shows when it blooms instead.
+  const onPressFlower = (flower: Flower) =>
+    isGrowing(flower) ? openGrowingSheet(flower) : openFlower(flower);
+
+  const topInset = headerHeight ?? insets.top + headerHeightBeforeLayout;
   // The tab bar sits below this screen (not over it), so the screen's bottom edge
   // is already the top of the tab bar on every device. The list leaves room for
   // the "Plant sketch" button; the map keeps no bottom padding so Apple's logo
   // and Legal link sit in the bottom-left corner.
   const listBottomInset = plantButtonSpace;
+  const overlayInset = { top: topInset, bottom: plantButtonSpace };
+  const plantFlower = () =>
+    router.push(nextSeedId ? { pathname: "/plant", params: { seedId: nextSeedId } } : "/plant");
 
   const renderContent = () => {
     if (loading && flowers.length === 0) {
@@ -104,36 +140,52 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
       return <StatusMessage kind="error" message={error} onRetry={reload} />;
     }
 
-    if (view === "list" && flowers.length === 0) {
-      return (
-        <StatusMessage
-          kind="empty"
-          title="No sketches yet"
-          message="Open today's packet on Home, then plant your first sketch."
-        />
-      );
-    }
-
     if (view === "list") {
+      if (isEmpty) {
+        return (
+          <OverlayCard contentInset={overlayInset}>
+            <EmptyFlowers onPlant={plantFlower} />
+          </OverlayCard>
+        );
+      }
+
       return (
         <FlowerList
           sections={sections}
-          categories={categories}
-          onPressFlower={openFlower}
+          onPressFlower={onPressFlower}
           contentInset={{ top: topInset, bottom: listBottomInset }}
         />
       );
     }
 
     return (
-      <FlowerMap
-        flowers={flowers}
-        focusFlowerId={focusFlowerId ?? plantedFlowerId}
-        justPlantedFlowerId={plantedFlowerId}
-        onPressFlower={onPressMapFlower}
-        edgePadding={{ top: topInset, bottom: 0 }}
-        userCoordinate={mapLocation.userCoordinate}
-      />
+      <>
+        <FlowerMap
+          flowers={flowers}
+          focusFlowerId={focusFlowerId ?? plantedFlowerId}
+          justPlantedFlowerId={plantedFlowerId}
+          onPressFlower={onPressFlower}
+          edgePadding={{ top: topInset, bottom: 0 }}
+          userCoordinate={mapLocation.userCoordinate}
+          showsUserLocation={!mapLocation.placesOff}
+        />
+        {permissionOff ? (
+          <OverlayCard contentInset={overlayInset}>
+            <LocationOffCard
+              canAskAgain={mapLocation.permission.canAskAgain}
+              // Shows the system prompt. iOS allows it only once, so after a "Don't Allow" this opens Settings.
+              onUpdateSettings={() => void mapLocation.permission.request()}
+              onShowList={() => setView("list")}
+            />
+          </OverlayCard>
+        ) : (
+          showEmptyCard && (
+            <OverlayCard contentInset={overlayInset}>
+              <EmptyFlowers onPlant={plantFlower} />
+            </OverlayCard>
+          )
+        )}
+      </>
     );
   };
 
@@ -142,9 +194,29 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
   return (
     <View style={styles.root}>
       <GlowBackground />
-      <View style={styles.content}>{renderContent()}</View>
+      <Animated.View
+        style={[styles.content, view === "list" && { transform: [{ translateY: listShift }] }]}
+      >
+        {renderContent()}
+      </Animated.View>
 
-      <View style={[styles.header, { paddingTop: insets.top + spacing.xs }]} pointerEvents="box-none">
+      <View
+        style={[styles.header, { paddingTop: insets.top + spacing.xs }]}
+        pointerEvents="box-none"
+        onLayout={(event) => {
+          const next = event.nativeEvent.layout.height;
+
+          // The toast or banner came or went, so the list's top padding changes at once.
+          // Offset the list by the difference, then slide it to its new place. Only the
+          // list moves: animating every layout change (LayoutAnimation) crashes the map.
+          if (headerHeight !== null && next !== headerHeight && !reduceMotion) {
+            listShift.setValue(headerHeight - next);
+            Animated.timing(listShift, { toValue: 0, duration: 250, useNativeDriver: true }).start();
+          }
+
+          setHeaderHeight(next);
+        }}
+      >
         <View style={styles.titleRow}>
           <Text accessibilityRole="header" style={styles.title}>
             Sketches
@@ -161,39 +233,27 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
             <PlantedToast onHidden={hideToast} />
           </View>
         ) : (
-          growingCount > 0 && (
-            <View style={styles.statusRow}>
-              <LockIcon size={14} />
-              <Text style={styles.status}>
-                {`${growingCount} growing. They bloom in your weekly present.`}
-              </Text>
+          showPlacesBanner && (
+            <View style={styles.banner}>
+              <PlacesOffBanner onTurnOn={() => void mapLocation.setSavePlaces(true)} />
             </View>
           )
         )}
       </View>
 
-      {showLocationCard && (
-        <View style={[styles.locationCard, { bottom: plantButtonSpace }]}>
-          <LocationOffCard
-            canAskAgain={mapLocation.permission.canAskAgain}
-            onTurnOn={() => void mapLocation.permission.request()}
-            onDismiss={() => setLocationCardDismissed(true)}
+      {!showEmptyCard && (
+        <View style={styles.plant}>
+          <PillButton
+            label="Plant sketch"
+            icon={<PlusIcon color={colors.cream} />}
+            onPress={plantFlower}
+            accessibilityHint="Opens the camera"
           />
         </View>
       )}
 
-      <View style={styles.plant}>
-        <PillButton
-          label="Plant sketch"
-          onPress={() =>
-            router.push(nextSeedId ? { pathname: "/plant", params: { seedId: nextSeedId } } : "/plant")
-          }
-          accessibilityHint="Opens the camera"
-        />
-      </View>
-
       <GrowingFlowerSheet
-        visible={growingSheetFlower !== null}
+        visible={growingSheetOpen}
         placeName={growingSheetFlower?.placeName ?? "This flower"}
         plantedLabel={
           growingSheetFlower
@@ -202,7 +262,7 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
         }
         bloomWeekday={sheetTiming?.weekday ?? ""}
         progress={growingSheetFlower ? growthProgress(growingSheetFlower, today) : 0}
-        onDismiss={() => setGrowingSheetFlower(null)}
+        onDismiss={() => setGrowingSheetOpen(false)}
       />
     </View>
   );
@@ -235,28 +295,15 @@ const styles = StyleSheet.create({
     ...textStyles.screenTitle,
     color: colors.ink,
   },
-  statusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    marginTop: spacing.sm,
-  },
-  status: {
-    ...textStyles.bodySmall,
-    flexShrink: 1,
-    color: colors.ink,
-  },
   toast: {
     marginTop: spacing.sm,
+  },
+  banner: {
+    marginTop: spacing.xxs,
   },
   plant: {
     position: "absolute",
     right: 20,
     bottom: spacing.md,
-  },
-  locationCard: {
-    position: "absolute",
-    left: spacing.md,
-    right: spacing.md,
   },
 });

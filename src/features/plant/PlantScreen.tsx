@@ -10,6 +10,7 @@ import { formatSeedNumber } from "@/domain/seedPackets";
 import type { FlowerId, SeedId } from "@/domain/types";
 import { errorMessage } from "@/state/errors";
 import { useFlowers } from "@/state/FlowersProvider";
+import { usePlaceSaving } from "@/state/PlaceSavingProvider";
 import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
 import { CloseIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
@@ -46,7 +47,13 @@ const placeFootnote = (place: PlaceLookup): string | null => {
     case "denied":
     case "failed":
       return "Place not saved";
+    case "off":
+      return "Sketch locations are off";
     case "idle":
+      if (place.permission === "off") {
+        return "Sketch locations are off";
+      }
+
       return place.permission === "declined" ? "Place not saved" : null;
     default:
       return null;
@@ -80,6 +87,8 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
   // treats that permission as off.
   const [permissionSheet, setPermissionSheet] = useState<PermissionKind | null>(null);
   const sheetShown = useRef(false);
+  // Location reads as "off" until the "Save sketch locations" choice loads, so wait for it.
+  const { ready: placeSavingReady } = usePlaceSaving();
   const needsCamera =
     cameraPermission !== null &&
     cameraPermission.status === "undetermined" &&
@@ -87,15 +96,21 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
   const needsLocation = place.permission === "undetermined";
   const afterCamera = (): PermissionKind | null => (needsLocation ? "location" : null);
 
-  // Opens once, when both permissions are known.
+  // Opens once, when both permissions are known. With "Save sketch locations" off,
+  // only the camera is asked.
   useEffect(() => {
-    if (sheetShown.current || cameraPermission === null || place.permission === "checking") {
+    if (
+      sheetShown.current ||
+      cameraPermission === null ||
+      !placeSavingReady ||
+      place.permission === "checking"
+    ) {
       return;
     }
 
     sheetShown.current = true;
     setPermissionSheet(needsCamera ? "camera" : needsLocation ? "location" : null);
-  }, [cameraPermission, place.permission, needsCamera, needsLocation]);
+  }, [cameraPermission, placeSavingReady, place.permission, needsCamera, needsLocation]);
 
   const allowPermission = async () => {
     if (permissionSheet === "camera") {

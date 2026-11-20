@@ -23,7 +23,7 @@ export const SeedlingIcon = ({ size = 22, color = colors.ink, strokeWidth = 1.6 
 export const PencilIcon = ({ size = 22, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
     <Path d="M4 20l3-1 11-11-2-2L5 17z" />
-    <Path d="M14 6l2 2" />
+    <Path d="M14 8l2 2" />
   </Svg>
 );
 
@@ -97,6 +97,12 @@ export const LockIcon = ({ size = 14, color = colors.ink, strokeWidth = 1.6 }: I
 export const ChevronLeftIcon = ({ size = 16, color = colors.ink, strokeWidth = 1.8 }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
     <Path d="M15 5l-7 7 7 7" />
+  </Svg>
+);
+
+export const PlusIcon = ({ size = 16, color = colors.ink, strokeWidth = 1.8 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
+    <Path d="M12 5v14M5 12h14" />
   </Svg>
 );
 
