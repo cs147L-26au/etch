@@ -18,8 +18,8 @@ type FlowerMarkerProps = {
   onPress: () => void;
 };
 
-// The center of the bud's petals, at (10, 8) in its 24 x 29 viewBox (see GrowingBudIcon).
-const budAnchor: ArtAnchor = { x: 10 / 24, y: 8 / 29, aspectRatio: 24 / 29, hasStem: false };
+// The bud's stem ends at (10, 28) in its 24 x 29 viewBox (see GrowingBudIcon).
+const budAnchor: ArtAnchor = { x: 10 / 24, y: 28 / 29, aspectRatio: 24 / 29, hasStem: true };
 // Android redraws a custom marker only while `tracksViewChanges` is on. After a resize,
 // keep it on this long, then turn it off again for performance.
 const redrawMs = 300;
@@ -56,7 +56,7 @@ const layoutFor = (size: number, anchor: ArtAnchor) => {
 
 /**
  * A flower on the map: its species art when bloomed, a locked bud while growing (2.8).
- * A bloom or bud is centered on the flower's coordinate; a stem stands on it.
+ * A bloom is centered on the flower's coordinate; a stem (the sprig, the bud) stands on it.
  */
 const FlowerMarker = ({ flower, coordinate, size, justPlanted, onPress }: FlowerMarkerProps) => {
   const growing = isGrowing(flower);
@@ -113,7 +113,7 @@ const FlowerMarker = ({ flower, coordinate, size, justPlanted, onPress }: Flower
         )}
         <View style={[styles.art, { left: layout.artLeft, top: layout.artTop }]}>
           {growing ? (
-            <GrowingBudIcon size={size} stem={false} />
+            <GrowingBudIcon size={size} />
           ) : (
             <SpeciesArt
               speciesId={flower.speciesId}
