@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 import { PencilIcon } from "@/ui/icons";
 import PillButton from "@/ui/PillButton";
 
@@ -14,7 +14,7 @@ const EmptyFlowers = ({ onPlant }: EmptyFlowersProps) => (
     <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.icon}>
       <PencilIcon size={40} strokeWidth={1.3} />
     </View>
-    <Text accessibilityRole="header" style={styles.title}>
+    <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
       No sketches yet
     </Text>
     <Text style={styles.description}>Add your first one and watch your map grow.</Text>

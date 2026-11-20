@@ -103,8 +103,6 @@ const styles = StyleSheet.create({
   },
   description: {
     ...textStyles.caption,
-    fontSize: 13,
-    lineHeight: 17,
     marginTop: 2,
     textAlign: "center",
     color: colors.inkMuted,

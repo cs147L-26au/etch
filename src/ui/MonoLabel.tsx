@@ -7,7 +7,7 @@ import {
   type TextStyle,
 } from "react-native";
 
-import { colors, textStyles } from "@/theme";
+import { colors, maxScale, textStyles } from "@/theme";
 
 type MonoLabelProps = {
   children: ReactNode;
@@ -31,7 +31,7 @@ const MonoLabel = ({
   <Text
     accessibilityRole={accessibilityRole}
     numberOfLines={numberOfLines}
-    maxFontSizeMultiplier={1.6}
+    maxFontSizeMultiplier={maxScale.label}
     style={[size === "small" ? styles.small : styles.regular, { color }, style]}
   >
     {children}

@@ -5,7 +5,7 @@ import { DashedSquiggle } from "@/ui/icons";
 import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
 import TextLink from "@/ui/TextLink";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import ConceptRow from "./components/ConceptRow";
 
@@ -42,7 +42,7 @@ const WelcomeScreen = () => {
       }
     >
       <View style={styles.brand}>
-        <Text accessibilityRole="header" style={styles.wordmark}>
+        <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.wordmark}>
           etch
         </Text>
         <View style={styles.squiggle}>

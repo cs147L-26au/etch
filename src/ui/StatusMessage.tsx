@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import PillButton from "./PillButton";
 
@@ -30,7 +30,7 @@ const StatusMessage = (props: StatusMessageProps) => (
     )}
     {props.kind === "empty" && (
       <>
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.title}>
           {props.title}
         </Text>
         <Text style={styles.message}>{props.message}</Text>

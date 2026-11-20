@@ -5,7 +5,7 @@ import BottomSheet from "@/ui/BottomSheet";
 import { BouquetIcon, LockIcon, PinIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 export type PermissionKind = "camera" | "location";
 
@@ -57,7 +57,7 @@ const PermissionSheet = ({ kind, onAllow, onNotNow }: PermissionSheetProps) => {
 
   return (
     <BottomSheet visible={kind !== null} onDismiss={onNotNow} accessibilityLabel={text.title}>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.title}>
         {text.title}
       </Text>
       <Text style={styles.body}>{text.body}</Text>

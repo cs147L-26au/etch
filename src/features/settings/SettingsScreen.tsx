@@ -10,7 +10,7 @@ import BackLink from "@/ui/BackLink";
 import ConfirmSheet from "@/ui/ConfirmSheet";
 import MonoLabel from "@/ui/MonoLabel";
 import PaperScreen from "@/ui/PaperScreen";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import SettingsRow from "./components/SettingsRow";
 import SettingsToggleRow from "./components/SettingsToggleRow";
@@ -63,14 +63,14 @@ const SettingsScreen = () => {
 
   return (
     <PaperScreen header={<BackLink label="Home" onPress={() => router.back()} />}>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         Settings
       </Text>
 
       <View style={styles.profile} accessible accessibilityLabel={`${name}, ${isGuest ? "guest" : account?.email ?? ""}`}>
         <Avatar size={56} />
         <View style={styles.profileText}>
-          <Text style={styles.name}>{name}</Text>
+          <Text maxFontSizeMultiplier={maxScale.title} style={styles.name}>{name}</Text>
           <Text style={styles.email}>{isGuest ? "Guest" : account?.email}</Text>
         </View>
       </View>

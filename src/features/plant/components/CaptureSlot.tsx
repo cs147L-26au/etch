@@ -110,8 +110,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 10,
   },
+  // Dimmed so the active slot leads, but still about 6:1 against the dark slot.
   hintWaiting: {
-    opacity: 0.38,
+    opacity: 0.62,
   },
   hintText: {
     ...textStyles.body,

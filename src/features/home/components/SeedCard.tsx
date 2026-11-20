@@ -6,7 +6,8 @@ import { CheckIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PaperCard from "@/ui/PaperCard";
 import SpeciesArt from "@/ui/SpeciesArt";
-import { colors, textStyles } from "@/theme";
+import useLargeText from "@/ui/useLargeText";
+import { colors, maxScale, textStyles } from "@/theme";
 
 import type { HomeSeed } from "../useHomeSeeds";
 
@@ -20,12 +21,14 @@ type SeedCardProps = {
 const SeedCard = ({ item, tilt, onPress }: SeedCardProps) => {
   const { seed, prompt, categoryName, plantedFlower } = item;
   const planted = plantedFlower !== null;
+  // At large text sizes the art goes under the text, so the prompt gets the full width.
+  const stacked = useLargeText();
 
   const content = (
-    <PaperCard tilt={tilt} contentStyle={styles.content}>
-      <View style={styles.text}>
+    <PaperCard tilt={tilt} contentStyle={[styles.content, stacked && styles.contentStacked]}>
+      <View style={[styles.text, stacked && styles.textStacked]}>
         <MonoLabel size="small">{formatSeedNumber(seed.number)}</MonoLabel>
-        <Text style={styles.title}>{categoryName}</Text>
+        <Text maxFontSizeMultiplier={maxScale.title} style={styles.title}>{categoryName}</Text>
         <Text style={styles.prompt}>{prompt.body}</Text>
         {planted && (
           <View style={styles.plantedRow}>
@@ -35,11 +38,17 @@ const SeedCard = ({ item, tilt, onPress }: SeedCardProps) => {
         )}
       </View>
       {planted ? (
-        <SpeciesArt speciesId={plantedFlower.speciesId} size={64} tilt={-8} />
+        <View style={stacked && styles.artStacked}>
+          <SpeciesArt speciesId={plantedFlower.speciesId} size={64} tilt={-8} />
+        </View>
       ) : (
         <Image
           source={promptExampleArt[prompt.categoryId]}
-          style={[styles.example, { transform: [{ rotate: `${-tilt * 2.5}deg` }] }]}
+          style={[
+            styles.example,
+            stacked && styles.artStacked,
+            { transform: [{ rotate: `${-tilt * 2.5}deg` }] },
+          ]}
           accessible={false}
         />
       )}
@@ -80,9 +89,21 @@ const styles = StyleSheet.create({
     paddingLeft: 18,
     paddingRight: 16,
   },
+  contentStacked: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: 12,
+  },
   text: {
     flex: 1,
     minWidth: 0,
+  },
+  // In a column, flex: 1 would let the text collapse; size it to its content instead.
+  textStacked: {
+    flex: 0,
+  },
+  artStacked: {
+    alignSelf: "flex-end",
   },
   title: {
     ...textStyles.title,

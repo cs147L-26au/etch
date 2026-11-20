@@ -17,7 +17,7 @@ import { CloseIcon, DashedSquiggle } from "@/ui/icons";
 import PaperCard from "@/ui/PaperCard";
 import SpeciesArt from "@/ui/SpeciesArt";
 import useReduceMotion from "@/ui/useReduceMotion";
-import { colors, fonts, minTouchTarget, spacing, textStyles } from "@/theme";
+import { colors, fonts, maxScale, minTouchTarget, spacing, textStyles } from "@/theme";
 
 type AboutEtchCardProps = {
   visible: boolean;
@@ -191,7 +191,7 @@ const AboutEtchCard = ({ visible, onDismiss }: AboutEtchCardProps) => {
             >
               <ScrollView contentContainerStyle={styles.content} bounces={false}>
                 <View style={styles.brand}>
-                  <Text style={styles.wordmark} accessibilityLabel="etch">
+                  <Text maxFontSizeMultiplier={maxScale.display} style={styles.wordmark} accessibilityLabel="etch">
                     etch
                   </Text>
                   <DashedSquiggle />
@@ -199,7 +199,7 @@ const AboutEtchCard = ({ visible, onDismiss }: AboutEtchCardProps) => {
 
                 <View style={styles.rule} />
 
-                <Text accessibilityRole="header" style={styles.heading}>
+                <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.heading}>
                   Why etch?
                 </Text>
                 <Text style={styles.body}>

@@ -11,7 +11,7 @@ import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
 import SeedPromptCard from "@/ui/SeedPromptCard";
 import StatusMessage from "@/ui/StatusMessage";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 type DrawScreenProps = {
   seedId: SeedId;
@@ -69,7 +69,7 @@ const DrawScreen = ({ seedId }: DrawScreenProps) => {
       }
       contentStyle={styles.content}
     >
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         Draw it on paper
       </Text>
       <Text style={styles.lede}>Look around and sketch what you find.</Text>

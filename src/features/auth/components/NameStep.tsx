@@ -7,7 +7,7 @@ import MonoLabel from "@/ui/MonoLabel";
 import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
 import TextField from "@/ui/TextField";
-import { colors, spacing, textStyles } from "@/theme";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 export const maxNameLength = 40;
 
@@ -60,7 +60,7 @@ const NameStep = ({ header, guest, footnote, onSubmit }: NameStepProps) => {
         </>
       }
     >
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         What should we call you?
       </Text>
       <Text style={styles.lede}>This name goes on bouquets you send.</Text>

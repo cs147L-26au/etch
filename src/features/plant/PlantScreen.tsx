@@ -14,7 +14,7 @@ import { usePlaceSaving } from "@/state/PlaceSavingProvider";
 import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
 import { CloseIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
-import { colors, minTouchTarget, spacing, textStyles } from "@/theme";
+import { colors, maxScale, minTouchTarget, spacing, textStyles } from "@/theme";
 
 import CameraStage from "./components/CameraStage";
 import CaptureSlot, { type CaptureSlotState } from "./components/CaptureSlot";
@@ -204,7 +204,7 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
           <CloseIcon color={colors.onCamera} />
         </Pressable>
         <View style={styles.titles}>
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.title}>
             Snap both
           </Text>
           <MonoLabel size="small" color={colors.onCameraMuted} style={styles.subtitle}>

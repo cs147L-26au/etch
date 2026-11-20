@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors, fonts } from "@/theme";
+import { colors, maxScale, textStyles } from "@/theme";
 
 import { BouquetIcon, DashedRule, PencilIcon, SeedlingIcon } from "./icons";
 
@@ -53,7 +53,7 @@ const TabBar = ({ state, emitter, navigateToTab }: BottomTabBarProps) => {
             style={styles.tab}
           >
             {tab.icon(color)}
-            <Text maxFontSizeMultiplier={1.3} style={[styles.label, { color }]}>
+            <Text maxFontSizeMultiplier={maxScale.tab} numberOfLines={1} style={[styles.label, { color }]}>
               {tab.label}
             </Text>
             <View style={styles.marker}>{focused && <DashedRule />}</View>
@@ -84,10 +84,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   label: {
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 1,
-    textTransform: "uppercase",
+    ...textStyles.control,
+    fontSize: 12,
   },
   marker: {
     height: 6,

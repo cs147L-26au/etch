@@ -18,7 +18,8 @@ const colors = {
   camera: "#1B1916",
   cameraSlotActive: "#3A3631",
   cameraSlotWaiting: "#2A2723",
-  cameraChip: "rgba(27,25,22,0.62)",
+  /** Behind labels on photos. 0.75 keeps cream text above 4.5:1 even on a white photo. */
+  cameraChip: "rgba(27,25,22,0.75)",
   onCamera: "#FBF8F2",
   onCameraMuted: "rgba(251,248,242,0.7)",
   onCameraFaint: "rgba(251,248,242,0.18)",
