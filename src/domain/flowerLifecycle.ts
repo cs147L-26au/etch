@@ -1,28 +1,47 @@
 import { flowerSpecies, promptCategories, unseededSpeciesId } from "./catalog";
-import { addDays, daysBetween, fromLocalDate, localDateOf } from "./dates";
-import type { Flower, LocalDate, Prompt, SpeciesId } from "./types";
+import type { Flower, Prompt, SpeciesId } from "./types";
 
-/** The weekly present arrives on Sunday (getDay() === 0). */
+/** The weekly present arrives on Sunday (getDay() === 0) at 9:00 am, the user's local time. */
 const weeklyPresentWeekday = 0;
+const weeklyPresentHour = 9;
 
+/** Locked: the flower waits for its weekly present. Unlocks when that present opens. */
 export const isGrowing = (flower: Flower): boolean => flower.bloomedAt === null;
 
 export const isVisible = (flower: Flower): boolean => flower.deletedAt === null;
 
 /**
- * The date of the weekly present that blooms a flower planted on `plantedOn`:
- * the next Sunday after the planting day (a flower planted on a Sunday waits
- * for the following Sunday).
+ * The first weekly present strictly after `moment`: the next Sunday at 9:00 am.
+ * A flower planted on Sunday at 8:59 am joins that morning's present; one planted
+ * at 9:00 am or later waits for the following Sunday.
  */
-export const bloomsOn = (plantedOn: LocalDate): LocalDate => {
-  const weekday = fromLocalDate(plantedOn).getDay();
-  const daysAhead = (weeklyPresentWeekday - weekday + 7) % 7 || 7;
+export const nextPresentAfter = (moment: Date): Date => {
+  const present = new Date(moment);
+  const daysAhead = (weeklyPresentWeekday - moment.getDay() + 7) % 7;
 
-  return addDays(plantedOn, daysAhead);
+  // setDate and setHours keep local time across daylight saving changes.
+  present.setDate(present.getDate() + daysAhead);
+  present.setHours(weeklyPresentHour, 0, 0, 0);
+
+  if (present.getTime() <= moment.getTime()) {
+    present.setDate(present.getDate() + 7);
+  }
+
+  return present;
 };
 
-export const daysUntilBloom = (flower: Flower, today: LocalDate): number =>
-  Math.max(0, daysBetween(today, bloomsOn(localDateOf(flower.plantedAt))));
+/** When the week of a present began: the Sunday 9:00 am before `arrivesAt`. */
+export const presentWeekStart = (arrivesAt: Date): Date => {
+  const start = new Date(arrivesAt);
+
+  start.setDate(start.getDate() - 7);
+
+  return start;
+};
+
+/** When the weekly present that holds this flower arrives (and the flower can bloom). */
+export const presentArrivalFor = (flower: Flower): Date =>
+  nextPresentAfter(new Date(flower.plantedAt));
 
 /** The species a new flower gets: from its prompt's category, or the unseeded default. */
 export const speciesForPrompt = (prompt: Prompt | undefined): SpeciesId =>

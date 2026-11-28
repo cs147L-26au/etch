@@ -1,7 +1,7 @@
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { promptCategories } from "@/domain/catalog";
 import { formatSeedNumber } from "@/domain/seedPackets";
-import { promptExampleArt } from "@/ui/art";
 import { CheckIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PaperCard from "@/ui/PaperCard";
@@ -37,21 +37,14 @@ const SeedCard = ({ item, tilt, onPress }: SeedCardProps) => {
           </View>
         )}
       </View>
-      {planted ? (
-        <View style={stacked && styles.artStacked}>
-          <SpeciesArt speciesId={plantedFlower.speciesId} size={64} tilt={-8} />
-        </View>
-      ) : (
-        <Image
-          source={promptExampleArt[prompt.categoryId]}
-          style={[
-            styles.example,
-            stacked && styles.artStacked,
-            { transform: [{ rotate: `${-tilt * 2.5}deg` }] },
-          ]}
-          accessible={false}
+      {/* The flower this seed grows, or the one it grew once planted. */}
+      <View style={stacked && styles.artStacked}>
+        <SpeciesArt
+          speciesId={planted ? plantedFlower.speciesId : promptCategories[prompt.categoryId].defaultSpeciesId}
+          size={64}
+          tilt={-8}
         />
-      )}
+      </View>
     </PaperCard>
   );
 
@@ -120,12 +113,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
     marginTop: 8,
-  },
-  example: {
-    width: 58,
-    height: 58,
-    borderWidth: 3,
-    borderColor: colors.card,
   },
   pressed: {
     opacity: 0.85,

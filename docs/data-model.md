@@ -31,7 +31,7 @@ Applied to the sketch/flower tension: the object grows, blooms, has a species, g
 | **Inspo photo** | The photo of what inspired the drawing (usually the place). | "Inspo pic", "the place" |
 | **Place** | Where the flower was planted: name + coordinates. A property of the flower, not a separate entity yet. | "Stow Lake path" |
 | **Species** | The flower art that a flower shows: pressed larkspur, geranium, cherry blossom, orchid, lotus, watercolor sprig. | "Grows a geranium" |
-| **Growing / bloomed** | Flower lifecycle. A flower blooms when its weekly present opens. | "Growing · blooms Sunday", "Bloomed" |
+| **Growing / bloomed** | Flower lifecycle. A growing flower is locked. Its weekly present arrives the first Sunday at 9:00 am (local time) after planting; the flower blooms (unlocks) when the user opens that present. | "Growing", "Unlocks Sunday at 9:00 am", "Bloomed" |
 | **Bouquet** | Up to 7 flowers + a title + an optional note. `personal` (the user made it) or `weekly` (Etch made it: the weekly present). | "bouquet", "weekly bouquet", "your present" |
 | **Delivery** | One send of a bouquet to one recipient (me, a contact, a link), now or scheduled. Has a share token. | "Send", "Send later", "Scheduled", "Sent", "Received" |
 | **Account** | Who is signed in: a Supabase Auth user. Email + password, or a **guest** (Supabase anonymous user, no email). Apple and Google come later. | "Continue with email", "Try it as a guest" |
@@ -121,6 +121,7 @@ deliveries        id uuid PK, bouquet_id uuid FK bouquets cascade,
 - Bouquet states (draft, scheduled, sent) and delivery states (scheduled, sent, opened, canceled) are **derived** from the delivery timestamps. "Cancel delivery" sets `canceled_at`, so the bouquet becomes a draft again (3.9b).
 - A recipient without the app opens `etch.app/b/<share_token>` (3.17). A `security definer` RPC `get_bouquet_by_token` returns only what that page shows. When a recipient with an account opens it, the app sets `recipient_user_id`, and the bouquet shows in their Received tab ("Their copy saves to Received").
 - Blooming: when the user opens a weekly delivery, the app sets `bloomed_at` on that bouquet's flowers. A scheduled Edge Function makes each user's weekly bouquet and delivery.
+- Until then (now): the weekly present is derived, not stored. `src/domain/weeklyPresents.ts` groups flowers by `nextPresentAfter(planted_at)` (the next Sunday 9:00 am). A present is `growing` before that time, `ready` after it, and `opened` once all its flowers have `bloomed_at`. "Open present" sets `bloomed_at` (`FlowerRepository.bloom`).
 
 ### Profiles and preferences
 
@@ -178,7 +179,7 @@ src/features/               one folder per product area; a screen + its own comp
     FlowersScreen.tsx              Map / List switch (2.7, 2.8, 2.8b, 2.9)
     FlowerDetailScreen.tsx         detail + delete (2.10, 2.11)
     components/FlowerList.tsx, FlowerListRow.tsx, GrowingFlowerSheet.tsx,
-               PhotoPair.tsx (artwork + inset swap), StoredPhoto.tsx, PlantedToast.tsx,
+               PlantedToast.tsx,
                OverlayCard.tsx (card over the map or the empty list),
                EmptyFlowers.tsx ("No sketches yet"), LocationOffCard.tsx (location permission off),
                PlacesOffBanner.tsx ("Save sketch locations" off in Settings)
@@ -199,23 +200,31 @@ src/features/               one folder per product area; a screen + its own comp
   settings/
     SettingsScreen.tsx             part of A.4: profile, replay the tour, log out (A.5), "Save sketch locations", dev-only "Start over"
     components/SettingsRow.tsx, SettingsToggleRow.tsx
-  bouquets/                        later (task 3)
+  bouquets/
+    BouquetsScreen.tsx             the Bouquets tab, weekly presents only for now: ready, next (locked, countdown), opened
+    WeeklyPresentScreen.tsx        one present: locked with a countdown, then "Open present", then the gallery (3.13)
+    components/LockedBuds.tsx, LockedPresentCard.tsx, ReadyPresentCard.tsx, OpenedPresentRow.tsx, PresentGallery.tsx
+  (personal bouquets and deliveries come with task 3)
 src/ui/                     shared building blocks with no feature knowledge:
                             PaperCard + CrimpEdge (crimped paper), PillButton, MonoLabel, BackLink,
                             BottomSheet, ConfirmSheet, SegmentedControl (Map / List), SeedPromptCard
                             (a seed with the flower it grows), StatusMessage
                             (loading / error / empty), TabBar, GlowBackground, SpeciesArt, RiseIn,
                             PlaceholderScreen, PaperScreen (paper + glows + header + footer), TextField,
-                            TextLink, HeaderAction, map/FlowerMap + map/FlowerMarker (zoom-scaled; a bloom is centered on its coordinate, a stem stands on it), icons.tsx,
+                            TextLink, HeaderAction, map/FlowerMap + map/FlowerArt (zoom-scaled; a bloom is centered on its coordinate, a stem stands on it), drawn as map/FlowerPin over the map on iOS (react-native-maps issue #5918) and as map/FlowerMarker on Android, icons.tsx,
                             art.ts (bundled art by catalog slug, and the point of each art that sits on the map coordinate), format.ts (dates and times as UI copy),
-                            useReduceMotion.ts, Avatar (the shared artist avatar)
+                            useReduceMotion.ts, Avatar (the shared artist avatar),
+                            StoredPhoto + PhotoPair (flower photos; they read usePhotoSource),
+                            Countdown (a live lock countdown; it reads useNow)
 src/state/                  AuthProvider + useAuth (status: loading, signedOut, needsName, touring, ready);
                             FlowersProvider + useFlowers / useFlower(id); SeedPacketProvider + useTodaySeedPacket;
                             PlaceSavingProvider + usePlaceSaving ("Save sketch locations" in Settings);
-                            usePhotoSource (signed photo URLs, batched)
+                            usePhotoSource (signed photo URLs, batched);
+                            ClockProvider + useNow (the app clock, ticks on minute boundaries; dev builds can shift it in Settings);
+                            useWeeklyPresents (presents derived from flowers + the clock, and `open`)
 src/data/                   repositories.ts (interfaces), supabase/ (client, rows, repositories, photo storage),
                             device/ (device-only settings in AsyncStorage)
-src/domain/                 types.ts, catalog.ts, flowerLifecycle.ts, seedPackets.ts (pure functions, no React)
+src/domain/                 types.ts, catalog.ts, flowerLifecycle.ts, weeklyPresents.ts, seedPackets.ts (pure functions, no React)
 src/theme/                  colors.ts, typography.ts, spacing.ts, index.ts
 ```
 
@@ -259,7 +268,7 @@ src/data/index.ts                              picks the implementation: the onl
 supabase/migrations/                           the schema, RLS policies, functions, storage bucket, catalog rows
 scripts/demo-account/reset.mjs                 fills the shared demo account (npm run demo:reset)
 ```
-- Repository interfaces: `FlowerRepository { list(); get(id); plant(input); remove(id) }`, `SeedPacketRepository { getOrIssue(issuedOn); open(packetId); getSeeds(ids) }`, `AuthRepository`, `ProfileRepository`, `PhotoRepository`.
+- Repository interfaces: `FlowerRepository { list(); get(id); plant(input); remove(id); bloom(ids, at); unbloom(ids) }`, `SeedPacketRepository { getOrIssue(issuedOn); open(packetId); getSeeds(ids) }`, `AuthRepository`, `ProfileRepository`, `PhotoRepository`.
 - `remove` is a soft delete (`deletedAt`), the same as the schema. The photos stay for bouquets.
 - `plant` uploads both photos, then inserts the row. If the insert fails, it removes the photos again.
 
@@ -273,9 +282,10 @@ onboarding/              the tour: index (O.1), seed (O.2), draw (O.3), snap (O.
 (tabs)/_layout.tsx       Tabs + custom TabBar (labels: Home, Sketches, Bouquets)
 (tabs)/index.tsx         Home (H.0, H.1, H.2)
 (tabs)/flowers.tsx       the "Sketches" tab: Map / List (2.7, 2.8, 2.8b, 2.9); ?plantedFlowerId= shows the 2.7 toast
-(tabs)/bouquets.tsx      placeholder
+(tabs)/bouquets.tsx      weekly presents (personal bouquets come with task 3)
 plant.tsx                "Snap both" modal (2.2 to 2.6); ?seedId= optional (a flower can have no seed)
 flower/[flowerId].tsx    flower detail + delete confirm (2.10, 2.11)
+present/[arrivesOn].tsx  one weekly present (locked, ready, or the gallery); arrivesOn = the Sunday, "YYYY-MM-DD"
 settings.tsx             Settings (part of A.4)
 ```
 Route names use the concept (`flowers`, `plant`, `flower/[flowerId]`). The labels use the copy ("Sketches", "Snap both"). Each route file renders one screen from `src/features/`.

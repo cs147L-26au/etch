@@ -5,6 +5,7 @@ import type {
   Coordinates,
   Flower,
   FlowerId,
+  IsoDateTime,
   LocalDate,
   Photo,
   Profile,
@@ -38,6 +39,10 @@ export interface FlowerRepository {
   plant(input: PlantFlowerInput): Promise<Flower>;
   /** Soft delete. */
   remove(id: FlowerId): Promise<void>;
+  /** Unlocks flowers when their weekly present opens. Already bloomed flowers keep their time. */
+  bloom(ids: FlowerId[], bloomedAt: IsoDateTime): Promise<Flower[]>;
+  /** Locks flowers again (growing). For testing the weekly present in dev builds. */
+  unbloom(ids: FlowerId[]): Promise<Flower[]>;
 }
 
 export type IssuedSeedPacket = {

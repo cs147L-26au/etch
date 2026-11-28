@@ -55,6 +55,51 @@ export const formatDaysAhead = (days: number): string => {
   return days === 1 ? "tomorrow" : `in ${days} days`;
 };
 
+const pad2 = (value: number) => String(value).padStart(2, "0");
+
+/** Time left on a lock: "2d 14h 05m", "14h 05m", "5m 09s". Zero or less: "0s". */
+export const formatCountdown = (ms: number): string => {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const days = Math.floor(totalSeconds / 86_400);
+  const hours = Math.floor((totalSeconds % 86_400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (days > 0) {
+    return `${days}d ${hours}h ${pad2(minutes)}m`;
+  }
+
+  if (hours > 0) {
+    return `${hours}h ${pad2(minutes)}m`;
+  }
+
+  return minutes > 0 ? `${minutes}m ${pad2(seconds)}s` : `${seconds}s`;
+};
+
+/** The same, for screen readers: "2 days, 14 hours, 5 minutes". */
+export const formatCountdownSpoken = (ms: number): string => {
+  const totalMinutes = Math.max(0, Math.ceil(ms / 60_000));
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  const unit = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  const parts = [
+    days > 0 ? unit(days, "day") : null,
+    hours > 0 ? unit(hours, "hour") : null,
+    minutes > 0 || (days === 0 && hours === 0) ? unit(minutes, "minute") : null,
+  ];
+
+  return parts.filter(Boolean).join(", ");
+};
+
+/** "Sunday at 9:00 am" */
+export const formatPresentTime = (date: Date): string =>
+  `${date.toLocaleDateString("en-US", { weekday: "long" })} at ${formatTime(date.toISOString())}`;
+
+/** "Nov 29" */
+export const formatMonthDay = (localDate: LocalDate): string =>
+  fromLocalDate(localDate).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
 /** "Sunday" */
 export const formatWeekday = (localDate: LocalDate): string =>
   fromLocalDate(localDate).toLocaleDateString("en-US", { weekday: "long" });

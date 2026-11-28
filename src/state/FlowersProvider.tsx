@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { flowerRepository, type PlantFlowerInput } from "@/data";
-import type { Flower, FlowerId, UserId } from "@/domain/types";
+import type { Flower, FlowerId, IsoDateTime, UserId } from "@/domain/types";
 
 import { errorMessage } from "./errors";
 
@@ -21,6 +21,10 @@ type FlowersContextValue = {
   reload: () => Promise<void>;
   plant: (input: PlantFlowerInput) => Promise<Flower>;
   remove: (id: FlowerId) => Promise<void>;
+  /** Unlocks flowers (their weekly present opened). */
+  bloom: (ids: FlowerId[], bloomedAt: IsoDateTime) => Promise<void>;
+  /** Locks flowers again. Dev testing only. */
+  unbloom: (ids: FlowerId[]) => Promise<void>;
 };
 
 const FlowersContext = createContext<FlowersContextValue | null>(null);
@@ -74,9 +78,30 @@ const FlowersProvider = ({ userId, children }: FlowersProviderProps) => {
     setFlowers((current) => current.filter((flower) => flower.id !== id));
   }, []);
 
+  // Swaps in the updated rows, so every screen sees the new lock state at once.
+  const replace = useCallback((updated: Flower[]) => {
+    const byId = new Map(updated.map((flower) => [flower.id, flower]));
+
+    setFlowers((current) => current.map((flower) => byId.get(flower.id) ?? flower));
+  }, []);
+
+  const bloom = useCallback(
+    async (ids: FlowerId[], bloomedAt: IsoDateTime) => {
+      replace(await flowerRepository.bloom(ids, bloomedAt));
+    },
+    [replace],
+  );
+
+  const unbloom = useCallback(
+    async (ids: FlowerId[]) => {
+      replace(await flowerRepository.unbloom(ids));
+    },
+    [replace],
+  );
+
   const value = useMemo(
-    () => ({ flowers, loading, error, reload, plant, remove }),
-    [flowers, loading, error, reload, plant, remove],
+    () => ({ flowers, loading, error, reload, plant, remove, bloom, unbloom }),
+    [flowers, loading, error, reload, plant, remove, bloom, unbloom],
   );
 
   return <FlowersContext.Provider value={value}>{children}</FlowersContext.Provider>;

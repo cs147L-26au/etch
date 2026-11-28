@@ -1,10 +1,5 @@
-import PlaceholderScreen from "@/ui/PlaceholderScreen";
+import BouquetsScreen from "@/features/bouquets/BouquetsScreen";
 
-const BouquetsRoute = () => (
-  <PlaceholderScreen
-    title="Bouquets"
-    message="A bouquet is a few of your flowers tied together with a note. This part comes with task 3."
-  />
-);
+const BouquetsRoute = () => <BouquetsScreen />;
 
 export default BouquetsRoute;
