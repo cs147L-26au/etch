@@ -3,8 +3,8 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { daysBetween } from "@/domain/dates";
-import { formatDaysAhead, formatShortDate, formatWeekday } from "@/ui/format";
+import useWeeklyPresents from "@/state/useWeeklyPresents";
+import { formatShortDate, formatWeekday } from "@/ui/format";
 import GlowBackground from "@/ui/GlowBackground";
 import MonoLabel from "@/ui/MonoLabel";
 import RiseIn from "@/ui/RiseIn";
@@ -25,6 +25,9 @@ const HomeScreen = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const home = useHomeSeeds();
+  const presents = useWeeklyPresents();
+  // The oldest present that waits to be opened.
+  const readyPresent = presents.ready.at(-1) ?? null;
   const [justOpened, setJustOpened] = useState(false);
   const [openError, setOpenError] = useState<string | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -99,9 +102,17 @@ const HomeScreen = () => {
         {renderBody()}
         <View style={styles.present}>
           <WeeklyPresentCard
-            growingCount={home.growingCount}
-            presentWeekday={formatWeekday(home.nextPresentOn)}
-            presentIn={formatDaysAhead(daysBetween(home.today, home.nextPresentOn))}
+            ready={readyPresent !== null}
+            growingCount={presents.upcoming.flowers.length}
+            arrivesAt={presents.upcoming.arrivesAt}
+            presentWeekday={formatWeekday(presents.upcoming.arrivesOn)}
+            onOpen={() =>
+              readyPresent &&
+              router.push({
+                pathname: "/present/[arrivesOn]",
+                params: { arrivesOn: readyPresent.arrivesOn },
+              })
+            }
           />
         </View>
       </ScrollView>

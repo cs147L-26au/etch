@@ -38,6 +38,8 @@ const colors = {
   // Average colors of the design's two background glow photos.
   glowBlue: "#7187A3",
   glowSage: "#B4B898",
+  /** The "you are here" dot, matched to Apple Maps' own (drawn over flowers on iOS). */
+  userLocation: "#0A84FF",
 } as const;
 
 export default colors;

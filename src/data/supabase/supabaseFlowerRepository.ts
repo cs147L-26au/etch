@@ -1,6 +1,6 @@
 import { randomUUID } from "expo-crypto";
 
-import { toFlowerId, type FlowerId } from "@/domain/types";
+import { toFlowerId, type FlowerId, type IsoDateTime } from "@/domain/types";
 
 import type { FlowerRepository, PlantFlowerInput } from "../repositories";
 
@@ -84,5 +84,44 @@ export const createSupabaseFlowerRepository = (): FlowerRepository => ({
     if (error) {
       throw error;
     }
+  },
+
+  bloom: async (ids: FlowerId[], bloomedAt: IsoDateTime) => {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const { data, error } = await supabase
+      .from("flowers")
+      .update({ bloomed_at: bloomedAt })
+      .in("id", ids)
+      .is("bloomed_at", null)
+      .select("*")
+      .returns<FlowerRow[]>();
+
+    if (error) {
+      throw error;
+    }
+
+    return data.map(toFlower);
+  },
+
+  unbloom: async (ids: FlowerId[]) => {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const { data, error } = await supabase
+      .from("flowers")
+      .update({ bloomed_at: null })
+      .in("id", ids)
+      .select("*")
+      .returns<FlowerRow[]>();
+
+    if (error) {
+      throw error;
+    }
+
+    return data.map(toFlower);
   },
 });

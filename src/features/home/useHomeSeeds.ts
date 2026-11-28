@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 
 import { getPrompt, promptCategories } from "@/domain/catalog";
-import { bloomsOn, isGrowing } from "@/domain/flowerLifecycle";
 import type { Flower, Prompt, Seed } from "@/domain/types";
 import { useFlowers } from "@/state/FlowersProvider";
 import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
@@ -43,15 +42,11 @@ const useHomeSeeds = () => {
     ];
   }, [seeds, flowers]);
 
-  const growingCount = flowers.filter(isGrowing).length;
-
   return {
     today,
     packet,
     isOpen: packet?.openedAt != null,
     seeds: homeSeeds,
-    growingCount,
-    nextPresentOn: bloomsOn(today),
     loading,
     error,
     reload,

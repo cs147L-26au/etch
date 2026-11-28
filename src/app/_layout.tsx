@@ -7,6 +7,7 @@ import { StyleSheet, View } from "react-native";
 
 import { backendConfigError } from "@/data";
 import AuthProvider, { useAuth } from "@/state/AuthProvider";
+import ClockProvider from "@/state/ClockProvider";
 import FlowersProvider from "@/state/FlowersProvider";
 import PlaceSavingProvider from "@/state/PlaceSavingProvider";
 import SeedPacketProvider from "@/state/SeedPacketProvider";
@@ -101,6 +102,7 @@ const RootStack = ({ fontsReady }: { fontsReady: boolean }) => {
             }}
           />
           <Stack.Screen name="flower/[flowerId]" />
+          <Stack.Screen name="present/[arrivesOn]" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="settings" />
         </Stack.Protected>
       </Stack>
@@ -132,13 +134,15 @@ const RootLayout = () => {
   }
 
   return (
-    <AuthProvider>
-      <PlaceSavingProvider>
-        <DataProviders>
-          <RootStack fontsReady={fontsReady} />
-        </DataProviders>
-      </PlaceSavingProvider>
-    </AuthProvider>
+    <ClockProvider>
+      <AuthProvider>
+        <PlaceSavingProvider>
+          <DataProviders>
+            <RootStack fontsReady={fontsReady} />
+          </DataProviders>
+        </PlaceSavingProvider>
+      </AuthProvider>
+    </ClockProvider>
   );
 };
 

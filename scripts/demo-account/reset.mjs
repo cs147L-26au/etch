@@ -72,11 +72,15 @@ const at = (isoDate, hours, minutes) => {
   return new Date(guess.getTime() - offsetMinutes * 60 * 1000).toISOString();
 };
 
-/** Same rule as bloomsOn in src/domain/flowerLifecycle.ts: the next Sunday after planting. */
-const bloomsOn = (plantedOn) => {
+/**
+ * Same rule as nextPresentAfter in src/domain/flowerLifecycle.ts: the next Sunday
+ * at 9:00 am after planting (a Sunday planting before 9:00 am joins that day's present).
+ */
+const bloomsOn = (plantedOn, [hour, minute]) => {
   const weekday = new Date(`${plantedOn}T12:00:00Z`).getUTCDay();
+  const beforeNine = hour * 60 + minute < 9 * 60;
 
-  return addDays(plantedOn, (0 - weekday + 7) % 7 || 7);
+  return addDays(plantedOn, weekday === 0 && beforeNine ? 0 : (0 - weekday + 7) % 7 || 7);
 };
 
 // Photos ----------------------------------------------------------------------
@@ -246,7 +250,7 @@ const write = async (userId) => {
     const speciesId = seed
       ? categories[seed.position].find((prompt) => prompt.id === seed.prompt_id).prompt_categories.default_species_id
       : "watercolor-sprig";
-    const bloomDate = bloomsOn(plantedOn);
+    const bloomDate = bloomsOn(plantedOn, plan.time);
     const flowerId = crypto.randomUUID();
     const pair = photoPairs[index % photoPairs.length];
     const artworkPath = `${userId}/${flowerId}/artwork.jpg`;

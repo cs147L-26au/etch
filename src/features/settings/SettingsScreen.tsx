@@ -12,8 +12,10 @@ import MonoLabel from "@/ui/MonoLabel";
 import PaperScreen from "@/ui/PaperScreen";
 import { colors, maxScale, spacing, textStyles } from "@/theme";
 
+import PresentTestingRows from "./components/PresentTestingRows";
 import SettingsRow from "./components/SettingsRow";
 import SettingsToggleRow from "./components/SettingsToggleRow";
+import usePresentTesting from "./usePresentTesting";
 
 type Pending = "logOut" | "startOver" | null;
 
@@ -25,6 +27,7 @@ const SettingsScreen = () => {
   const router = useRouter();
   const { account, profile, replayTour, logOut, deleteAccount } = useAuth();
   const placeSaving = usePlaceSaving();
+  const presentTesting = usePresentTesting();
   const [pending, setPending] = useState<Pending>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,6 +102,17 @@ const SettingsScreen = () => {
       {__DEV__ && (
         <>
           <MonoLabel style={styles.section}>For testing</MonoLabel>
+          <PresentTestingRows
+            now={presentTesting.now}
+            shifted={presentTesting.shifted}
+            bloomedCount={presentTesting.bloomedCount}
+            onJumpToJustBefore={presentTesting.jumpToJustBefore}
+            onJumpToPresent={presentTesting.jumpToPresent}
+            onBackToRealTime={presentTesting.backToRealTime}
+            onRelockAll={() => void presentTesting.relockAll()}
+            busy={presentTesting.busy}
+            error={presentTesting.error}
+          />
           <SettingsRow
             label="Start over as a new user"
             tone="danger"
