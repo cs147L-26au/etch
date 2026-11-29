@@ -63,7 +63,7 @@ const ShareScreen = () => {
       <View style={styles.ideas}>
         <Idea
           art={<SpeciesArt speciesId="cherry-blossom" size={56} tilt={-8} />}
-          title="A present each week"
+          title="A bouquet each week"
           body="Etch ties your new flowers into a bouquet for you. Opening it makes them bloom."
         />
         <Idea

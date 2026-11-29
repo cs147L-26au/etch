@@ -117,7 +117,7 @@ const FlowerDetailScreen = ({ flowerId }: FlowerDetailScreenProps) => {
               {growing ? `Growing. It unlocks ${timing.label}.` : "Bloomed."}
             </Text>
             {growing
-              ? " It joins your next weekly present, then you can add it to bouquets."
+              ? " It joins your next weekly bouquet, then you can add it to your own bouquets."
               : " You can add it to any bouquet."}
           </Text>
         </View>
@@ -147,7 +147,7 @@ const FlowerDetailScreen = ({ flowerId }: FlowerDetailScreenProps) => {
         title="Delete this flower?"
         message={
           growing
-            ? "It's still growing, so it leaves your map and won't be in your next weekly present."
+            ? "It's still growing, so it leaves your map and won't be in your next weekly bouquet."
             : "It leaves your map and your list."
         }
         cancelLabel="Keep"
