@@ -40,6 +40,22 @@ const colors = {
   glowSage: "#B4B898",
   /** The "you are here" dot, matched to Apple Maps' own (drawn over flowers on iOS). */
   userLocation: "#0A84FF",
+  // The weekly bouquet (3.12): frosted paper sleeves, stems, the ribbon.
+  sleeve: "#FFFFFF",
+  sleeveShade: "#E6ECF2",
+  sleeveFold: "rgba(90,100,120,0.12)",
+  stem: "#9DB2A8",
+  ribbon: "#E6EAF0",
+  ribbonKnot: "#D9DEE6",
+  noteTag: "rgba(255,255,255,0.84)",
+  transparent: "transparent",
+  /** Seeds scattered in the opened packet (the draw screen). */
+  seed: "#8B6B47",
+  /** Idea chips on kraft paper. */
+  kraftChip: "rgba(255,255,255,0.45)",
+  /** The "From Etch" chip on a received bouquet (3.10). */
+  etchChip: "#E3EAF0",
+  onEtchChip: "#2F4656",
 } as const;
 
 export default colors;

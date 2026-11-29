@@ -164,10 +164,11 @@ src/features/               one folder per product area; a screen + its own comp
     components/AboutEtchCard.tsx   "Why etch?" note card that spins out of the wordmark
     components/SeedPacket.tsx      kraft packet + tear animation
     components/SeedCard.tsx        one seed (prompt, number, example image, "Planted today" state)
-    components/WeeklyPresentCard.tsx  static for now (the bouquet comes with task 3)
+    components/WeeklyPresentCard.tsx  "Your present is ready" with Open; before Sunday 9am Home shows ui/LockedPresentCard
     useHomeSeeds.ts                today's packet + which seeds have a flower planted today
   plant/
-    DrawScreen.tsx                 "Draw it on paper": the picked seed, then "I've drawn it" opens PlantScreen
+    DrawScreen.tsx                 "Draw it on paper": the picked seed as an opened packet (components/OpenSeedPacket.tsx:
+                                   flower, prompt, look / draw / snap steps, ideas from drawGuide.ts), then "I've drawn it"
     PlantScreen.tsx                "Snap both" layout + wiring (2.2 to 2.6)
     components/CameraStage.tsx     the live CameraView, or the camera permission request
     components/CaptureSlot.tsx     one slot (active / waiting / taken, retake)
@@ -201,9 +202,14 @@ src/features/               one folder per product area; a screen + its own comp
     SettingsScreen.tsx             part of A.4: profile, replay the tour, log out (A.5), "Save sketch locations", dev-only "Start over"
     components/SettingsRow.tsx, SettingsToggleRow.tsx
   bouquets/
-    BouquetsScreen.tsx             the Bouquets tab, weekly presents only for now: ready, next (locked, countdown), opened
-    WeeklyPresentScreen.tsx        one present: locked with a countdown, then "Open present", then the gallery (3.13)
-    components/LockedBuds.tsx, LockedPresentCard.tsx, ReadyPresentCard.tsx, OpenedPresentRow.tsx, PresentGallery.tsx
+    BouquetsScreen.tsx             the Bouquets tab: Created / Received switch (3.8, 3.10). Created is the empty
+                                   state for now (3.1); Received lists Etch's weekly presents under the next one's countdown
+    WeeklyPresentScreen.tsx        one present: locked with a countdown, "Open present", then the wrapped bouquet with
+                                   Etch's note on a string (3.12, 3.12b); tap the bouquet for the sketches (3.13)
+    presentCopy.ts                 the note Etch writes (pieces drawn, miles walked)
+    components/WrappedBouquet.tsx (sleeves, stems, flowers, bow), NoteTag.tsx (hangs from the bow), NoteCard.tsx,
+               PresentReveal.tsx, TapHint.tsx ("Tap to view sketches"),
+               PresentLocked.tsx, PresentGallery.tsx, BouquetRow.tsx, EmptyCreated.tsx
   (personal bouquets and deliveries come with task 3)
 src/ui/                     shared building blocks with no feature knowledge:
                             PaperCard + CrimpEdge (crimped paper), PillButton, MonoLabel, BackLink,
@@ -215,7 +221,8 @@ src/ui/                     shared building blocks with no feature knowledge:
                             art.ts (bundled art by catalog slug, and the point of each art that sits on the map coordinate), format.ts (dates and times as UI copy),
                             useReduceMotion.ts, Avatar (the shared artist avatar),
                             StoredPhoto + PhotoPair (flower photos; they read usePhotoSource),
-                            Countdown (a live lock countdown; it reads useNow)
+                            Countdown (a live lock countdown; it reads useNow),
+                            LockedPresentCard + LockedBuds (the next present's countdown, on Home and Bouquets)
 src/state/                  AuthProvider + useAuth (status: loading, signedOut, needsName, touring, ready);
                             FlowersProvider + useFlowers / useFlower(id); SeedPacketProvider + useTodaySeedPacket;
                             PlaceSavingProvider + usePlaceSaving ("Save sketch locations" in Settings);
@@ -282,7 +289,7 @@ onboarding/              the tour: index (O.1), seed (O.2), draw (O.3), snap (O.
 (tabs)/_layout.tsx       Tabs + custom TabBar (labels: Home, Sketches, Bouquets)
 (tabs)/index.tsx         Home (H.0, H.1, H.2)
 (tabs)/flowers.tsx       the "Sketches" tab: Map / List (2.7, 2.8, 2.8b, 2.9); ?plantedFlowerId= shows the 2.7 toast
-(tabs)/bouquets.tsx      weekly presents (personal bouquets come with task 3)
+(tabs)/bouquets.tsx      Created / Received (making personal bouquets comes with task 3)
 plant.tsx                "Snap both" modal (2.2 to 2.6); ?seedId= optional (a flower can have no seed)
 flower/[flowerId].tsx    flower detail + delete confirm (2.10, 2.11)
 present/[arrivesOn].tsx  one weekly present (locked, ready, or the gallery); arrivesOn = the Sunday, "YYYY-MM-DD"

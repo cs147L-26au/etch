@@ -1,11 +1,11 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import Countdown from "@/ui/Countdown";
-import { LockIcon } from "@/ui/icons";
-import MonoLabel from "@/ui/MonoLabel";
 import { colors, maxScale, paperShadow, spacing, textStyles } from "@/theme";
 
+import Countdown from "./Countdown";
+import { LockIcon } from "./icons";
 import LockedBuds from "./LockedBuds";
+import MonoLabel from "./MonoLabel";
 
 type LockedPresentCardProps = {
   arrivesAt: Date;
@@ -14,12 +14,15 @@ type LockedPresentCardProps = {
   lockedCount: number;
 };
 
-/** The present the user is planting for: locked until Sunday 9:00 am, with a countdown. */
+/**
+ * The next weekly bouquet: locked until Sunday 9:00 am, with a countdown (Home, Bouquets).
+ * With no sketches yet it explains the idea instead (Home; Bouquets hides it then).
+ */
 const LockedPresentCard = ({ arrivesAt, arrivesLabel, lockedCount }: LockedPresentCardProps) => (
   <View style={styles.root}>
     <View style={styles.titleRow}>
       <LockIcon size={16} />
-      <MonoLabel size="small">Next present</MonoLabel>
+      <MonoLabel size="small">Next bouquet</MonoLabel>
     </View>
     <Text maxFontSizeMultiplier={maxScale.title} style={styles.title}>
       {`Unlocks ${arrivesLabel}`}
@@ -34,7 +37,7 @@ const LockedPresentCard = ({ arrivesAt, arrivesLabel, lockedCount }: LockedPrese
     />
     {lockedCount === 0 ? (
       <Text style={styles.message}>
-        Plant a few sketches. Etch ties them into a bouquet for you.
+        Plant a few sketches this week. On Sunday, Etch gives them back to you as a bouquet.
       </Text>
     ) : (
       <>

@@ -3,9 +3,12 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { daysBetween } from "@/domain/dates";
+import { bouquetSpecies, thisWeeksBouquet } from "@/domain/weeklyPresents";
 import useWeeklyPresents from "@/state/useWeeklyPresents";
-import { formatShortDate, formatWeekday } from "@/ui/format";
+import { formatDaysAhead, formatMonthDay, formatPresentTime, formatShortDate } from "@/ui/format";
 import GlowBackground from "@/ui/GlowBackground";
+import LockedPresentCard from "@/ui/LockedPresentCard";
 import MonoLabel from "@/ui/MonoLabel";
 import RiseIn from "@/ui/RiseIn";
 import StatusMessage from "@/ui/StatusMessage";
@@ -26,8 +29,9 @@ const HomeScreen = () => {
   const insets = useSafeAreaInsets();
   const home = useHomeSeeds();
   const presents = useWeeklyPresents();
-  // The oldest present that waits to be opened.
+  // The oldest bouquet that waits to be opened, else the one opened this past Sunday.
   const readyPresent = presents.ready.at(-1) ?? null;
+  const thisWeek = readyPresent ? null : thisWeeksBouquet(presents.presents, presents.now);
   const [justOpened, setJustOpened] = useState(false);
   const [openError, setOpenError] = useState<string | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -85,6 +89,48 @@ const HomeScreen = () => {
     );
   };
 
+  const openBouquet = (arrivesOn: string) =>
+    router.push({ pathname: "/present/[arrivesOn]", params: { arrivesOn } });
+
+  // Ready to open, then this week's (opened) bouquet until the next arrives, else the countdown.
+  const renderBouquet = () => {
+    if (readyPresent) {
+      return (
+        <WeeklyPresentCard
+          label="Weekly bouquet"
+          title="Your bouquet is ready"
+          species={bouquetSpecies(readyPresent.flowers, 4)}
+          action={{ label: "Open", variant: "solid", hint: "Opens your weekly bouquet" }}
+          onPress={() => openBouquet(readyPresent.arrivesOn)}
+        />
+      );
+    }
+
+    if (thisWeek) {
+      const count = thisWeek.flowers.length;
+      const next = formatDaysAhead(daysBetween(home.today, presents.upcoming.arrivesOn));
+
+      return (
+        <WeeklyPresentCard
+          label="This week's bouquet"
+          title={`Your ${formatMonthDay(thisWeek.arrivesOn)} bouquet`}
+          subtitle={`${count} ${count === 1 ? "flower" : "flowers"} unlocked, next ${next}`}
+          species={bouquetSpecies(thisWeek.flowers, 4)}
+          action={{ label: "View", variant: "outline", hint: "Shows this week's bouquet" }}
+          onPress={() => openBouquet(thisWeek.arrivesOn)}
+        />
+      );
+    }
+
+    return (
+      <LockedPresentCard
+        arrivesAt={presents.upcoming.arrivesAt}
+        arrivesLabel={formatPresentTime(presents.upcoming.arrivesAt)}
+        lockedCount={presents.upcoming.flowers.length}
+      />
+    );
+  };
+
   return (
     <View style={styles.root}>
       <GlowBackground />
@@ -100,21 +146,7 @@ const HomeScreen = () => {
           {home.isOpen ? "Today's seeds" : "Today's packet"}
         </MonoLabel>
         {renderBody()}
-        <View style={styles.present}>
-          <WeeklyPresentCard
-            ready={readyPresent !== null}
-            growingCount={presents.upcoming.flowers.length}
-            arrivesAt={presents.upcoming.arrivesAt}
-            presentWeekday={formatWeekday(presents.upcoming.arrivesOn)}
-            onOpen={() =>
-              readyPresent &&
-              router.push({
-                pathname: "/present/[arrivesOn]",
-                params: { arrivesOn: readyPresent.arrivesOn },
-              })
-            }
-          />
-        </View>
+        <View style={styles.present}>{renderBouquet()}</View>
       </ScrollView>
       <AboutEtchCard visible={aboutOpen} onDismiss={() => setAboutOpen(false)} />
     </View>

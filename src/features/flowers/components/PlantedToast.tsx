@@ -110,7 +110,7 @@ const PlantedToast = ({ onHidden }: PlantedToastProps) => {
         <Text style={styles.title}>Sketch planted</Text>
         <View style={styles.subtitleRow}>
           <LockIcon size={12} color={colors.inkMuted} />
-          <Text style={styles.subtitle}>Growing. It blooms in your weekly present.</Text>
+          <Text style={styles.subtitle}>Growing. It blooms in your weekly bouquet.</Text>
         </View>
       </View>
     </Animated.View>

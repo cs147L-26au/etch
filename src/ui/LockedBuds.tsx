@@ -1,7 +1,8 @@
 import { StyleSheet, View } from "react-native";
 
-import { GrowingBudIcon } from "@/ui/icons";
 import { colors } from "@/theme";
+
+import { GrowingBudIcon } from "./icons";
 
 type LockedBudsProps = {
   count: number;

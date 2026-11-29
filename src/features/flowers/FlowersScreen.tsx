@@ -268,7 +268,6 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
 
       <GrowingFlowerSheet
         visible={growingSheetOpen}
-        placeName={growingSheetFlower?.placeName ?? "This flower"}
         plantedLabel={
           growingSheetFlower
             ? `Planted ${formatDayHeading(localDateOf(growingSheetFlower.plantedAt), today).toLowerCase()}`

@@ -4,7 +4,7 @@ import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-n
 import { colors, paperShadow } from "@/theme";
 
 import { textureArt } from "./art";
-import CrimpEdge from "./CrimpEdge";
+import CrimpEdge, { noteEdge } from "./CrimpEdge";
 
 type PaperCardProps = {
   children: ReactNode;
@@ -13,16 +13,19 @@ type PaperCardProps = {
   tearLine?: boolean;
   /** Small rotation in degrees, for the hand-placed look. */
   tilt?: number;
+  /** The top edge: the seed packet's crimp (default), or the note's small torn edge. */
+  edge?: "crimp" | "note";
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
 };
 
-/** A paper card with a crimped top edge (seed cards, the seed packet). */
+/** A paper card with a torn top edge (seed cards, the seed packet). */
 const PaperCard = ({
   children,
   paper = "white",
   tearLine = true,
   tilt = 0,
+  edge = "crimp",
   style,
   contentStyle,
 }: PaperCardProps) => {
@@ -30,7 +33,7 @@ const PaperCard = ({
 
   return (
     <View style={[styles.shadow, { transform: [{ rotate: `${tilt}deg` }] }, style]}>
-      <CrimpEdge color={fill} />
+      {edge === "note" ? <CrimpEdge color={fill} {...noteEdge} /> : <CrimpEdge color={fill} />}
       <View style={[styles.body, { backgroundColor: fill }, contentStyle]}>
         {paper === "kraft" && (
           <Image

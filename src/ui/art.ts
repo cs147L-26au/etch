@@ -23,6 +23,9 @@ export const avatarArt = {
   artist: require("../../assets/avatars/artist-avatar.png") as ImageSourcePropType,
 };
 
+/** The satin ribbon bow on the weekly bouquet (3.12), on a transparent background. */
+export const ribbonArt: ImageSourcePropType = require("../../assets/bouquet/ribbon.png");
+
 export const textureArt = {
   kraft: require("../../assets/textures/kraft.png") as ImageSourcePropType,
 };

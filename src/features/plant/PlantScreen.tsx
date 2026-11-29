@@ -4,9 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { getPrompt, promptCategories } from "@/domain/catalog";
+import { getPrompt } from "@/domain/catalog";
 import { speciesForPrompt } from "@/domain/flowerLifecycle";
-import { formatSeedNumber } from "@/domain/seedPackets";
 import type { FlowerId, SeedId } from "@/domain/types";
 import { errorMessage } from "@/state/errors";
 import { useFlowers } from "@/state/FlowersProvider";
@@ -60,7 +59,7 @@ const placeFootnote = (place: PlaceLookup): string | null => {
   }
 };
 
-/** "Snap both": the artwork, then what inspired it (2.2 to 2.6). */
+/** "Plant sketch": snap the artwork, then what inspired it (2.2 to 2.6). */
 const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -137,10 +136,6 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
 
   const seed = seeds.find((item) => item.id === seedId) ?? null;
   const prompt = seed ? getPrompt(seed.promptId) : undefined;
-  const subtitle =
-    seed && prompt
-      ? `${formatSeedNumber(seed.number)}, ${promptCategories[prompt.categoryId].displayName}`
-      : "No seed";
 
   const slotState = (slot: CaptureSlotId): CaptureSlotState => {
     if (capture.slots[slot]) {
@@ -205,11 +200,8 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
         </Pressable>
         <View style={styles.titles}>
           <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.title}>
-            Snap both
+            Plant sketch
           </Text>
-          <MonoLabel size="small" color={colors.onCameraMuted} style={styles.subtitle}>
-            {subtitle}
-          </MonoLabel>
         </View>
         {tour ? (
           <Pressable
@@ -331,9 +323,6 @@ const styles = StyleSheet.create({
     ...textStyles.heading,
     fontSize: 23,
     color: colors.onCamera,
-  },
-  subtitle: {
-    marginTop: 5,
   },
   slots: {
     flex: 1,
