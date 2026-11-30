@@ -16,7 +16,7 @@ type ComposeHeaderProps = {
 
 const steps = 4;
 
-/** Back and Cancel, then "Step 1 of 4: Flowers" with a progress bar (3.2 to 3.6). */
+/** Back and Cancel, then "1 of 4" over a progress bar (3.2 to 3.6). Screen readers hear the step name. */
 const ComposeHeader = ({ backLabel, onBack, onCancel, step, stepName }: ComposeHeaderProps) => (
   <View>
     <View style={styles.bar}>
@@ -33,7 +33,7 @@ const ComposeHeader = ({ backLabel, onBack, onCancel, step, stepName }: ComposeH
     </View>
     {step !== undefined && (
       <View style={styles.progress} accessible accessibilityLabel={`Step ${step} of ${steps}: ${stepName}`}>
-        <MonoLabel size="small">{`Step ${step} of ${steps}: ${stepName}`}</MonoLabel>
+        <MonoLabel size="small">{`${step} of ${steps}`}</MonoLabel>
         <View style={styles.segments}>
           {Array.from({ length: steps }, (_, index) => (
             <View key={index} style={[styles.segment, index < step && styles.segmentDone]} />
