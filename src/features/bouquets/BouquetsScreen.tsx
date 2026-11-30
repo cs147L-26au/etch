@@ -71,7 +71,7 @@ const BouquetsScreen = () => {
     }
 
     if (lists.created.length === 0) {
-      return <EmptyCreated />;
+      return <EmptyCreated onCreate={createBouquet} />;
     }
 
     return (
@@ -169,7 +169,8 @@ const BouquetsScreen = () => {
         </View>
         {tab === "created" ? renderCreated() : renderReceived()}
       </ScrollView>
-      {tab === "created" && (
+      {/* The floating button is for a list; an empty Created tab has its own button (3.1). */}
+      {tab === "created" && lists.created.length > 0 && (
         <View style={styles.create}>
           <PillButton label="Create a bouquet" icon={<PlusIcon color={colors.cream} />} onPress={createBouquet} />
         </View>
