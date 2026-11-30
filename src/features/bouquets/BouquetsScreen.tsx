@@ -16,7 +16,7 @@ import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
 import SegmentedControl from "@/ui/SegmentedControl";
 import StatusMessage from "@/ui/StatusMessage";
-import { colors, maxScale, paperShadow, spacing, tabBarHeight, textStyles } from "@/theme";
+import { colors, maxScale, paperShadow, spacing, textStyles } from "@/theme";
 
 import { createdSubtitle, receivedSubtitle, statusLabel } from "./bouquetCopy";
 import BouquetRow from "./components/BouquetRow";
@@ -170,7 +170,7 @@ const BouquetsScreen = () => {
         {tab === "created" ? renderCreated() : renderReceived()}
       </ScrollView>
       {tab === "created" && (
-        <View style={[styles.create, { bottom: tabBarHeight + spacing.md }]}>
+        <View style={styles.create}>
           <PillButton label="Create a bouquet" icon={<PlusIcon color={colors.cream} />} onPress={createBouquet} />
         </View>
       )}
@@ -186,8 +186,9 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.screenGutter,
-    // Room for the floating "Create a bouquet" button above the tab bar.
-    paddingBottom: tabBarHeight + 96,
+    // Room for the floating "Create a bouquet" button. The tab screen ends at the
+    // top of the tab bar, so this is only the button's height and its margin.
+    paddingBottom: 96,
   },
   title: {
     ...textStyles.screenTitle,
@@ -206,9 +207,11 @@ const styles = StyleSheet.create({
   section: {
     marginTop: spacing.xl,
   },
+  // 16 pt above the tab bar, like "Plant sketch" on Sketches and 3.8 in the design.
   create: {
     position: "absolute",
     right: spacing.md,
+    bottom: spacing.md,
     ...paperShadow,
   },
 });
