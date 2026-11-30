@@ -8,7 +8,7 @@ import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
 import { colors, maxScale, minTouchTarget, radii, spacing, textStyles } from "@/theme";
 
-import { defaultScheduleTime, quickPicks, roundToStep, scheduleLabel } from "./scheduleTimes";
+import { defaultScheduleTime, quickPicks, roundToStep } from "./scheduleTimes";
 
 type ScheduleSheetProps = {
   visible: boolean;
@@ -104,12 +104,6 @@ const ScheduleSheet = ({ visible, initial, title, confirmLabel, busy, error, onC
         <PillButton label="Pick a day and time" variant="outline" onPress={pickOnAndroid} style={styles.androidPick} />
       )}
 
-      <MonoLabel size="small" style={styles.summaryLabel}>
-        Arrives
-      </MonoLabel>
-      <Text style={styles.summary} accessibilityLiveRegion="polite">
-        {scheduleLabel(value, now)}
-      </Text>
       {(tooSoon || error) && (
         <Text accessibilityRole="alert" style={styles.error}>
           {tooSoon ? "Pick a time at least 5 minutes from now." : error}
@@ -161,14 +155,6 @@ const styles = StyleSheet.create({
   },
   androidPick: {
     marginTop: spacing.md,
-  },
-  summaryLabel: {
-    marginTop: spacing.sm,
-  },
-  summary: {
-    ...textStyles.heading,
-    marginTop: spacing.xxs,
-    color: colors.ink,
   },
   error: {
     ...textStyles.caption,

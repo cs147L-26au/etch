@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { bouquetRepository } from "@/data";
 import type { DeliveryChannel, Flower } from "@/domain/types";
-import { useNow } from "@/state/ClockProvider";
 import { useFlowers } from "@/state/FlowersProvider";
 import GlowBackground from "@/ui/GlowBackground";
 import { ChatIcon, LinkIcon, MailIcon, MessageIcon, MoreIcon, PlusIcon, TimerIcon } from "@/ui/icons";
@@ -22,7 +21,6 @@ import { useCompose } from "./ComposeProvider";
 import { shareLink, shareMessage } from "./composeCopy";
 import ScheduleChip from "./ScheduleChip";
 import ScheduleSheet from "./ScheduleSheet";
-import { scheduleLabel } from "./scheduleTimes";
 import useCloseCompose from "./useCloseCompose";
 
 const me = "Me";
@@ -115,7 +113,8 @@ const Person = ({ name, caption, selected, disabled, icon, onPress }: PersonProp
     <Text style={styles.personName} numberOfLines={1}>
       {name}
     </Text>
-    <MonoLabel size="small">{caption}</MonoLabel>
+    {/* Only "Sent" shows; screen readers hear every caption. */}
+    {disabled && <MonoLabel size="small">{caption}</MonoLabel>}
   </Pressable>
 );
 
@@ -127,7 +126,6 @@ const Person = ({ name, caption, selected, disabled, icon, onPress }: PersonProp
 const ShareScreen = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const now = useNow();
   const close = useCloseCompose();
   const compose = useCompose();
   const { flowers } = useFlowers();
@@ -219,7 +217,7 @@ const ShareScreen = () => {
         <View style={styles.gutter}>
           <ComposeHeader backLabel="Back" onBack={() => router.back()} onCancel={close} step={4} stepName="Send" />
           {again && (
-            <Text style={styles.again}>{`Sent to ${compose.sentTo.join(", ")}. Send it to someone else?`}</Text>
+            <Text style={styles.again}>{`Sent to ${compose.sentTo.join(", ")}.`}</Text>
           )}
 
           {/* The link, as it looks in a message. */}
@@ -314,10 +312,9 @@ const ShareScreen = () => {
                 disabled={!who}
                 busy={busy === "schedule"}
               />
-              <Text style={styles.hint}>{`It arrives ${scheduleLabel(scheduledFor, now).replace(/^\w/, (c) => c.toLowerCase())}.`}</Text>
             </View>
           ) : (
-            <MonoLabel style={styles.section}>Share bouquet link</MonoLabel>
+            <MonoLabel style={styles.section}>Send with</MonoLabel>
           )}
         </View>
 
@@ -348,11 +345,9 @@ const ShareScreen = () => {
             </Text>
           )}
           <View style={styles.links}>
-            <TextLink label="Edit note" onPress={() => router.navigate("/compose/note")} />
-            <TextLink label="Preview" onPress={() => router.navigate("/compose/preview")} />
             <TextLink label="Save draft" onPress={() => void saveDraft()} />
           </View>
-          <Text style={styles.footnote}>They get a link to the bouquet. No app or account needed.</Text>
+          <Text style={styles.footnote}>No app needed to open it.</Text>
         </View>
       </ScrollView>
 
@@ -508,10 +503,6 @@ const styles = StyleSheet.create({
   wayLabel: {
     ...textStyles.caption,
     color: colors.ink,
-  },
-  hint: {
-    ...textStyles.caption,
-    color: colors.inkMuted,
   },
   error: {
     ...textStyles.caption,

@@ -69,7 +69,7 @@ const NoteScreen = () => {
         <Text accessibilityRole="header" style={styles.title}>
           Add a note
         </Text>
-        <Text style={styles.lede}>Optional. Keep it short; it’s tied to the bouquet.</Text>
+        <Text style={styles.lede}>Optional.</Text>
 
         <View style={styles.field}>
           <TextField
