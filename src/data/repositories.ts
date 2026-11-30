@@ -2,6 +2,9 @@
 // technology. The Supabase implementations live in ./supabase.
 import type {
   Account,
+  Bouquet,
+  BouquetId,
+  DeliveryId,
   Coordinates,
   Flower,
   FlowerId,
@@ -65,6 +68,16 @@ export interface PlaceRepository {
    * Null when there is none or the lookup is too slow; callers keep their own name then.
    */
   nameAt(coordinates: Coordinates): Promise<string | null>;
+}
+
+export interface BouquetRepository {
+  /** Bouquets the user made (not deleted), with flowers and deliveries. */
+  listCreated(): Promise<Bouquet[]>;
+  /** Other people's bouquets delivered to the user (sent and not canceled). */
+  listReceived(): Promise<Bouquet[]>;
+  get(id: BouquetId): Promise<Bouquet | null>;
+  /** Sets canceled_at, so the bouquet becomes a draft again (3.9b). */
+  cancelDelivery(id: DeliveryId): Promise<void>;
 }
 
 export interface PhotoRepository {

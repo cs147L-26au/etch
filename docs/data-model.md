@@ -103,22 +103,29 @@ flowers  id uuid PK, user_id uuid FK profiles cascade, seed_id uuid FK seeds set
 - Place stays as columns now. If the app later needs shared places (filters such as "Parks" in 3.2, place pages), add a `places` table and a `place_id`. The flower columns stay as the capture-time snapshot. For radius queries, add a PostGIS `geography` column generated from `latitude`/`longitude`.
 - Storage: private bucket `flower-photos`, paths `{user_id}/{flower_id}/artwork.jpg` and `{user_id}/{flower_id}/inspo.jpg`.
 
-### Bouquets and deliveries (task 3, later; listed so that names stay consistent)
+### Bouquets and deliveries (task 3; tables in `supabase/migrations/20261129120000_bouquets.sql`)
 
 ```
 bouquets          id uuid PK, user_id uuid FK profiles cascade, kind text check in ('personal','weekly'),
-                  title text, note text null check (char_length(note) <= 300),
+                  title text (1 to 60 chars), note text null check (char_length(note) <= 300),
                   created_at, updated_at, deleted_at null
-bouquet_flowers   bouquet_id uuid FK bouquets cascade, flower_id uuid FK flowers restrict, position smallint
-                  PK (bouquet_id, flower_id)        -- max 7 per bouquet: trigger or RPC
-deliveries        id uuid PK, bouquet_id uuid FK bouquets cascade,
+                  unique (id, user_id)
+bouquet_flowers   bouquet_id uuid, flower_id uuid, user_id uuid (the owner), position smallint (0..6),
+                  species_id text FK flower_species (copied from the flower by a trigger)
+                  PK (bouquet_id, flower_id), unique (bouquet_id, position)
+                  FK (bouquet_id, user_id) bouquets cascade, FK (flower_id, user_id) flowers no action
+                  -- max 7 per bouquet: trigger
+deliveries        id uuid PK, bouquet_id uuid, user_id uuid (the sender), FK (bouquet_id, user_id) bouquets cascade,
                   recipient_user_id uuid FK profiles null, recipient_label text null,
+                  sender_name text null (the sender's name when sent),
                   channel text check in ('self','sms','whatsapp','email','link'),
                   share_token text unique, scheduled_for timestamptz null,
                   sent_at null, opened_at null, canceled_at null, created_at
 ```
 - `bouquets.user_id` = the user whose flowers it holds. For a weekly present, that is the user who receives it. `kind = 'weekly'` means "from Etch".
-- Bouquet states (draft, scheduled, sent) and delivery states (scheduled, sent, opened, canceled) are **derived** from the delivery timestamps. "Cancel delivery" sets `canceled_at`, so the bouquet becomes a draft again (3.9b).
+- The composite keys keep a bouquet to its owner's flowers, as for seeds. `species_id` on `bouquet_flowers` and `sender_name` on `deliveries` are copies, so a recipient can draw the bouquet and see who sent it without reading the sender's flowers (photos, places) or profile.
+- RLS: owners read and write their own rows. A recipient reads a bouquet, its `bouquet_flowers` and their own delivery once it is delivered to them (sent or past `scheduled_for`) and not canceled, through the `security definer` helper `is_bouquet_delivered_to_me`.
+- Bouquet states (draft, scheduled, sent) and delivery states (scheduled, sent, opened, canceled) are **derived** from the delivery timestamps (`src/domain/bouquets.ts`). Until a job sends scheduled bouquets, a delivery whose `scheduled_for` has passed counts as sent. "Cancel delivery" sets `canceled_at`, so the bouquet becomes a draft again (3.9b).
 - A recipient without the app opens `etch.app/b/<share_token>` (3.17). A `security definer` RPC `get_bouquet_by_token` returns only what that page shows. When a recipient with an account opens it, the app sets `recipient_user_id`, and the bouquet shows in their Received tab ("Their copy saves to Received").
 - Blooming: when the user opens a weekly delivery, the app sets `bloomed_at` on that bouquet's flowers. A scheduled Edge Function makes each user's weekly bouquet and delivery.
 - Until then (now): the weekly present is derived, not stored. `src/domain/weeklyPresents.ts` groups flowers by `nextPresentAfter(planted_at)` (the next Sunday 9:00 am). A present is `growing` before that time, `ready` after it, and `opened` once all its flowers have `bloomed_at`. "Open present" sets `bloomed_at` (`FlowerRepository.bloom`).
@@ -202,15 +209,19 @@ src/features/               one folder per product area; a screen + its own comp
     SettingsScreen.tsx             part of A.4: profile, replay the tour, log out (A.5), "Save sketch locations", dev-only "Start over"
     components/SettingsRow.tsx, SettingsToggleRow.tsx
   bouquets/
-    BouquetsScreen.tsx             the Bouquets tab: Created / Received switch (3.8, 3.10). Created is the empty
-                                   state for now (3.1); Received lists Etch's weekly presents under the next one's countdown
+    BouquetsScreen.tsx             the Bouquets tab: Created / Received switch (3.8, 3.10). Created lists the bouquets
+                                   you made with Scheduled / Draft / Sent chips (empty state 3.1); Received lists Etch's
+                                   weekly presents under the next one's countdown, then bouquets from friends
+    BouquetDetailScreen.tsx        one bouquet you made: scheduled, draft or sent (3.9) + "Cancel delivery" (3.9b)
+    ComposeBouquetScreen.tsx       placeholder for pick flowers, note, preview, send (3.2 to 3.7, next)
+    useBouquetLists.ts, useBouquet.ts, bouquetCopy.ts (status and subtitle copy)
     WeeklyPresentScreen.tsx        one present: locked with a countdown, "Open present", then the wrapped bouquet with
                                    Etch's note on a string (3.12, 3.12b); tap the bouquet for the sketches (3.13)
     presentCopy.ts                 the note Etch writes (pieces drawn, miles walked)
     components/WrappedBouquet.tsx (sleeves, stems, flowers, bow), NoteTag.tsx (hangs from the bow), NoteCard.tsx,
                PresentReveal.tsx, TapHint.tsx ("Tap to view sketches"),
-               PresentLocked.tsx, PresentGallery.tsx, BouquetRow.tsx, EmptyCreated.tsx
-  (personal bouquets and deliveries come with task 3)
+               PresentLocked.tsx, PresentGallery.tsx, BouquetRow.tsx (any bouquet, with its chip),
+               BouquetStatusChip.tsx, EmptyCreated.tsx
 src/ui/                     shared building blocks with no feature knowledge:
                             PaperCard + CrimpEdge (crimped paper), PillButton, MonoLabel, BackLink,
                             BottomSheet, ConfirmSheet, SegmentedControl (Map / List), SeedPromptCard

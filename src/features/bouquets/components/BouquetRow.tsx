@@ -7,23 +7,39 @@ import { colors, maxScale, radii, textStyles } from "@/theme";
 
 import WrappedBouquet from "./WrappedBouquet";
 
+/**
+ * etch: "From Etch" (a weekly present). ready: "Ready to open".
+ * scheduled (solid), draft (dashed), sent (outlined): a bouquet you made (3.8).
+ */
+export type BouquetChipTone = "etch" | "ready" | "scheduled" | "draft" | "sent";
+
 type BouquetRowProps = {
-  /** "Weekly bouquet, Nov 22" */
+  /** "Weekly bouquet, Nov 22", "For Maya’s birthday" */
   title: string;
+  /** "To Maya Chen, Dec 2 at 8:00 am", "From Leo, Nov 12". Optional. */
+  subtitle?: string;
   /** The bouquet's flowers, as in its wrapped bouquet. */
   species: SpeciesId[];
-  chip: { label: string; tone: "etch" | "ready" };
+  chip: { label: string; tone: BouquetChipTone };
   onPress: () => void;
 };
 
 const thumbWidth = 64;
 
+const chipText: Record<BouquetChipTone, string> = {
+  etch: colors.onEtchChip,
+  ready: colors.cream,
+  scheduled: colors.cream,
+  draft: colors.inkMuted,
+  sent: colors.ink,
+};
+
 /** One bouquet in the Bouquets list (3.8, 3.10), with a small copy of its wrapped bouquet. */
-const BouquetRow = ({ title, species, chip, onPress }: BouquetRowProps) => (
+const BouquetRow = ({ title, subtitle, species, chip, onPress }: BouquetRowProps) => (
   <Pressable
     onPress={onPress}
     accessibilityRole="button"
-    accessibilityLabel={`${title}, ${chip.label}`}
+    accessibilityLabel={[title, subtitle, chip.label].filter(Boolean).join(", ")}
     style={({ pressed }) => [styles.root, pressed && styles.pressed]}
   >
     <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -33,8 +49,9 @@ const BouquetRow = ({ title, species, chip, onPress }: BouquetRowProps) => (
       <Text maxFontSizeMultiplier={maxScale.title} style={styles.title}>
         {title}
       </Text>
-      <View style={[styles.chip, chip.tone === "ready" ? styles.chipReady : styles.chipEtch]}>
-        <MonoLabel size="small" color={chip.tone === "ready" ? colors.cream : colors.onEtchChip}>
+      {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      <View style={[styles.chip, chipStyles[chip.tone]]}>
+        <MonoLabel size="small" color={chipText[chip.tone]}>
           {chip.label}
         </MonoLabel>
       </View>
@@ -67,6 +84,11 @@ const styles = StyleSheet.create({
     fontSize: 22,
     color: colors.ink,
   },
+  subtitle: {
+    ...textStyles.caption,
+    marginTop: 3,
+    color: colors.inkMuted,
+  },
   chip: {
     alignSelf: "flex-start",
     marginTop: 7,
@@ -74,10 +96,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     borderRadius: radii.pill,
   },
-  chipEtch: {
+});
+
+const chipStyles = StyleSheet.create({
+  etch: {
     backgroundColor: colors.etchChip,
   },
-  chipReady: {
+  ready: {
     backgroundColor: colors.ink,
+  },
+  scheduled: {
+    backgroundColor: colors.ink,
+  },
+  draft: {
+    borderWidth: 1.2,
+    borderStyle: "dashed",
+    borderColor: colors.inkMuted,
+  },
+  sent: {
+    borderWidth: 1.2,
+    borderColor: colors.ink,
   },
 });
