@@ -2,7 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 
 import { bouquetRepository, type SendBouquetInput } from "@/data";
 import { maxBouquetFlowers } from "@/domain/bouquets";
-import type { Bouquet, BouquetId, Delivery, DeliveryId, FlowerId } from "@/domain/types";
+import type { Bouquet, BouquetId, Delivery, FlowerId } from "@/domain/types";
 import { errorMessage } from "@/state/errors";
 
 type ComposeContextValue = {
@@ -22,7 +22,6 @@ type ComposeContextValue = {
   save: () => Promise<Bouquet>;
   /** Saves, then sends now or schedules. Returns the new delivery. Throws on failure. */
   send: (input: SendBouquetInput) => Promise<Delivery>;
-  reschedule: (deliveryId: DeliveryId, at: Date) => Promise<void>;
   /** The last delivery made in this composer, for the confirmation (3.7). */
   lastDelivery: Delivery | null;
   /** Who this bouquet has gone to in this composer ("Me", "Maya"), for 3.7b. */
@@ -137,26 +136,12 @@ const ComposeProvider = ({ bouquetId, children }: ComposeProviderProps) => {
     [save],
   );
 
-  const reschedule = useCallback(async (deliveryId: DeliveryId, at: Date) => {
-    setSaving(true);
-    setError(null);
-
-    try {
-      await bouquetRepository.reschedule(deliveryId, at);
-    } catch (caught) {
-      setError(errorMessage(caught, "Could not change the time. Try again."));
-      throw caught;
-    } finally {
-      setSaving(false);
-    }
-  }, []);
-
   const value = useMemo(
     () => ({
       bouquet, loading, loadError, flowerIds, title, note, setTitle, setNote, toggleFlower,
-      save, send, reschedule, lastDelivery, sentTo, saving, error,
+      save, send, lastDelivery, sentTo, saving, error,
     }),
-    [bouquet, loading, loadError, flowerIds, title, note, toggleFlower, save, send, reschedule, lastDelivery, sentTo, saving, error],
+    [bouquet, loading, loadError, flowerIds, title, note, toggleFlower, save, send, lastDelivery, sentTo, saving, error],
   );
 
   return <ComposeContext.Provider value={value}>{children}</ComposeContext.Provider>;

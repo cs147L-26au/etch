@@ -43,7 +43,22 @@ const useBouquet = (id: BouquetId) => {
     await reload();
   }, [bouquet, reload]);
 
-  return { bouquet, loading, error, reload, cancelDelivery };
+  /** Moves the active delivery to a new time (Reschedule, 3.9). Throws on failure. */
+  const reschedule = useCallback(
+    async (at: Date) => {
+      const delivery = bouquet ? activeDelivery(bouquet) : null;
+
+      if (!delivery) {
+        return;
+      }
+
+      await bouquetRepository.reschedule(delivery.id, at);
+      await reload();
+    },
+    [bouquet, reload],
+  );
+
+  return { bouquet, loading, error, reload, cancelDelivery, reschedule };
 };
 
 export default useBouquet;

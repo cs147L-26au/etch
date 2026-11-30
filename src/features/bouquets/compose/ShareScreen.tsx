@@ -1,42 +1,59 @@
+import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { bouquetRepository } from "@/data";
-import type { DeliveryChannel } from "@/domain/types";
+import type { DeliveryChannel, Flower } from "@/domain/types";
+import { useNow } from "@/state/ClockProvider";
+import { useFlowers } from "@/state/FlowersProvider";
 import GlowBackground from "@/ui/GlowBackground";
+import { ChatIcon, LinkIcon, MailIcon, MessageIcon, MoreIcon, PlusIcon, TimerIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
 import TextField from "@/ui/TextField";
 import TextLink from "@/ui/TextLink";
 import { colors, maxScale, minTouchTarget, radii, spacing, textStyles } from "@/theme";
 
+import WrappedBouquet from "../components/WrappedBouquet";
 import ComposeHeader from "./ComposeHeader";
 import { useCompose } from "./ComposeProvider";
-import { shareMessage } from "./composeCopy";
+import { shareLink, shareMessage } from "./composeCopy";
+import ScheduleChip from "./ScheduleChip";
+import ScheduleSheet from "./ScheduleSheet";
+import { scheduleLabel } from "./scheduleTimes";
 import useCloseCompose from "./useCloseCompose";
 
 const me = "Me";
 
-type SendWay = { channel: Exclude<DeliveryChannel, "self">; label: string };
+type Way = { id: "sms" | "link" | "whatsapp" | "email" | "more"; label: string; icon: ReactNode };
 
-const ways: SendWay[] = [
-  { channel: "sms", label: "Text" },
-  { channel: "whatsapp", label: "WhatsApp" },
-  { channel: "email", label: "Email" },
-  { channel: "link", label: "Copy link" },
+const ways: Way[] = [
+  { id: "sms", label: "Messages", icon: <MessageIcon size={28} /> },
+  { id: "link", label: "Copy link", icon: <LinkIcon size={28} /> },
+  { id: "whatsapp", label: "WhatsApp", icon: <ChatIcon size={28} /> },
+  { id: "email", label: "Email", icon: <MailIcon size={28} /> },
+  { id: "more", label: "More", icon: <MoreIcon size={28} /> },
 ];
 
-/** Opens the chosen app with the bouquet link, or the share sheet when it can't. */
-const openShare = async (channel: SendWay["channel"], message: string, title: string) => {
+const channelOf = (way: Way["id"]): Exclude<DeliveryChannel, "self"> => (way === "more" ? "link" : way);
+
+/** Opens the app with the bouquet link: Messages, WhatsApp, Mail, or the share sheet. */
+const openWay = async (way: Way["id"], message: string, link: string, title: string) => {
+  if (way === "link") {
+    await Clipboard.setStringAsync(link);
+
+    return;
+  }
+
   const body = encodeURIComponent(message);
-  const urls: Partial<Record<SendWay["channel"], string>> = {
+  const urls: Partial<Record<Way["id"], string>> = {
     sms: `sms:&body=${body}`,
     whatsapp: `whatsapp://send?text=${body}`,
     email: `mailto:?subject=${encodeURIComponent(title)}&body=${body}`,
   };
-  const url = urls[channel];
+  const url = urls[way];
 
   try {
     if (url) {
@@ -45,13 +62,13 @@ const openShare = async (channel: SendWay["channel"], message: string, title: st
       return;
     }
   } catch {
-    // The app isn't installed (or the simulator has no Messages). Fall back to the share sheet.
+    // The app isn't there (the simulator has no Messages or WhatsApp). Use the share sheet.
   }
 
   await Share.share({ message });
 };
 
-/** People the user sent bouquets to before, newest first, for one-tap picking (3.6). */
+/** People the user sent bouquets to before, newest first (3.6). */
 const useRecentRecipients = () => {
   const [names, setNames] = useState<string[]>([]);
 
@@ -65,7 +82,7 @@ const useRecentRecipients = () => {
           .map((delivery) => delivery.recipientLabel)
           .filter((label): label is string => Boolean(label) && label !== me);
 
-        setNames([...new Set(labels)].slice(0, 6));
+        setNames([...new Set(labels)].slice(0, 8));
       })
       .catch(() => setNames([]));
   }, []);
@@ -73,53 +90,113 @@ const useRecentRecipients = () => {
   return names;
 };
 
-/** Step 4: who it's for and how it gets there (3.6, 3.6b), or again after sending (3.7b). */
+type PersonProps = {
+  name: string;
+  caption: string;
+  selected: boolean;
+  disabled?: boolean;
+  icon?: ReactNode;
+  onPress: () => void;
+};
+
+/** A round avatar in the "Send to" row. */
+const Person = ({ name, caption, selected, disabled, icon, onPress }: PersonProps) => (
+  <Pressable
+    onPress={onPress}
+    disabled={disabled}
+    accessibilityRole="button"
+    accessibilityLabel={`${name}, ${caption}`}
+    accessibilityState={{ selected, disabled }}
+    style={({ pressed }) => [styles.person, disabled && styles.dimmed, pressed && styles.pressed]}
+  >
+    <View style={[styles.avatar, selected && styles.avatarOn]}>
+      {icon ?? <Text style={[styles.initial, selected && styles.initialOn]}>{name.slice(0, 1).toUpperCase()}</Text>}
+    </View>
+    <Text style={styles.personName} numberOfLines={1}>
+      {name}
+    </Text>
+    <MonoLabel size="small">{caption}</MonoLabel>
+  </Pressable>
+);
+
+/**
+ * Step 4: send the bouquet (3.6, 3.6b, 3.7b). One sheet, as share sheets work:
+ * a preview of the link, who it's for, then the app that sends it, or a time
+ * to send it later (the dashed chip, as Messages shows a scheduled send).
+ */
 const ShareScreen = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const now = useNow();
   const close = useCloseCompose();
   const compose = useCompose();
+  const { flowers } = useFlowers();
   const recent = useRecentRecipients();
   const [recipient, setRecipient] = useState<string | null>(null);
-  const [typed, setTyped] = useState("");
   const [typing, setTyping] = useState(false);
-  const [sendingWith, setSendingWith] = useState<string | null>(null);
+  const [typed, setTyped] = useState("");
+  const [scheduledFor, setScheduledFor] = useState<Date | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
 
   const title = compose.title.trim() || "Untitled bouquet";
   const count = compose.flowerIds.length;
   const summary = `${count} ${count === 1 ? "flower" : "flowers"}${compose.note.trim() ? ", a note" : ""}`;
   const again = compose.sentTo.length > 0;
-  const who = typing ? typed.trim() : recipient;
+  const who = typing ? typed.trim() || null : recipient;
   const people = [...new Set([...recent, ...compose.sentTo.filter((name) => name !== me)])];
+  const species = useMemo(
+    () =>
+      compose.flowerIds
+        .map((id) => flowers.find((flower) => flower.id === id))
+        .filter((flower): flower is Flower => Boolean(flower))
+        .map((flower) => flower.speciesId),
+    [compose.flowerIds, flowers],
+  );
 
-  const pick = (name: string) => {
+  const choose = (name: string) => {
     setTyping(false);
-
-    if (name === me) {
-      router.push({ pathname: "/compose/later", params: { to: me } });
-
-      return;
-    }
-
     setRecipient(name);
+
+    // A bouquet to yourself is a note to your future self: it always goes later.
+    if (name === me && !scheduledFor) {
+      setPicking(true);
+    }
   };
 
-  const sendNow = async (way: SendWay) => {
-    if (!who) {
-      return;
-    }
-
-    setSendingWith(way.channel);
+  const sendNow = async (way: Way) => {
+    setBusy(way.id);
 
     try {
-      const delivery = await compose.send({ recipientLabel: who, channel: way.channel, scheduledFor: null });
+      const delivery = await compose.send({
+        recipientLabel: who ?? "Someone",
+        channel: channelOf(way.id),
+        scheduledFor: null,
+      });
 
-      await openShare(way.channel, shareMessage(title, delivery.shareToken), title);
+      await openWay(way.id, shareMessage(title, delivery.shareToken), shareLink(delivery.shareToken), title);
       router.push("/compose/sent");
     } catch {
       // compose.error shows the message.
     } finally {
-      setSendingWith(null);
+      setBusy(null);
+    }
+  };
+
+  const schedule = async () => {
+    if (!who || !scheduledFor) {
+      return;
+    }
+
+    setBusy("schedule");
+
+    try {
+      await compose.send({ recipientLabel: who, channel: who === me ? "self" : "link", scheduledFor });
+      router.push("/compose/sent");
+    } catch {
+      // compose.error shows the message.
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -132,30 +209,6 @@ const ShareScreen = () => {
     }
   };
 
-  const chip = (name: string, sent: boolean) => {
-    const selected = !typing && recipient === name;
-
-    return (
-      <Pressable
-        key={name}
-        onPress={() => pick(name)}
-        disabled={sent}
-        accessibilityRole="button"
-        accessibilityLabel={sent ? `${name}, already sent` : name === me ? "Me, send it to yourself later" : name}
-        accessibilityState={{ selected, disabled: sent }}
-        style={({ pressed }) => [styles.person, selected && styles.personOn, sent && styles.personSent, pressed && styles.pressed]}
-      >
-        <View style={[styles.avatar, selected && styles.avatarOn]}>
-          <Text style={[styles.initial, selected && styles.initialOn]}>{name.slice(0, 1).toUpperCase()}</Text>
-        </View>
-        <Text style={styles.personName} numberOfLines={1}>
-          {name}
-        </Text>
-        <MonoLabel size="small">{sent ? "Sent" : name === me ? "Later" : "Send"}</MonoLabel>
-      </Pressable>
-    );
-  };
-
   return (
     <View style={styles.root}>
       <GlowBackground />
@@ -163,89 +216,164 @@ const ShareScreen = () => {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.lg }]}
       >
-        <ComposeHeader backLabel="Back" onBack={() => router.back()} onCancel={close} step={4} stepName="Send" />
-        <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
-          {again ? "Send it again" : title}
-        </Text>
-        <Text style={styles.summary}>{again ? "Same flowers and note" : summary}</Text>
-        {again && (
-          <Text style={styles.lede}>
-            {`You already sent it to ${compose.sentTo.join(", ")}. Pick who’s next.`}
-          </Text>
-        )}
+        <View style={styles.gutter}>
+          <ComposeHeader backLabel="Back" onBack={() => router.back()} onCancel={close} step={4} stepName="Send" />
+          {again && (
+            <Text style={styles.again}>{`Sent to ${compose.sentTo.join(", ")}. Send it to someone else?`}</Text>
+          )}
 
-        <MonoLabel style={styles.section}>Who’s it for?</MonoLabel>
-        <View style={styles.people}>
-          {chip(me, compose.sentTo.includes(me))}
-          {people.map((name) => chip(name, compose.sentTo.includes(name)))}
+          {/* The link, as it looks in a message. */}
           <Pressable
+            onPress={() => router.navigate("/compose/preview")}
+            accessibilityRole="button"
+            accessibilityLabel={`${title}, ${summary}. Opens the preview`}
+            style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+          >
+            <View style={styles.cardArt} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+              <WrappedBouquet species={species} width={132} still cropTails />
+            </View>
+            <View style={styles.cardText}>
+              <Text maxFontSizeMultiplier={maxScale.title} style={styles.cardTitle} numberOfLines={2}>
+                {title}
+              </Text>
+              <Text style={styles.cardMeta}>{`${summary}, etch.app`}</Text>
+            </View>
+          </Pressable>
+        </View>
+
+        <MonoLabel style={[styles.section, styles.gutter]}>Send to</MonoLabel>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.people}>
+          <Person
+            name={me}
+            caption={compose.sentTo.includes(me) ? "Sent" : "Later"}
+            selected={!typing && recipient === me}
+            disabled={compose.sentTo.includes(me)}
+            onPress={() => choose(me)}
+          />
+          {people.map((name) => (
+            <Person
+              key={name}
+              name={name}
+              caption={compose.sentTo.includes(name) ? "Sent" : "Recent"}
+              selected={!typing && recipient === name}
+              disabled={compose.sentTo.includes(name)}
+              onPress={() => choose(name)}
+            />
+          ))}
+          <Person
+            name="New"
+            caption="Add"
+            selected={typing}
+            icon={<PlusIcon size={20} color={typing ? colors.cream : colors.ink} />}
             onPress={() => {
               setTyping(true);
               setRecipient(null);
             }}
-            accessibilityRole="button"
-            accessibilityLabel="Someone new"
-            accessibilityState={{ selected: typing }}
-            style={({ pressed }) => [styles.person, typing && styles.personOn, pressed && styles.pressed]}
-          >
-            <View style={[styles.avatar, typing && styles.avatarOn]}>
-              <Text style={[styles.initial, typing && styles.initialOn]}>+</Text>
+          />
+        </ScrollView>
+
+        <View style={styles.gutter}>
+          {typing && (
+            <View style={styles.newName}>
+              <TextField
+                label="Their name"
+                value={typed}
+                onChangeText={(text) => setTyped(text.slice(0, 60))}
+                placeholder="Maya Chen"
+                autoCapitalize="words"
+                autoFocus
+              />
             </View>
-            <Text style={styles.personName}>Someone new</Text>
-            <MonoLabel size="small">Type a name</MonoLabel>
-          </Pressable>
+          )}
+
+          <View style={styles.later}>
+            {scheduledFor ? (
+              <ScheduleChip
+                at={scheduledFor}
+                onChange={() => setPicking(true)}
+                onClear={who === me ? undefined : () => setScheduledFor(null)}
+              />
+            ) : (
+              <Pressable
+                onPress={() => setPicking(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Send later"
+                style={({ pressed }) => [styles.laterButton, pressed && styles.pressed]}
+              >
+                <TimerIcon size={18} />
+                <MonoLabel color={colors.ink}>Send later</MonoLabel>
+              </Pressable>
+            )}
+          </View>
+
+          {scheduledFor ? (
+            <View style={styles.scheduleAction}>
+              <PillButton
+                label={who ? `Schedule for ${who === me ? "you" : who}` : "Pick who it’s for"}
+                onPress={() => void schedule()}
+                disabled={!who}
+                busy={busy === "schedule"}
+              />
+              <Text style={styles.hint}>{`It arrives ${scheduleLabel(scheduledFor, now).replace(/^\w/, (c) => c.toLowerCase())}.`}</Text>
+            </View>
+          ) : (
+            <MonoLabel style={styles.section}>Share bouquet link</MonoLabel>
+          )}
         </View>
 
-        {typing && (
-          <View style={styles.newName}>
-            <TextField
-              label="Their name"
-              value={typed}
-              onChangeText={(text) => setTyped(text.slice(0, 60))}
-              placeholder="Maya Chen"
-              autoCapitalize="words"
-              autoFocus
-            />
-          </View>
+        {!scheduledFor && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ways}>
+            {ways.map((way) => (
+              <Pressable
+                key={way.id}
+                onPress={() => void sendNow(way)}
+                disabled={busy !== null}
+                accessibilityRole="button"
+                accessibilityLabel={`${way.label}${who ? `, to ${who}` : ""}`}
+                style={({ pressed }) => [styles.way, pressed && styles.pressed, busy !== null && busy !== way.id && styles.dimmed]}
+              >
+                <View style={styles.wayTile}>{way.icon}</View>
+                <Text style={styles.wayLabel} numberOfLines={1}>
+                  {busy === way.id ? "Sending" : way.label}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
         )}
 
-        {who ? (
-          <View style={styles.how}>
-            <MonoLabel style={styles.section}>{`Send to ${who}`}</MonoLabel>
-            <View style={styles.ways}>
-              {ways.map((way) => (
-                <PillButton
-                  key={way.channel}
-                  label={way.label}
-                  variant="outline"
-                  busy={sendingWith === way.channel}
-                  disabled={sendingWith !== null}
-                  onPress={() => void sendNow(way)}
-                  style={styles.way}
-                />
-              ))}
-            </View>
-            <PillButton
-              label="Send later"
-              onPress={() => router.push({ pathname: "/compose/later", params: { to: who } })}
-              style={styles.later}
-            />
+        <View style={styles.gutter}>
+          {compose.error && (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {compose.error}
+            </Text>
+          )}
+          <View style={styles.links}>
+            <TextLink label="Edit note" onPress={() => router.navigate("/compose/note")} />
+            <TextLink label="Preview" onPress={() => router.navigate("/compose/preview")} />
+            <TextLink label="Save draft" onPress={() => void saveDraft()} />
           </View>
-        ) : null}
-
-        {compose.error && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {compose.error}
-          </Text>
-        )}
-
-        <View style={styles.links}>
-          <TextLink label="Edit note" onPress={() => router.navigate("/compose/note")} />
-          <TextLink label="Preview" onPress={() => router.navigate("/compose/preview")} />
-          <TextLink label="Save draft" onPress={() => void saveDraft()} />
+          <Text style={styles.footnote}>They get a link to the bouquet. No app or account needed.</Text>
         </View>
-        <Text style={styles.footnote}>They get a link to the bouquet. No app or account needed.</Text>
       </ScrollView>
+
+      <ScheduleSheet
+        visible={picking}
+        initial={scheduledFor}
+        title={who && who !== me ? `When should ${who} get it?` : who === me ? "When should it reach you?" : "When should it arrive?"}
+        confirmLabel="Set time"
+        onCancel={() => {
+          setPicking(false);
+
+          // Sending to yourself needs a time; without one, nothing is picked.
+          if (who === me && !scheduledFor) {
+            setRecipient(null);
+          }
+        }}
+        onConfirm={(at) => {
+          setScheduledFor(at);
+          setPicking(false);
+        }}
+      />
     </View>
   );
 };
@@ -256,63 +384,66 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  content: {
+  content: {},
+  gutter: {
     paddingHorizontal: spacing.screenGutter,
   },
-  title: {
-    ...textStyles.screenTitle,
+  again: {
+    ...textStyles.body,
     marginTop: spacing.md,
+    color: colors.inkSoft,
+  },
+  card: {
+    marginTop: spacing.lg,
+    borderRadius: 18,
+    overflow: "hidden",
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.hairlineFaint,
+  },
+  cardArt: {
+    height: 170,
+    alignItems: "center",
+    justifyContent: "flex-end",
+    overflow: "hidden",
+    backgroundColor: colors.mapWater,
+  },
+  cardText: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: 2,
+  },
+  cardTitle: {
+    ...textStyles.heading,
     color: colors.ink,
   },
-  summary: {
+  cardMeta: {
     ...textStyles.caption,
-    marginTop: spacing.xxs,
     color: colors.inkMuted,
-  },
-  lede: {
-    ...textStyles.body,
-    marginTop: spacing.sm,
-    color: colors.inkSoft,
   },
   section: {
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
   },
   people: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
+    paddingHorizontal: spacing.screenGutter,
+    gap: spacing.md,
   },
   person: {
-    width: 104,
-    minHeight: minTouchTarget,
+    width: 76,
     alignItems: "center",
     gap: 4,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    borderRadius: 14,
-    borderWidth: 1.2,
-    borderColor: colors.hairlineFaint,
-    backgroundColor: colors.frostedCard,
-  },
-  personOn: {
-    borderColor: colors.ink,
-    borderWidth: 2,
-  },
-  personSent: {
-    opacity: 0.55,
-  },
-  pressed: {
-    opacity: 0.7,
+    minHeight: minTouchTarget,
   },
   avatar: {
-    width: 44,
-    height: 44,
+    width: 64,
+    height: 64,
     borderRadius: radii.pill,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1.2,
+    borderWidth: 1.5,
     borderColor: colors.ink,
+    backgroundColor: colors.card,
   },
   avatarOn: {
     backgroundColor: colors.ink,
@@ -328,23 +459,59 @@ const styles = StyleSheet.create({
     ...textStyles.bodySmall,
     color: colors.ink,
   },
+  dimmed: {
+    opacity: 0.5,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
   newName: {
     marginTop: spacing.md,
   },
-  how: {
-    marginTop: spacing.xs,
+  later: {
+    marginTop: spacing.lg,
+  },
+  laterButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 8,
+    minHeight: minTouchTarget,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.pill,
+    borderWidth: 1.2,
+    borderColor: colors.hairline,
+  },
+  scheduleAction: {
+    marginTop: spacing.md,
+    gap: spacing.xs,
   },
   ways: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
+    paddingHorizontal: spacing.screenGutter,
+    gap: spacing.md,
   },
   way: {
-    flexGrow: 1,
-    flexBasis: 140,
+    width: 88,
+    alignItems: "center",
+    gap: 6,
   },
-  later: {
-    marginTop: spacing.sm,
+  wayTile: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.hairlineFaint,
+  },
+  wayLabel: {
+    ...textStyles.caption,
+    color: colors.ink,
+  },
+  hint: {
+    ...textStyles.caption,
+    color: colors.inkMuted,
   },
   error: {
     ...textStyles.caption,

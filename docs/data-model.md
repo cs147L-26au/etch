@@ -215,7 +215,8 @@ src/features/               one folder per product area; a screen + its own comp
     BouquetDetailScreen.tsx        one bouquet you made: scheduled, draft or sent (3.9) + "Cancel delivery" (3.9b)
     compose/                       make, edit, send or reschedule a bouquet (3.2 to 3.7b), shared draft in ComposeProvider:
                                    PickFlowersScreen (3.2, 3.2b), NoteScreen (3.3), PreviewScreen (3.4, 3.4b, 3.5),
-                                   ShareScreen (3.6, 3.6b, 3.7b), SendLaterScreen (3.6c, Reschedule), SentScreen (3.7)
+                                   ShareScreen (3.6, 3.6b, 3.7b: preview card, Send to, app tiles),
+                                   ScheduleChip + ScheduleSheet (3.6c, also Reschedule on 3.9: system wheel), SentScreen (3.7)
     useBouquetLists.ts, useBouquet.ts, bouquetCopy.ts (status and subtitle copy)
     WeeklyPresentScreen.tsx        one present: locked with a countdown, "Open present", then the wrapped bouquet with
                                    Etch's note on a string (3.12, 3.12b); tap the bouquet for the sketches (3.13)
@@ -307,8 +308,8 @@ plant.tsx                "Snap both" modal (2.2 to 2.6); ?seedId= optional (a fl
 flower/[flowerId].tsx    flower detail + delete confirm (2.10, 2.11)
 present/[arrivesOn].tsx  one weekly present (locked, ready, or the gallery); arrivesOn = the Sunday, "YYYY-MM-DD"
 bouquet/[bouquetId].tsx  a bouquet you made or received (3.9, 3.9b)
-compose/                 full-screen modal stack: index (pick flowers), note, preview, share, later, sent (3.2 to 3.7b);
-                         ?bouquetId= edits, sends or reschedules one; later?mode=reschedule moves its delivery
+compose/                 full-screen modal stack: index (pick flowers), note, preview, share, sent (3.2 to 3.7b);
+                         ?bouquetId= edits or sends one
 settings.tsx             Settings (part of A.4)
 ```
 Route names use the concept (`flowers`, `plant`, `flower/[flowerId]`). The labels use the copy ("Sketches", "Snap both"). Each route file renders one screen from `src/features/`.
