@@ -113,7 +113,7 @@ bouquets          id uuid PK, user_id uuid FK profiles cascade, kind text check 
 bouquet_flowers   bouquet_id uuid, flower_id uuid, user_id uuid (the owner), position smallint (0..6),
                   species_id text FK flower_species (copied from the flower by a trigger)
                   PK (bouquet_id, flower_id), unique (bouquet_id, position)
-                  FK (bouquet_id, user_id) bouquets cascade, FK (flower_id, user_id) flowers no action
+                  FK (bouquet_id, user_id) bouquets cascade, FK (flower_id, user_id) flowers cascade (flowers are soft-deleted; a hard delete only comes with the account)
                   -- max 7 per bouquet: trigger
 deliveries        id uuid PK, bouquet_id uuid, user_id uuid (the sender), FK (bouquet_id, user_id) bouquets cascade,
                   recipient_user_id uuid FK profiles null, recipient_label text null,
