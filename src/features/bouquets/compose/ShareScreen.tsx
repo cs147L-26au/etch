@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
     color: colors.cream,
   },
   personName: {
-    ...textStyles.bodySmall,
+    ...textStyles.labelSmall,
     color: colors.ink,
   },
   dimmed: {
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     borderColor: colors.hairlineFaint,
   },
   wayLabel: {
-    ...textStyles.caption,
+    ...textStyles.labelSmall,
     color: colors.ink,
   },
   error: {
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
   },
   footnote: {
-    ...textStyles.caption,
+    ...textStyles.labelSmall,
     textAlign: "center",
     marginTop: spacing.sm,
     color: colors.inkMuted,

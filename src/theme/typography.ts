@@ -1,5 +1,7 @@
 import { IBMPlexMono_400Regular } from "@expo-google-fonts/ibm-plex-mono/400Regular";
 import { IBMPlexMono_500Medium } from "@expo-google-fonts/ibm-plex-mono/500Medium";
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Newsreader_400Regular } from "@expo-google-fonts/newsreader/400Regular";
 import { Newsreader_500Medium } from "@expo-google-fonts/newsreader/500Medium";
 
@@ -9,6 +11,8 @@ export const fontAssets = {
   Newsreader_500Medium,
   IBMPlexMono_400Regular,
   IBMPlexMono_500Medium,
+  Inter_400Regular,
+  Inter_500Medium,
 };
 
 export const fonts = {
@@ -16,12 +20,17 @@ export const fonts = {
   serifMedium: "Newsreader_500Medium",
   mono: "IBMPlexMono_400Regular",
   monoMedium: "IBMPlexMono_500Medium",
+  /** Labels, buttons, tabs and chips (type option C, Nov 30). */
+  sans: "Inter_400Regular",
+  sansMedium: "Inter_500Medium",
 } as const;
 
-// Text styles from the design. Mono labels are always uppercase with tracking.
+// Text styles. Two families (type option C): Newsreader serif for what people
+// write and read (titles, prompts, notes), Inter for the interface (labels,
+// buttons, tabs, chips), in sentence case. IBM Plex Mono stays loaded but unused,
+// so going back is a change to these few styles only.
 // Minimum sizes (heuristic evaluation and phone testing: "the text is small"):
-// body 20 pt, prompts 19 pt, captions 17 pt, mono labels 14 pt or more. Uppercase
-// mono reads smaller than its point size, so labels get less tracking as they grow.
+// body 20 pt, prompts 19 pt, captions 17 pt, interface labels 13 pt or more.
 // Every style scales with the system text size (Dynamic Type); see `maxScale`.
 export const textStyles = {
   wordmark: { fontFamily: fonts.serif, fontSize: 40, lineHeight: 42, letterSpacing: -0.5 },
@@ -33,23 +42,17 @@ export const textStyles = {
   bodySmall: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 25 },
   caption: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 23 },
   label: {
-    fontFamily: fonts.mono,
-    fontSize: 15,
-    letterSpacing: 0.7,
-    textTransform: "uppercase",
+    fontFamily: fonts.sansMedium,
+    fontSize: 14,
   },
   labelSmall: {
-    fontFamily: fonts.mono,
-    fontSize: 14,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
+    fontFamily: fonts.sansMedium,
+    fontSize: 13,
   },
-  /** Buttons, tabs and the Map / List switch: mono, uppercase, 15 pt. */
+  /** Buttons, tabs and the Map / List switch: Inter Medium, 15 pt, sentence case. */
   control: {
-    fontFamily: fonts.mono,
+    fontFamily: fonts.sansMedium,
     fontSize: 15,
-    letterSpacing: 0.7,
-    textTransform: "uppercase",
   },
 } as const;
 
