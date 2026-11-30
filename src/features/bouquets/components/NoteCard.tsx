@@ -10,11 +10,13 @@ type NoteCardProps = {
   /** "From Etch, Nov 22" */
   heading: string;
   body: string;
+  /** Who signed it. Default "Etch". */
+  signer?: string;
   onFold: () => void;
 };
 
 /** The note Etch wrote for the user, unfolded over the bouquet (3.12b). Tap to fold it back. */
-const NoteCard = ({ heading, body, onFold }: NoteCardProps) => {
+const NoteCard = ({ heading, body, signer = "Etch", onFold }: NoteCardProps) => {
   const reduceMotion = useReduceMotion();
   const unfold = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
 
@@ -47,7 +49,7 @@ const NoteCard = ({ heading, body, onFold }: NoteCardProps) => {
       <Pressable
         onPress={onFold}
         accessibilityRole="button"
-        accessibilityLabel={`${heading}. ${body} Signed, Etch.`}
+        accessibilityLabel={`${heading}. ${body} Signed, ${signer}.`}
         accessibilityHint="Folds the note back"
       >
         <CrimpEdge color={colors.card} {...noteEdge} />
@@ -56,7 +58,7 @@ const NoteCard = ({ heading, body, onFold }: NoteCardProps) => {
           <Text maxFontSizeMultiplier={maxScale.title} style={styles.body}>
             {body}
           </Text>
-          <Text style={styles.sign}>— Etch</Text>
+          <Text style={styles.sign}>{`— ${signer}`}</Text>
         </Animated.View>
       </Pressable>
     </Animated.View>

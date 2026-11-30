@@ -4,6 +4,8 @@ import type {
   Account,
   Bouquet,
   BouquetId,
+  Delivery,
+  DeliveryChannel,
   DeliveryId,
   Coordinates,
   Flower,
@@ -70,6 +72,21 @@ export interface PlaceRepository {
   nameAt(coordinates: Coordinates): Promise<string | null>;
 }
 
+/** What the composer saves: the flowers in order (up to 7), a title and an optional note. */
+export type BouquetInput = {
+  title: string;
+  note: string | null;
+  flowerIds: FlowerId[];
+};
+
+export type SendBouquetInput = {
+  /** Who it is for, as the user typed it ("Maya Chen"). "Me" for yourself. */
+  recipientLabel: string;
+  channel: DeliveryChannel;
+  /** Null: send now. */
+  scheduledFor: Date | null;
+};
+
 export interface BouquetRepository {
   /** Bouquets the user made (not deleted), with flowers and deliveries. */
   listCreated(): Promise<Bouquet[]>;
@@ -78,6 +95,14 @@ export interface BouquetRepository {
   get(id: BouquetId): Promise<Bouquet | null>;
   /** Sets canceled_at, so the bouquet becomes a draft again (3.9b). */
   cancelDelivery(id: DeliveryId): Promise<void>;
+  /** A new draft bouquet (no delivery yet). */
+  create(input: BouquetInput): Promise<Bouquet>;
+  /** Replaces the title, note and flowers of a bouquet the user made. */
+  update(id: BouquetId, input: BouquetInput): Promise<Bouquet>;
+  /** Sends now or schedules a delivery. Returns it, with its share token. */
+  send(bouquetId: BouquetId, input: SendBouquetInput): Promise<Delivery>;
+  /** Moves a scheduled delivery to a new time. */
+  reschedule(deliveryId: DeliveryId, scheduledFor: Date): Promise<void>;
 }
 
 export interface PhotoRepository {

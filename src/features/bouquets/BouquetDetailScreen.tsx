@@ -85,8 +85,10 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
   const delivery = activeDelivery(bouquet);
   const at = delivery ? deliveryTime(delivery) : null;
   const recipient = delivery?.recipientLabel ?? "Someone";
-  // Pick flowers, write a note, send and schedule (3.2 to 3.7) come next.
-  const openComposer = () => router.push("/bouquet/new");
+  const edit = () => router.push({ pathname: "/compose", params: { bouquetId: bouquet.id } });
+  const reschedule = () =>
+    router.push({ pathname: "/compose/later", params: { bouquetId: bouquet.id, mode: "reschedule" } });
+  const sendDraft = () => router.push({ pathname: "/compose/share", params: { bouquetId: bouquet.id } });
 
   const handleCancel = async () => {
     setCanceling(true);
@@ -127,14 +129,13 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
             <DetailRow
               label="To"
               value={recipient}
-              onPress={status === "scheduled" ? openComposer : undefined}
             />
           )}
           {at && (
             <DetailRow
               label={status === "scheduled" ? "Delivers" : "Delivered"}
               value={formatDayDateTime(at)}
-              onPress={status === "scheduled" ? openComposer : undefined}
+              onPress={status === "scheduled" ? reschedule : undefined}
             />
           )}
           <DetailRow
@@ -153,16 +154,16 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
           {status === "scheduled" && (
             <>
               <View style={styles.pair}>
-                <PillButton label="Edit bouquet" variant="outline" onPress={openComposer} style={styles.half} />
-                <PillButton label="Reschedule" variant="outline" onPress={openComposer} style={styles.half} />
+                <PillButton label="Edit bouquet" variant="outline" onPress={edit} style={styles.half} />
+                <PillButton label="Reschedule" variant="outline" onPress={reschedule} style={styles.half} />
               </View>
               <PillButton label="Cancel delivery" variant="danger" onPress={() => setConfirming(true)} />
             </>
           )}
           {status === "draft" && (
             <View style={styles.pair}>
-              <PillButton label="Edit bouquet" variant="outline" onPress={openComposer} style={styles.half} />
-              <PillButton label="Send" onPress={openComposer} style={styles.half} />
+              <PillButton label="Edit bouquet" variant="outline" onPress={edit} style={styles.half} />
+              <PillButton label="Send" onPress={sendDraft} style={styles.half} />
             </View>
           )}
         </View>

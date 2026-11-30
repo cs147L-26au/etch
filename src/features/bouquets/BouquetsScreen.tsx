@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -39,6 +39,13 @@ const BouquetsScreen = () => {
   // `/bouquets?tab=created` opens on Created (links from elsewhere, testing). Default: Received.
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<BouquetsTab>(params.tab === "created" ? "created" : "received");
+
+  // Coming back from the composer (`?tab=created`) shows the new bouquet.
+  useEffect(() => {
+    if (params.tab === "created" || params.tab === "received") {
+      setTab(params.tab);
+    }
+  }, [params.tab]);
   // Ready presents first (oldest first), then the opened ones, newest first.
   const received = [...[...ready].reverse(), ...opened];
 
@@ -46,8 +53,8 @@ const BouquetsScreen = () => {
     router.push({ pathname: "/present/[arrivesOn]", params: { arrivesOn: present.arrivesOn } });
   const openBouquet = (bouquet: Bouquet) =>
     router.push({ pathname: "/bouquet/[bouquetId]", params: { bouquetId: bouquet.id } });
-  // Pick flowers, write a note, send and schedule (3.2 to 3.7) come next.
-  const createBouquet = () => router.push("/bouquet/new");
+  // Pick flowers, write a note, preview, send (3.2 to 3.7).
+  const createBouquet = () => router.push("/compose");
 
   const tabs: { value: BouquetsTab; label: string }[] = [
     { value: "created", label: `Created ${lists.created.length}` },

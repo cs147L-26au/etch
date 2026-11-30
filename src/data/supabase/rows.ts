@@ -118,6 +118,7 @@ export type DeliveryRow = {
   recipient_label: string | null;
   sender_name: string | null;
   channel: string;
+  share_token: string;
   scheduled_for: string | null;
   sent_at: string | null;
   opened_at: string | null;
@@ -156,6 +157,7 @@ export const toDelivery = (row: DeliveryRow): Delivery => ({
   senderName: row.sender_name,
   // The database only accepts these values (check constraints).
   channel: row.channel as DeliveryChannel,
+  shareToken: row.share_token,
   scheduledFor: row.scheduled_for,
   sentAt: row.sent_at,
   openedAt: row.opened_at,

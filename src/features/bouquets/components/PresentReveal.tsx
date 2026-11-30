@@ -18,6 +18,8 @@ type PresentRevealProps = {
   /** "From Etch, Nov 22" */
   noteHeading: string;
   noteBody: string;
+  /** Who signed the note. Default "Etch". */
+  noteSigner?: string;
   noteOpen: boolean;
   onOpenNote: () => void;
   onFoldNote: () => void;
@@ -39,6 +41,7 @@ const PresentReveal = ({
   label,
   species,
   noteTeaser,
+  noteSigner = "Etch",
   noteHeading,
   noteBody,
   noteOpen,
@@ -89,13 +92,13 @@ const PresentReveal = ({
         )}
 
         <View style={styles.tag}>
-          <NoteTag teaser={noteTeaser} onPress={onOpenNote} />
+          <NoteTag teaser={noteTeaser} signer={noteSigner} onPress={onOpenNote} />
         </View>
       </View>
 
       {noteOpen && (
         <View style={styles.note}>
-          <NoteCard heading={noteHeading} body={noteBody} onFold={onFoldNote} />
+          <NoteCard heading={noteHeading} body={noteBody} signer={noteSigner} onFold={onFoldNote} />
           <Text style={styles.foldHint}>Tap the note to fold it back</Text>
         </View>
       )}

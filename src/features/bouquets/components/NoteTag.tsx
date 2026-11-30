@@ -7,6 +7,8 @@ import { colors, maxScale, paperShadow, textStyles } from "@/theme";
 type NoteTagProps = {
   /** "Good job this week! You drew 4 pieces." */
   teaser: string;
+  /** Who signed it: "Etch" (weekly presents) or "you" (a bouquet you made). */
+  signer?: string;
   onPress: () => void;
 };
 
@@ -14,11 +16,11 @@ type NoteTagProps = {
  * Etch's note, hanging under the bouquet on a string from the bow (3.12).
  * Tapping it unfolds the full note (3.12b).
  */
-const NoteTag = ({ teaser, onPress }: NoteTagProps) => (
+const NoteTag = ({ teaser, signer = "Etch", onPress }: NoteTagProps) => (
   <Pressable
     onPress={onPress}
     accessibilityRole="button"
-    accessibilityLabel={`Note from Etch: ${teaser}`}
+    accessibilityLabel={`Note from ${signer}: ${teaser}`}
     accessibilityHint="Opens the note"
     style={({ pressed }) => [styles.root, pressed && styles.pressed]}
   >
@@ -28,7 +30,7 @@ const NoteTag = ({ teaser, onPress }: NoteTagProps) => (
         {teaser}
       </Text>
       <MonoLabel size="small" style={styles.sign}>
-        — Etch, tap to read
+        {`— ${signer}, tap to read`}
       </MonoLabel>
     </View>
   </Pressable>
