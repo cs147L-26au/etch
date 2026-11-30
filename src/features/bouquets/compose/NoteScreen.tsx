@@ -145,9 +145,9 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   lede: {
-    ...textStyles.body,
+    ...textStyles.label,
     marginTop: spacing.xs,
-    color: colors.inkSoft,
+    color: colors.inkMuted,
   },
   field: {
     marginTop: spacing.lg,

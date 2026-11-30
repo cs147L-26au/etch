@@ -48,18 +48,24 @@ const FlowerCard = ({ flower, order, locked, lockLabel, onPress }: FlowerCardPro
       accessibilityState={{ selected: order !== null }}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <View style={[styles.photos, order !== null && styles.photosPicked, locked && styles.photosLocked]}>
-        <StoredPhoto photo={flower.inspo} style={styles.inspo} />
-        <StoredPhoto photo={flower.artwork} style={styles.artwork} />
-        <View style={[styles.badge, order !== null ? styles.badgePicked : locked ? styles.badgeLocked : styles.badgeEmpty]}>
-          {order !== null && (
-            <MonoLabel size="small" color={colors.cream}>
-              {String(order)}
-            </MonoLabel>
-          )}
-          {locked && <LockIcon size={13} />}
+      {locked ? (
+        // A growing sketch stays hidden until its weekly present opens: only a lock shows.
+        <View style={[styles.photos, styles.photosLocked]}>
+          <LockIcon size={28} color={colors.inkMuted} />
         </View>
-      </View>
+      ) : (
+        <View style={[styles.photos, order !== null && styles.photosPicked]}>
+          <StoredPhoto photo={flower.inspo} style={styles.inspo} />
+          <StoredPhoto photo={flower.artwork} style={styles.artwork} />
+          <View style={[styles.badge, order !== null ? styles.badgePicked : styles.badgeEmpty]}>
+            {order !== null && (
+              <MonoLabel size="small" color={colors.cream}>
+                {String(order)}
+              </MonoLabel>
+            )}
+          </View>
+        </View>
+      )}
       <Text style={styles.cardTitle} numberOfLines={2}>
         {name}
       </Text>
@@ -269,7 +275,9 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   photosLocked: {
-    opacity: 0.55,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.frostedCard,
     borderWidth: 1.5,
     borderStyle: "dashed",
     borderColor: colors.hairline,
@@ -303,9 +311,6 @@ const styles = StyleSheet.create({
   },
   badgePicked: {
     backgroundColor: colors.ink,
-  },
-  badgeLocked: {
-    backgroundColor: colors.frostedLabel,
   },
   badgeEmpty: {
     borderWidth: 1.5,
