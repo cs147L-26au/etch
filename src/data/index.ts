@@ -34,6 +34,7 @@ export const devicePreferences: DevicePreferencesRepository = createAsyncStorage
 
 export type {
   AuthRepository,
+  BouquetInput,
   BouquetRepository,
   CapturedPhoto,
   DevicePreferencesRepository,
@@ -45,4 +46,5 @@ export type {
   PlantFlowerInput,
   ProfileRepository,
   SeedPacketRepository,
+  SendBouquetInput,
 } from "./repositories";

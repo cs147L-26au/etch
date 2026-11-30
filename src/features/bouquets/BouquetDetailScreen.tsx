@@ -19,6 +19,7 @@ import { colors, maxScale, minTouchTarget, spacing, textStyles } from "@/theme";
 
 import { statusLabel } from "./bouquetCopy";
 import BouquetStatusChip from "./components/BouquetStatusChip";
+import ScheduleSheet from "./compose/ScheduleSheet";
 import WrappedBouquet from "./components/WrappedBouquet";
 import useBouquet from "./useBouquet";
 
@@ -54,7 +55,10 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const now = useNow();
-  const { bouquet, loading, error, reload, cancelDelivery } = useBouquet(bouquetId);
+  const { bouquet, loading, error, reload, cancelDelivery, reschedule: moveDelivery } = useBouquet(bouquetId);
+  const [rescheduling, setRescheduling] = useState(false);
+  const [rescheduleBusy, setRescheduleBusy] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [canceling, setCanceling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
@@ -85,8 +89,26 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
   const delivery = activeDelivery(bouquet);
   const at = delivery ? deliveryTime(delivery) : null;
   const recipient = delivery?.recipientLabel ?? "Someone";
-  // Pick flowers, write a note, send and schedule (3.2 to 3.7) come next.
-  const openComposer = () => router.push("/bouquet/new");
+  const edit = () => router.push({ pathname: "/compose", params: { bouquetId: bouquet.id } });
+  const reschedule = () => {
+    setRescheduleError(null);
+    setRescheduling(true);
+  };
+
+  const handleReschedule = async (newTime: Date) => {
+    setRescheduleBusy(true);
+    setRescheduleError(null);
+
+    try {
+      await moveDelivery(newTime);
+      setRescheduling(false);
+    } catch (caught) {
+      setRescheduleError(errorMessage(caught, "Could not change the time. Try again."));
+    } finally {
+      setRescheduleBusy(false);
+    }
+  };
+  const sendDraft = () => router.push({ pathname: "/compose/share", params: { bouquetId: bouquet.id } });
 
   const handleCancel = async () => {
     setCanceling(true);
@@ -127,14 +149,13 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
             <DetailRow
               label="To"
               value={recipient}
-              onPress={status === "scheduled" ? openComposer : undefined}
             />
           )}
           {at && (
             <DetailRow
               label={status === "scheduled" ? "Delivers" : "Delivered"}
               value={formatDayDateTime(at)}
-              onPress={status === "scheduled" ? openComposer : undefined}
+              onPress={status === "scheduled" ? reschedule : undefined}
             />
           )}
           <DetailRow
@@ -153,20 +174,31 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
           {status === "scheduled" && (
             <>
               <View style={styles.pair}>
-                <PillButton label="Edit bouquet" variant="outline" onPress={openComposer} style={styles.half} />
-                <PillButton label="Reschedule" variant="outline" onPress={openComposer} style={styles.half} />
+                <PillButton label="Edit bouquet" variant="outline" onPress={edit} style={styles.half} />
+                <PillButton label="Reschedule" variant="outline" onPress={reschedule} style={styles.half} />
               </View>
               <PillButton label="Cancel delivery" variant="danger" onPress={() => setConfirming(true)} />
             </>
           )}
           {status === "draft" && (
             <View style={styles.pair}>
-              <PillButton label="Edit bouquet" variant="outline" onPress={openComposer} style={styles.half} />
-              <PillButton label="Send" onPress={openComposer} style={styles.half} />
+              <PillButton label="Edit bouquet" variant="outline" onPress={edit} style={styles.half} />
+              <PillButton label="Send" onPress={sendDraft} style={styles.half} />
             </View>
           )}
         </View>
       </ScrollView>
+
+      <ScheduleSheet
+        visible={rescheduling}
+        initial={at}
+        title={recipient === "Me" ? "When should it reach you?" : `When should ${recipient} get it?`}
+        confirmLabel="Save new time"
+        busy={rescheduleBusy}
+        error={rescheduleError}
+        onCancel={() => setRescheduling(false)}
+        onConfirm={(newTime) => void handleReschedule(newTime)}
+      />
 
       <ConfirmSheet
         visible={confirming}

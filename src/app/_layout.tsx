@@ -104,7 +104,7 @@ const RootStack = ({ fontsReady }: { fontsReady: boolean }) => {
           <Stack.Screen name="flower/[flowerId]" />
           <Stack.Screen name="present/[arrivesOn]" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="bouquet/[bouquetId]" />
-          <Stack.Screen name="bouquet/new" />
+          <Stack.Screen name="compose" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="settings" />
         </Stack.Protected>
       </Stack>

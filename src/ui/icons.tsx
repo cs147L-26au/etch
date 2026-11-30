@@ -164,3 +164,38 @@ export const DashedRule = ({ width = 30 }: { width?: number }) => (
     <Path d={`M2 3h${width - 4}`} stroke={colors.inkMuted} strokeWidth={1.6} strokeLinecap="round" strokeDasharray="4 3" />
   </Svg>
 );
+
+export const MessageIcon = ({ size = 24, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
+    <Path d="M12 4c4.7 0 8.5 3 8.5 6.8s-3.8 6.8-8.5 6.8c-1 0-2-.1-2.9-.4L5 19l.9-3.4C4.4 14.4 3.5 12.7 3.5 10.8 3.5 7 7.3 4 12 4z" />
+  </Svg>
+);
+
+export const LinkIcon = ({ size = 24, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
+    <Path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1.2 1.2" />
+    <Path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.2-1.2" />
+  </Svg>
+);
+
+export const ChatIcon = ({ size = 24, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
+    <Path d="M4.5 19.5l1.2-3.6A8 8 0 1112 20a8 8 0 01-3.9-1z" />
+    <Path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1-.4 1.4c-3.5.4-7.4-3.5-7-7l1.4-.4 1 2z" />
+  </Svg>
+);
+
+export const MailIcon = ({ size = 24, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
+    <Rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+    <Path d="M4 7l8 6 8-6" />
+  </Svg>
+);
+
+export const MoreIcon = ({ size = 24, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
+    <Circle cx="6" cy="12" r="1.2" />
+    <Circle cx="12" cy="12" r="1.2" />
+    <Circle cx="18" cy="12" r="1.2" />
+  </Svg>
+);

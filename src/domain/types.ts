@@ -155,6 +155,8 @@ export type Delivery = {
   /** The sender's name when sent ("Leo"). */
   senderName: string | null;
   channel: DeliveryChannel;
+  /** For the link a recipient without the app opens. */
+  shareToken: string;
   scheduledFor: IsoDateTime | null;
   sentAt: IsoDateTime | null;
   openedAt: IsoDateTime | null;
