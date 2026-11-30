@@ -18,8 +18,8 @@ import StatusMessage from "@/ui/StatusMessage";
 import { colors, maxScale, minTouchTarget, spacing, textStyles } from "@/theme";
 
 import { statusLabel } from "./bouquetCopy";
-import BouquetArt from "./components/BouquetArt";
 import BouquetStatusChip from "./components/BouquetStatusChip";
+import WrappedBouquet from "./components/WrappedBouquet";
 import useBouquet from "./useBouquet";
 
 type BouquetDetailScreenProps = {
@@ -113,8 +113,8 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
       >
         {header}
 
-        <View style={styles.art}>
-          <BouquetArt flowers={bouquet.flowers} size={280} />
+        <View style={styles.art} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <WrappedBouquet species={bouquet.flowers.map((flower) => flower.speciesId)} width={240} />
         </View>
 
         <BouquetStatusChip status={status} label={statusLabel(bouquet, now)} />

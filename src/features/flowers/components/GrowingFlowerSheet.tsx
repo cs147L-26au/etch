@@ -9,7 +9,6 @@ import { colors, maxScale, paperShadow, spacing, textStyles } from "@/theme";
 
 type GrowingFlowerSheetProps = {
   visible: boolean;
-  placeName: string;
   plantedLabel: string;
   /** "Sunday at 9:00 am" */
   unlockLabel: string;
@@ -25,7 +24,6 @@ type GrowingFlowerSheetProps = {
 /** The card for a locked bud, from the map or the list (2.8b): a countdown to Sunday 9:00 am. */
 const GrowingFlowerSheet = ({
   visible,
-  placeName,
   plantedLabel,
   unlockLabel,
   lockedSince,
@@ -46,13 +44,13 @@ const GrowingFlowerSheet = ({
         <View style={styles.titleRow}>
           <LockIcon size={18} />
           <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.title}>
-            {presentReady ? `${placeName} is ready to open` : `${placeName} is locked`}
+            {presentReady ? "Flower's ready to open" : "Flower's growing"}
           </Text>
         </View>
         <Countdown
           until={unlocksAt}
           prefix="Unlocks in"
-          doneLabel="Your present is ready"
+          doneLabel="Your bouquet is ready"
           size="regular"
           color={colors.ink}
           style={styles.countdown}
@@ -63,12 +61,12 @@ const GrowingFlowerSheet = ({
         </MonoLabel>
         <Text style={styles.body}>
           {presentReady
-            ? "Its weekly present has arrived. Open it to see this sketch."
-            : "It unlocks in your weekly present, with every sketch you plant this week."}
+            ? "Its weekly bouquet has arrived. Open it to see this sketch."
+            : "It unlocks in your weekly bouquet, with every sketch you plant this week."}
         </Text>
         {presentReady ? (
           <View style={styles.actions}>
-            <PillButton label="Open present" size="compact" onPress={onOpenPresent} />
+            <PillButton label="Open bouquet" size="compact" onPress={onOpenPresent} />
             <PillButton label="Later" size="compact" variant="outline" onPress={onDismiss} />
           </View>
         ) : (

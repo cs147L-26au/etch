@@ -34,16 +34,28 @@ const colors = {
   scrim: "rgba(42,39,35,0.36)",
   shadow: "rgb(60,45,30)",
   danger: "#B23A32",
-  /** The translucent paper cone under a bouquet (3.8, 3.9). */
-  coneShade: "#ECF1F6",
-  coneEdge: "rgba(94,87,77,0.3)",
-  coneFold: "rgba(94,87,77,0.18)",
   frostedLabel: "rgba(255,255,255,0.88)",
   // Average colors of the design's two background glow photos.
   glowBlue: "#7187A3",
   glowSage: "#B4B898",
   /** The "you are here" dot, matched to Apple Maps' own (drawn over flowers on iOS). */
   userLocation: "#0A84FF",
+  // The weekly bouquet (3.12): frosted paper sleeves, stems, the ribbon.
+  sleeve: "#FFFFFF",
+  sleeveShade: "#E6ECF2",
+  sleeveFold: "rgba(90,100,120,0.12)",
+  stem: "#9DB2A8",
+  ribbon: "#E6EAF0",
+  ribbonKnot: "#D9DEE6",
+  noteTag: "rgba(255,255,255,0.84)",
+  transparent: "transparent",
+  /** Seeds scattered in the opened packet (the draw screen). */
+  seed: "#8B6B47",
+  /** Idea chips on kraft paper. */
+  kraftChip: "rgba(255,255,255,0.45)",
+  /** The "From Etch" chip on a received bouquet (3.10). */
+  etchChip: "#E3EAF0",
+  onEtchChip: "#2F4656",
 } as const;
 
 export default colors;

@@ -34,12 +34,12 @@ const PresentTestingRows = ({
       {`App clock: ${formatShortDate(now)}, ${formatTime(now.toISOString())}${shifted ? " (shifted)" : ""}`}
     </Text>
     <SettingsRow
-      label="Jump to 15 s before the present"
+      label="Jump to 15 s before the bouquet opens"
       onPress={onJumpToJustBefore}
       accessibilityHint="Sets the app clock to 15 seconds before next Sunday at 9:00 am"
     />
     <SettingsRow
-      label="Jump to the present"
+      label="Jump to when the bouquet opens"
       onPress={onJumpToPresent}
       accessibilityHint="Sets the app clock to next Sunday at 9:00 am"
     />

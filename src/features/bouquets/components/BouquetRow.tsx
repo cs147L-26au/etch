@@ -1,42 +1,60 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import type { BouquetStatus } from "@/domain/bouquets";
-import type { BouquetFlower } from "@/domain/types";
+import type { SpeciesId } from "@/domain/types";
 import { ChevronRightIcon } from "@/ui/icons";
-import { colors, maxScale, minTouchTarget, textStyles } from "@/theme";
+import MonoLabel from "@/ui/MonoLabel";
+import { colors, maxScale, radii, textStyles } from "@/theme";
 
-import BouquetArt from "./BouquetArt";
-import BouquetStatusChip from "./BouquetStatusChip";
+import WrappedBouquet from "./WrappedBouquet";
+
+/**
+ * etch: "From Etch" (a weekly present). ready: "Ready to open".
+ * scheduled (solid), draft (dashed), sent (outlined): a bouquet you made (3.8).
+ */
+export type BouquetChipTone = "etch" | "ready" | "scheduled" | "draft" | "sent";
 
 type BouquetRowProps = {
+  /** "Weekly bouquet, Nov 22", "For Maya’s birthday" */
   title: string;
-  /** "To Maya, Dec 2 at 8:00 am", "From Leo, Nov 12", "No one picked yet". */
-  subtitle: string;
-  flowers: BouquetFlower[];
-  status?: BouquetStatus;
-  statusLabel?: string;
+  /** "To Maya Chen, Dec 2 at 8:00 am", "From Leo, Nov 12". Optional. */
+  subtitle?: string;
+  /** The bouquet's flowers, as in its wrapped bouquet. */
+  species: SpeciesId[];
+  chip: { label: string; tone: BouquetChipTone };
   onPress: () => void;
 };
 
-/** One bouquet in the Created or Received list (3.8, 3.10). */
-const BouquetRow = ({ title, subtitle, flowers, status, statusLabel, onPress }: BouquetRowProps) => (
+const thumbWidth = 64;
+
+const chipText: Record<BouquetChipTone, string> = {
+  etch: colors.onEtchChip,
+  ready: colors.cream,
+  scheduled: colors.cream,
+  draft: colors.inkMuted,
+  sent: colors.ink,
+};
+
+/** One bouquet in the Bouquets list (3.8, 3.10), with a small copy of its wrapped bouquet. */
+const BouquetRow = ({ title, subtitle, species, chip, onPress }: BouquetRowProps) => (
   <Pressable
     onPress={onPress}
     accessibilityRole="button"
-    accessibilityLabel={[title, subtitle, statusLabel].filter(Boolean).join(". ")}
-    style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    accessibilityLabel={[title, subtitle, chip.label].filter(Boolean).join(", ")}
+    style={({ pressed }) => [styles.root, pressed && styles.pressed]}
   >
-    <BouquetArt flowers={flowers} size={64} />
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <WrappedBouquet species={species} width={thumbWidth} still cropTails />
+    </View>
     <View style={styles.text}>
       <Text maxFontSizeMultiplier={maxScale.title} style={styles.title}>
         {title}
       </Text>
-      <Text style={styles.subtitle}>{subtitle}</Text>
-      {status && (
-        <View style={styles.chip}>
-          <BouquetStatusChip status={status} label={statusLabel} />
-        </View>
-      )}
+      {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      <View style={[styles.chip, chipStyles[chip.tone]]}>
+        <MonoLabel size="small" color={chipText[chip.tone]}>
+          {chip.label}
+        </MonoLabel>
+      </View>
     </View>
     <ChevronRightIcon color={colors.inkMuted} />
   </Pressable>
@@ -45,17 +63,17 @@ const BouquetRow = ({ title, subtitle, flowers, status, statusLabel, onPress }: 
 export default BouquetRow;
 
 const styles = StyleSheet.create({
-  row: {
+  root: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    minHeight: Math.max(92, minTouchTarget),
+    minHeight: 92,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: colors.row,
+    borderColor: colors.row,
   },
   pressed: {
-    opacity: 0.6,
+    opacity: 0.7,
   },
   text: {
     flex: 1,
@@ -63,6 +81,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...textStyles.heading,
+    fontSize: 22,
     color: colors.ink,
   },
   subtitle: {
@@ -71,6 +90,31 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   chip: {
+    alignSelf: "flex-start",
     marginTop: 7,
+    paddingVertical: 3,
+    paddingHorizontal: 9,
+    borderRadius: radii.pill,
+  },
+});
+
+const chipStyles = StyleSheet.create({
+  etch: {
+    backgroundColor: colors.etchChip,
+  },
+  ready: {
+    backgroundColor: colors.ink,
+  },
+  scheduled: {
+    backgroundColor: colors.ink,
+  },
+  draft: {
+    borderWidth: 1.2,
+    borderStyle: "dashed",
+    borderColor: colors.inkMuted,
+  },
+  sent: {
+    borderWidth: 1.2,
+    borderColor: colors.ink,
   },
 });

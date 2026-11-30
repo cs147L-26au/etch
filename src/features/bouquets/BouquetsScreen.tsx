@@ -1,16 +1,17 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { bouquetStatus } from "@/domain/bouquets";
 import type { Bouquet } from "@/domain/types";
-import type { WeeklyPresent } from "@/domain/weeklyPresents";
+import { bouquetSpecies, type WeeklyPresent } from "@/domain/weeklyPresents";
 import { useNow } from "@/state/ClockProvider";
 import useWeeklyPresents from "@/state/useWeeklyPresents";
 import { formatMonthDay, formatPresentTime } from "@/ui/format";
 import GlowBackground from "@/ui/GlowBackground";
 import { PlusIcon } from "@/ui/icons";
+import LockedPresentCard from "@/ui/LockedPresentCard";
 import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
 import SegmentedControl from "@/ui/SegmentedControl";
@@ -19,17 +20,15 @@ import { colors, maxScale, paperShadow, spacing, tabBarHeight, textStyles } from
 
 import { createdSubtitle, receivedSubtitle, statusLabel } from "./bouquetCopy";
 import BouquetRow from "./components/BouquetRow";
-import LockedPresentCard from "./components/LockedPresentCard";
-import OpenedPresentRow from "./components/OpenedPresentRow";
-import ReadyPresentCard from "./components/ReadyPresentCard";
+import EmptyCreated from "./components/EmptyCreated";
 import useBouquetLists from "./useBouquetLists";
 
-type Tab = "created" | "received";
+type BouquetsTab = "created" | "received";
 
 /**
- * The Bouquets tab (3.8, 3.10). Created: bouquets you made, with their delivery
- * state. Received: weekly presents from Etch (ready, next, opened), then bouquets
- * friends sent you. It opens on Received while a present is ready to open.
+ * The Bouquets tab (3.8, 3.10). Created: the bouquets the user made, with their
+ * delivery state (empty state 3.1). Received: the weekly presents Etch made for
+ * the user, under a countdown to the next one, then bouquets from friends.
  */
 const BouquetsScreen = () => {
   const router = useRouter();
@@ -37,15 +36,23 @@ const BouquetsScreen = () => {
   const now = useNow();
   const { upcoming, ready, opened, loading, error, reload } = useWeeklyPresents();
   const lists = useBouquetLists();
-  const [tab, setTab] = useState<Tab>(ready.length > 0 ? "received" : "created");
+  // `/bouquets?tab=created` opens on Created (links from elsewhere, testing). Default: Received.
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<BouquetsTab>(params.tab === "created" ? "created" : "received");
+  // Ready presents first (oldest first), then the opened ones, newest first.
+  const received = [...[...ready].reverse(), ...opened];
 
+  const openPresent = (present: WeeklyPresent) =>
+    router.push({ pathname: "/present/[arrivesOn]", params: { arrivesOn: present.arrivesOn } });
   const openBouquet = (bouquet: Bouquet) =>
     router.push({ pathname: "/bouquet/[bouquetId]", params: { bouquetId: bouquet.id } });
   // Pick flowers, write a note, send and schedule (3.2 to 3.7) come next.
   const createBouquet = () => router.push("/bouquet/new");
 
-  const openPresent = (present: WeeklyPresent) =>
-    router.push({ pathname: "/present/[arrivesOn]", params: { arrivesOn: present.arrivesOn } });
+  const tabs: { value: BouquetsTab; label: string }[] = [
+    { value: "created", label: `Created ${lists.created.length}` },
+    { value: "received", label: `Received ${received.length + lists.received.length}` },
+  ];
 
   const renderCreated = () => {
     if (lists.loading && lists.created.length === 0) {
@@ -57,54 +64,27 @@ const BouquetsScreen = () => {
     }
 
     if (lists.created.length === 0) {
-      return (
-        <View style={styles.empty}>
-          <Text maxFontSizeMultiplier={maxScale.title} style={styles.emptyTitle}>
-            No bouquets yet
-          </Text>
-          <Text style={styles.emptyText}>
-            A bouquet is a few of your flowers tied together with a note. Send it to a friend, or to
-            yourself a few months from now.
-          </Text>
-        </View>
-      );
+      return <EmptyCreated />;
     }
 
-    return lists.created.map((bouquet) => (
-      <BouquetRow
-        key={bouquet.id}
-        title={bouquet.title}
-        subtitle={createdSubtitle(bouquet)}
-        flowers={bouquet.flowers}
-        status={bouquetStatus(bouquet, now)}
-        statusLabel={statusLabel(bouquet, now)}
-        onPress={() => openBouquet(bouquet)}
-      />
-    ));
+    return (
+      <View style={styles.list}>
+        {lists.created.map((bouquet) => (
+          <BouquetRow
+            key={bouquet.id}
+            title={bouquet.title}
+            subtitle={createdSubtitle(bouquet)}
+            species={bouquet.flowers.map((flower) => flower.speciesId)}
+            chip={{ label: statusLabel(bouquet, now), tone: bouquetStatus(bouquet, now) }}
+            onPress={() => openBouquet(bouquet)}
+          />
+        ))}
+      </View>
+    );
   };
 
-  const renderReceived = () => (
-    <>
-      {renderPresents()}
-      {lists.received.length > 0 && (
-        <>
-          <MonoLabel style={styles.section}>From friends</MonoLabel>
-          {lists.received.map((bouquet) => (
-            <BouquetRow
-              key={bouquet.id}
-              title={bouquet.title}
-              subtitle={receivedSubtitle(bouquet)}
-              flowers={bouquet.flowers}
-              onPress={() => openBouquet(bouquet)}
-            />
-          ))}
-        </>
-      )}
-    </>
-  );
-
-  const renderPresents = () => {
-    if (loading && upcoming.flowers.length === 0 && opened.length === 0) {
+  const renderReceived = () => {
+    if (loading && received.length === 0 && upcoming.flowers.length === 0) {
       return <StatusMessage kind="loading" message="Loading your bouquets" />;
     }
 
@@ -112,37 +92,58 @@ const BouquetsScreen = () => {
       return <StatusMessage kind="error" message={error} onRetry={reload} />;
     }
 
+    // A week with no sketches makes no bouquet, so there is nothing to count down to or list.
+    if (received.length === 0 && upcoming.flowers.length === 0 && lists.received.length === 0) {
+      return (
+        <StatusMessage
+          kind="empty"
+          title="No bouquets yet"
+          message="Plant a sketch this week, and on Sunday at 9:00 am Etch ties your week's sketches into a bouquet for you."
+        />
+      );
+    }
+
     return (
       <>
-        {ready.map((present) => (
-          <View key={present.arrivesOn} style={styles.card}>
-            <ReadyPresentCard
-              arrivedLabel={formatMonthDay(present.arrivesOn)}
-              count={present.flowers.length}
-              onOpen={() => openPresent(present)}
+        {upcoming.flowers.length > 0 && (
+          <View style={styles.card}>
+            <LockedPresentCard
+              arrivesAt={upcoming.arrivesAt}
+              arrivesLabel={formatPresentTime(upcoming.arrivesAt)}
+              lockedCount={upcoming.flowers.length}
             />
           </View>
-        ))}
-
-        <View style={styles.card}>
-          <LockedPresentCard
-            arrivesAt={upcoming.arrivesAt}
-            arrivesLabel={formatPresentTime(upcoming.arrivesAt)}
-            lockedCount={upcoming.flowers.length}
-          />
+        )}
+        <View style={styles.list}>
+          {received.map((present) => (
+            <BouquetRow
+              key={present.arrivesOn}
+              title={`Weekly bouquet, ${formatMonthDay(present.arrivesOn)}`}
+              species={bouquetSpecies(present.flowers, 6)}
+              chip={
+                present.status === "ready"
+                  ? { label: "Ready to open", tone: "ready" }
+                  : { label: "From Etch", tone: "etch" }
+              }
+              onPress={() => openPresent(present)}
+            />
+          ))}
         </View>
-
-        {opened.length > 0 && (
+        {lists.received.length > 0 && (
           <>
-            <MonoLabel style={styles.section}>Weekly presents</MonoLabel>
-            {opened.map((present) => (
-              <OpenedPresentRow
-                key={present.arrivesOn}
-                arrivedLabel={formatMonthDay(present.arrivesOn)}
-                flowers={present.flowers}
-                onPress={() => openPresent(present)}
-              />
-            ))}
+            <MonoLabel style={styles.section}>From friends</MonoLabel>
+            <View style={styles.list}>
+              {lists.received.map((bouquet) => (
+                <BouquetRow
+                  key={bouquet.id}
+                  title={bouquet.title}
+                  subtitle={receivedSubtitle(bouquet)}
+                  species={bouquet.flowers.map((flower) => flower.speciesId)}
+                  chip={{ label: "Received", tone: "sent" }}
+                  onPress={() => openBouquet(bouquet)}
+                />
+              ))}
+            </View>
           </>
         )}
       </>
@@ -152,28 +153,20 @@ const BouquetsScreen = () => {
   return (
     <View style={styles.root}>
       <GlowBackground />
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xs }]}
-      >
+      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xs }]}>
         <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
           Bouquets
         </Text>
         <View style={styles.tabs}>
-          <SegmentedControl
-            options={[
-              { value: "created", label: `Created ${lists.created.length}` },
-              { value: "received", label: `Received ${opened.length + ready.length + lists.received.length}` },
-            ]}
-            value={tab}
-            onChange={setTab}
-            accessibilityLabel="Bouquets"
-          />
+          <SegmentedControl options={tabs} value={tab} onChange={setTab} accessibilityLabel="Bouquets" />
         </View>
         {tab === "created" ? renderCreated() : renderReceived()}
       </ScrollView>
-      <View style={[styles.create, { bottom: tabBarHeight + spacing.md }]}>
-        <PillButton label="Create a bouquet" icon={<PlusIcon color={colors.cream} />} onPress={createBouquet} />
-      </View>
+      {tab === "created" && (
+        <View style={[styles.create, { bottom: tabBarHeight + spacing.md }]}>
+          <PillButton label="Create a bouquet" icon={<PlusIcon color={colors.cream} />} onPress={createBouquet} />
+        </View>
+      )}
     </View>
   );
 };
@@ -189,40 +182,26 @@ const styles = StyleSheet.create({
     // Room for the floating "Create a bouquet" button above the tab bar.
     paddingBottom: tabBarHeight + 96,
   },
+  title: {
+    ...textStyles.screenTitle,
+    color: colors.ink,
+  },
   tabs: {
-    flexDirection: "row",
-    marginBottom: spacing.xs,
+    alignSelf: "flex-start",
+    marginTop: spacing.sm,
+  },
+  card: {
+    marginTop: spacing.lg,
+  },
+  list: {
+    marginTop: spacing.sm,
+  },
+  section: {
+    marginTop: spacing.xl,
   },
   create: {
     position: "absolute",
     right: spacing.md,
     ...paperShadow,
-  },
-  empty: {
-    marginTop: spacing.xl,
-    alignItems: "center",
-    paddingHorizontal: spacing.sm,
-  },
-  emptyTitle: {
-    ...textStyles.title,
-    textAlign: "center",
-    color: colors.ink,
-  },
-  emptyText: {
-    ...textStyles.body,
-    marginTop: spacing.xs,
-    textAlign: "center",
-    color: colors.inkSoft,
-  },
-  title: {
-    ...textStyles.screenTitle,
-    color: colors.ink,
-    marginBottom: spacing.sm,
-  },
-  card: {
-    marginTop: spacing.md,
-  },
-  section: {
-    marginTop: spacing.xl,
   },
 });
