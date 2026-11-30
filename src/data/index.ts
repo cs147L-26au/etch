@@ -3,6 +3,7 @@
 import { createAsyncStorageDevicePreferences } from "./device/asyncStorageDevicePreferences";
 import type {
   AuthRepository,
+  BouquetRepository,
   DevicePreferencesRepository,
   FlowerRepository,
   PhotoRepository,
@@ -14,6 +15,7 @@ import {
   createSupabaseAuthRepository,
   createSupabaseProfileRepository,
 } from "./supabase/supabaseAccountRepositories";
+import { createSupabaseBouquetRepository } from "./supabase/supabaseBouquetRepository";
 import { createSupabaseFlowerRepository } from "./supabase/supabaseFlowerRepository";
 import { createSupabaseSeedPacketRepository } from "./supabase/supabaseSeedPacketRepository";
 import { createPhotoRepository } from "./supabase/photoStorage";
@@ -24,6 +26,7 @@ export { supabaseConfigError as backendConfigError } from "./supabase/client";
 export const authRepository: AuthRepository = createSupabaseAuthRepository();
 export const profileRepository: ProfileRepository = createSupabaseProfileRepository();
 export const flowerRepository: FlowerRepository = createSupabaseFlowerRepository();
+export const bouquetRepository: BouquetRepository = createSupabaseBouquetRepository();
 export const seedPacketRepository: SeedPacketRepository = createSupabaseSeedPacketRepository();
 export const photoRepository: PhotoRepository = createPhotoRepository();
 export const placeRepository: PlaceRepository = createSupabasePlaceRepository();
@@ -31,6 +34,7 @@ export const devicePreferences: DevicePreferencesRepository = createAsyncStorage
 
 export type {
   AuthRepository,
+  BouquetRepository,
   CapturedPhoto,
   DevicePreferencesRepository,
   EmailCredentials,

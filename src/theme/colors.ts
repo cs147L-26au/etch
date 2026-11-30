@@ -34,6 +34,10 @@ const colors = {
   scrim: "rgba(42,39,35,0.36)",
   shadow: "rgb(60,45,30)",
   danger: "#B23A32",
+  /** The translucent paper cone under a bouquet (3.8, 3.9). */
+  coneShade: "#ECF1F6",
+  coneEdge: "rgba(94,87,77,0.3)",
+  coneFold: "rgba(94,87,77,0.18)",
   frostedLabel: "rgba(255,255,255,0.88)",
   // Average colors of the design's two background glow photos.
   glowBlue: "#7187A3",

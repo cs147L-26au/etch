@@ -2,11 +2,17 @@
 // This is the only file that knows the column names. Keep it in step with
 // supabase/migrations.
 import {
+  toBouquetId,
+  toDeliveryId,
   toFlowerId,
   toPromptId,
   toSeedId,
   toSeedPacketId,
   toUserId,
+  type Bouquet,
+  type BouquetKind,
+  type Delivery,
+  type DeliveryChannel,
   type Flower,
   type Profile,
   type Seed,
@@ -100,6 +106,79 @@ export const toFlower = (row: FlowerRow): Flower => ({
   plantedAt: row.planted_at,
   bloomedAt: row.bloomed_at,
   deletedAt: row.deleted_at,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+});
+
+export type DeliveryRow = {
+  id: string;
+  bouquet_id: string;
+  user_id: string;
+  recipient_user_id: string | null;
+  recipient_label: string | null;
+  sender_name: string | null;
+  channel: string;
+  scheduled_for: string | null;
+  sent_at: string | null;
+  opened_at: string | null;
+  canceled_at: string | null;
+  created_at: string;
+};
+
+export type BouquetFlowerRow = {
+  flower_id: string;
+  species_id: string;
+  position: number;
+};
+
+/** A bouquet with its flowers and deliveries embedded (see bouquetSelect). */
+export type BouquetRow = {
+  id: string;
+  user_id: string;
+  kind: string;
+  title: string;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+  bouquet_flowers: BouquetFlowerRow[];
+  deliveries: DeliveryRow[];
+};
+
+/** The PostgREST select that fills a BouquetRow. */
+export const bouquetSelect = "*, bouquet_flowers(flower_id, species_id, position), deliveries(*)";
+
+export const toDelivery = (row: DeliveryRow): Delivery => ({
+  id: toDeliveryId(row.id),
+  bouquetId: toBouquetId(row.bouquet_id),
+  senderId: toUserId(row.user_id),
+  recipientUserId: row.recipient_user_id === null ? null : toUserId(row.recipient_user_id),
+  recipientLabel: row.recipient_label,
+  senderName: row.sender_name,
+  // The database only accepts these values (check constraints).
+  channel: row.channel as DeliveryChannel,
+  scheduledFor: row.scheduled_for,
+  sentAt: row.sent_at,
+  openedAt: row.opened_at,
+  canceledAt: row.canceled_at,
+  createdAt: row.created_at,
+});
+
+export const toBouquet = (row: BouquetRow): Bouquet => ({
+  id: toBouquetId(row.id),
+  ownerId: toUserId(row.user_id),
+  kind: row.kind as BouquetKind,
+  title: row.title,
+  note: row.note,
+  flowers: [...row.bouquet_flowers]
+    .sort((a, b) => a.position - b.position)
+    .map((flower) => ({
+      flowerId: toFlowerId(flower.flower_id),
+      speciesId: flower.species_id as SpeciesId,
+      position: flower.position,
+    })),
+  deliveries: [...row.deliveries]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .map(toDelivery),
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });

@@ -103,3 +103,11 @@ export const formatMonthDay = (localDate: LocalDate): string =>
 /** "Sunday" */
 export const formatWeekday = (localDate: LocalDate): string =>
   fromLocalDate(localDate).toLocaleDateString("en-US", { weekday: "long" });
+
+/** "Dec 2 at 8:00 am" */
+export const formatMonthDayTime = (date: Date): string =>
+  `${date.toLocaleDateString("en-US", { month: "short", day: "numeric" })} at ${formatTime(date.toISOString())}`;
+
+/** "Wed, Dec 2 at 8:00 am" */
+export const formatDayDateTime = (date: Date): string =>
+  `${formatShortDate(date)} at ${formatTime(date.toISOString())}`;
