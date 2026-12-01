@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/state/AuthProvider";
-import HeaderAction from "@/ui/HeaderAction";
 import { ChevronRightIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PaperScreen from "@/ui/PaperScreen";
@@ -23,12 +22,6 @@ const TourStartScreen = () => {
 
   return (
     <PaperScreen
-      header={
-        <>
-          <View />
-          <HeaderAction label="Skip tour" onPress={() => void finish()} accessibilityHint="Opens Home" />
-        </>
-      }
       footer={
         <>
           {error && (
@@ -43,7 +36,7 @@ const TourStartScreen = () => {
             icon={<ChevronRightIcon color={colors.cream} />}
             iconPosition="end"
           />
-          <TextLink label="I'll explore on my own" onPress={() => void finish()} />
+          <TextLink label="Skip tour" onPress={() => void finish()} accessibilityHint="Ends the tour and opens Home" />
         </>
       }
     >

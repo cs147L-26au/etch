@@ -1,19 +1,17 @@
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
-import { getPrompt, promptCategories } from "@/domain/catalog";
-import { speciesForPrompt, speciesName } from "@/domain/flowerLifecycle";
+import { getPrompt } from "@/domain/catalog";
 import type { SeedId } from "@/domain/types";
 import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
 import BackLink from "@/ui/BackLink";
 import { ChevronRightIcon } from "@/ui/icons";
+import OpenSeedPacket from "@/ui/OpenSeedPacket";
 import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, spacing } from "@/theme";
 
-import OpenSeedPacket from "./components/OpenSeedPacket";
-import { drawIdeas, drawSteps } from "./drawGuide";
 
 type DrawScreenProps = {
   seedId: SeedId;
@@ -32,18 +30,7 @@ const DrawScreen = ({ seedId }: DrawScreenProps) => {
 
   const renderSeed = () => {
     if (seed && prompt) {
-      const speciesId = speciesForPrompt(prompt);
-
-      return (
-        <OpenSeedPacket
-          categoryName={promptCategories[prompt.categoryId].displayName}
-          speciesId={speciesId}
-          speciesLabel={speciesName(speciesId)}
-          prompt={prompt.body}
-          steps={drawSteps}
-          ideas={drawIdeas(prompt)}
-        />
-      );
+      return <OpenSeedPacket prompt={prompt} />;
     }
 
     if (loading) {

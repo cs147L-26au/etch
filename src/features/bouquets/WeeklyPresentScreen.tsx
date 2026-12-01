@@ -16,9 +16,9 @@ import MonoLabel from "@/ui/MonoLabel";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, minTouchTarget, spacing, textStyles } from "@/theme";
 
-import PresentGallery from "./components/PresentGallery";
+import PresentGallery from "@/ui/PresentGallery";
 import PresentLocked from "./components/PresentLocked";
-import PresentReveal from "./components/PresentReveal";
+import PresentReveal from "@/ui/PresentReveal";
 import { noteBody, noteTeaser } from "./presentCopy";
 
 type WeeklyPresentScreenProps = {

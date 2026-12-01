@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { LayoutAnimation, Pressable, StyleSheet, View } from "react-native";
 
 import type { Photo } from "@/domain/types";
@@ -8,9 +8,17 @@ import MonoLabel from "./MonoLabel";
 import StoredPhoto from "./StoredPhoto";
 import useReduceMotion from "./useReduceMotion";
 
+/** Local art in place of a stored photo, for samples (the tour). It should fill its box. */
+export type LocalArt = { width: number; height: number; art: ReactNode };
+
+/** A stored photo, or local art. */
+export type PairImage = Photo | LocalArt;
+
+const isLocalArt = (image: PairImage): image is LocalArt => "art" in image;
+
 type PhotoPairProps = {
-  artwork: Photo;
-  inspo: Photo;
+  artwork: PairImage;
+  inspo: PairImage;
   placeName: string | null;
   /** Small label on the big photo, for example "today at 4:26 pm". */
   caption: string;
@@ -46,14 +54,18 @@ const PhotoPair = ({ artwork, inspo, placeName, caption }: PhotoPairProps) => {
       accessibilityHint={placeBig ? "Shows the artwork big" : "Shows the place big"}
       style={[styles.card, landscape ? styles.landscape : styles.portrait]}
     >
-      <StoredPhoto photo={main} style={styles.main} />
+      {isLocalArt(main) ? <View style={styles.main}>{main.art}</View> : <StoredPhoto photo={main} style={styles.main} />}
       <View style={styles.caption}>
         <MonoLabel size="small" color={colors.ink}>
           {caption}
         </MonoLabel>
       </View>
       <View style={[styles.inset, inset.width > inset.height ? styles.insetLandscape : styles.insetPortrait]}>
-        <StoredPhoto photo={inset} style={styles.insetImage} />
+        {isLocalArt(inset) ? (
+          <View style={styles.insetImage}>{inset.art}</View>
+        ) : (
+          <StoredPhoto photo={inset} style={styles.insetImage} />
+        )}
       </View>
     </Pressable>
   );

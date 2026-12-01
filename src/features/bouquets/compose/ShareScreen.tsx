@@ -13,9 +13,9 @@ import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
 import TextField from "@/ui/TextField";
 import TextLink from "@/ui/TextLink";
+import WrappedBouquet from "@/ui/WrappedBouquet";
 import { colors, maxScale, minTouchTarget, radii, spacing, textStyles } from "@/theme";
 
-import WrappedBouquet from "../components/WrappedBouquet";
 import ComposeHeader from "./ComposeHeader";
 import { useCompose } from "./ComposeProvider";
 import { shareLink, shareMessage } from "./composeCopy";

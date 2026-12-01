@@ -3,14 +3,18 @@ import { StyleSheet, Text, View } from "react-native";
 
 import type { FlowerId } from "@/domain/types";
 import { useFlower } from "@/state/FlowersProvider";
-import { ChevronRightIcon, GrowingBudIcon, LockIcon } from "@/ui/icons";
+import BackLink from "@/ui/BackLink";
+import { ChevronRightIcon, GrowingBudIcon } from "@/ui/icons";
 import FlowerMap from "@/ui/map/FlowerMap";
 import MonoLabel from "@/ui/MonoLabel";
 import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
+import TextLink from "@/ui/TextLink";
 import { colors, maxScale, paperShadow, radii, spacing, textStyles } from "@/theme";
 
+import BloomStory from "./components/BloomStory";
 import StepHeader from "./components/StepHeader";
+import useFinishTour from "./useFinishTour";
 
 type PlantedScreenProps = {
   flowerId: FlowerId;
@@ -18,23 +22,32 @@ type PlantedScreenProps = {
 
 const noPadding = { top: 0, bottom: 0 };
 
-/** O.6: the first flower, as a bud on the map. */
+/** O.6: the first flower, as a bud on the map, and what it becomes: back as a flower on Sunday. */
 const PlantedScreen = ({ flowerId }: PlantedScreenProps) => {
   const router = useRouter();
   const { flower } = useFlower(flowerId);
+  const { finish } = useFinishTour();
 
   return (
     <PaperScreen
+      header={<BackLink label="Back" onPress={() => router.back()} />}
       footer={
-        <PillButton
-          label="Next"
-          onPress={() => router.push("/onboarding/share")}
-          icon={<ChevronRightIcon color={colors.cream} />}
-          iconPosition="end"
-        />
+        <>
+          <PillButton
+            label="Next"
+            onPress={() => router.push("/onboarding/share")}
+            icon={<ChevronRightIcon color={colors.cream} />}
+            iconPosition="end"
+          />
+          <TextLink label="End tour" onPress={() => void finish()} accessibilityHint="Ends the tour and opens Home" />
+        </>
       }
     >
       <StepHeader step={4} name="Plant" />
+      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
+        Your first flower is planted
+      </Text>
+      <Text style={styles.lede}>See your artworks on a map, like a garden!</Text>
       <View style={styles.mapCard}>
         {flower?.coordinates ? (
           <FlowerMap
@@ -59,17 +72,23 @@ const PlantedScreen = ({ flowerId }: PlantedScreenProps) => {
           </View>
         )}
       </View>
-      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
-        Your first flower is planted
-      </Text>
-      <View style={styles.budRow}>
-        <LockIcon color={colors.inkMuted} />
-        <Text maxFontSizeMultiplier={maxScale.title} style={styles.heading}>It starts as a bud</Text>
+      <View style={styles.points}>
+        {["But you can't see it until the end of the week.", "We'll give it back to you as a bouquet, with every other sketch you make this week."].map(
+          (point, index) => (
+            <View key={point} style={styles.point}>
+              <View style={styles.number}>
+                <MonoLabel size="small" color={colors.cream}>
+                  {String(index + 1)}
+                </MonoLabel>
+              </View>
+              <Text style={styles.pointText}>{point}</Text>
+            </View>
+          ),
+        )}
       </View>
-      <Text style={styles.body}>
-        It stays locked until it arrives in your weekly present. Open the present and it blooms,
-        ready to gift.
-      </Text>
+      <View style={styles.story}>
+        <BloomStory />
+      </View>
     </PaperScreen>
   );
 };
@@ -78,7 +97,7 @@ export default PlantedScreen;
 
 const styles = StyleSheet.create({
   mapCard: {
-    height: 280,
+    height: 200,
     marginTop: spacing.lg,
     borderRadius: radii.sheet,
     overflow: "hidden",
@@ -105,19 +124,35 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     color: colors.ink,
   },
-  budRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-    marginTop: spacing.md,
-  },
-  heading: {
-    ...textStyles.heading,
-    color: colors.ink,
-  },
-  body: {
+  lede: {
     ...textStyles.body,
     marginTop: spacing.xs,
     color: colors.inkSoft,
+  },
+  points: {
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+  },
+  point: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+  },
+  number: {
+    width: 24,
+    height: 24,
+    marginTop: 2,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.ink,
+  },
+  pointText: {
+    ...textStyles.body,
+    flex: 1,
+    color: colors.ink,
+  },
+  story: {
+    marginTop: spacing.sm,
   },
 });

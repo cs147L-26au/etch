@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import CrimpEdge, { noteEdge } from "@/ui/CrimpEdge";
-import MonoLabel from "@/ui/MonoLabel";
 import { colors, maxScale, paperShadow, textStyles } from "@/theme";
+
+import CrimpEdge, { noteEdge } from "./CrimpEdge";
+import MonoLabel from "./MonoLabel";
 
 type NoteTagProps = {
   /** "Good job this week! You drew 4 pieces." */

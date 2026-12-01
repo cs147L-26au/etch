@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { errorMessage } from "@/state/errors";
 import { ChevronRightIcon } from "@/ui/icons";
-import MonoLabel from "@/ui/MonoLabel";
 import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
 import TextField from "@/ui/TextField";
@@ -13,14 +12,12 @@ export const maxNameLength = 40;
 
 type NameStepProps = {
   header?: ReactNode;
-  /** Guests see what a guest account can do (A.1b). */
-  guest: boolean;
   footnote?: string;
   onSubmit: (displayName: string) => Promise<void>;
 };
 
-/** "What should we call you?" (A.1b). Also the name step after a new email account. */
-const NameStep = ({ header, guest, footnote, onSubmit }: NameStepProps) => {
+/** "What should we call you?": the name step after a new email account. */
+const NameStep = ({ header, footnote, onSubmit }: NameStepProps) => {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,15 +76,6 @@ const NameStep = ({ header, guest, footnote, onSubmit }: NameStepProps) => {
           onSubmitEditing={submit}
         />
       </View>
-      {guest && (
-        <View style={styles.guestCard}>
-          <MonoLabel size="small">As a guest</MonoLabel>
-          <Text style={styles.guestText}>
-            You can plant flowers and send bouquets by link. Your flowers stay with this guest
-            account. If you log out, they are gone.
-          </Text>
-        </View>
-      )}
     </PaperScreen>
   );
 };
@@ -107,18 +95,6 @@ const styles = StyleSheet.create({
   },
   field: {
     marginTop: 40,
-  },
-  guestCard: {
-    marginTop: 40,
-    paddingVertical: spacing.md,
-    paddingHorizontal: 18,
-    borderRadius: 14,
-    backgroundColor: colors.card,
-  },
-  guestText: {
-    ...textStyles.bodySmall,
-    marginTop: spacing.xs,
-    color: colors.inkSoft,
   },
   footnote: {
     ...textStyles.caption,

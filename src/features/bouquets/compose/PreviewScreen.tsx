@@ -12,8 +12,8 @@ import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
 import { colors, spacing, textStyles } from "@/theme";
 
-import PresentGallery from "../components/PresentGallery";
-import PresentReveal from "../components/PresentReveal";
+import PresentGallery from "@/ui/PresentGallery";
+import PresentReveal from "@/ui/PresentReveal";
 import ComposeHeader from "./ComposeHeader";
 import { useCompose } from "./ComposeProvider";
 import { placeNames } from "./composeCopy";

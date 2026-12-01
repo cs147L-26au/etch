@@ -11,17 +11,15 @@ import GlowBackground from "@/ui/GlowBackground";
 import LockedPresentCard from "@/ui/LockedPresentCard";
 import MonoLabel from "@/ui/MonoLabel";
 import RiseIn from "@/ui/RiseIn";
+import SeedPacketCard from "@/ui/SeedPacketCard";
 import StatusMessage from "@/ui/StatusMessage";
 import { spacing } from "@/theme";
 
 import AboutEtchCard from "./components/AboutEtchCard";
 import HomeHeader from "./components/HomeHeader";
-import SeedCard from "./components/SeedCard";
 import SeedPacket from "./components/SeedPacket";
 import WeeklyPresentCard from "./components/WeeklyPresentCard";
 import useHomeSeeds from "./useHomeSeeds";
-
-const cardTilts = [-0.6, 0.5, -0.4];
 
 /** Home: today's packet (H.1), then today's seeds (H.0, H.2). */
 const HomeScreen = () => {
@@ -31,7 +29,9 @@ const HomeScreen = () => {
   const presents = useWeeklyPresents();
   // The oldest bouquet that waits to be opened, else the one opened this past Sunday.
   const readyPresent = presents.ready.at(-1) ?? null;
-  const thisWeek = readyPresent ? null : thisWeeksBouquet(presents.presents, presents.now);
+  // Else the latest opened bouquet (last week's), however long ago; none yet: the explainer.
+  const latest = readyPresent ? null : (presents.opened[0] ?? null);
+  const latestIsThisWeek = latest !== null && thisWeeksBouquet(presents.presents, presents.now) === latest;
   const [justOpened, setJustOpened] = useState(false);
   const [openError, setOpenError] = useState<string | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -78,9 +78,9 @@ const HomeScreen = () => {
       <View style={styles.seeds}>
         {home.seeds.map((item, index) => (
           <RiseIn key={item.seed.id} animate={justOpened} delay={120 + index * 120}>
-            <SeedCard
-              item={item}
-              tilt={cardTilts[index % cardTilts.length]}
+            <SeedPacketCard
+              prompt={item.prompt}
+              plantedSpeciesId={item.plantedFlower?.speciesId ?? null}
               onPress={() => drawFrom(item.seed.id)}
             />
           </RiseIn>
@@ -92,7 +92,7 @@ const HomeScreen = () => {
   const openBouquet = (arrivesOn: string) =>
     router.push({ pathname: "/present/[arrivesOn]", params: { arrivesOn } });
 
-  // Ready to open, then this week's (opened) bouquet until the next arrives, else the countdown.
+  // Ready to open, else the last opened bouquet, else (first week) the countdown explainer.
   const renderBouquet = () => {
     if (readyPresent) {
       return (
@@ -106,22 +106,23 @@ const HomeScreen = () => {
       );
     }
 
-    if (thisWeek) {
-      const count = thisWeek.flowers.length;
+    if (latest) {
+      const count = latest.flowers.length;
       const next = formatDaysAhead(daysBetween(home.today, presents.upcoming.arrivesOn));
 
       return (
         <WeeklyPresentCard
-          label="This week's bouquet"
-          title={`Your ${formatMonthDay(thisWeek.arrivesOn)} bouquet`}
+          label={latestIsThisWeek ? "This week's bouquet" : "Your last bouquet"}
+          title={`Your ${formatMonthDay(latest.arrivesOn)} bouquet`}
           subtitle={`${count} ${count === 1 ? "flower" : "flowers"} unlocked, next ${next}`}
-          species={bouquetSpecies(thisWeek.flowers, 4)}
-          action={{ label: "View", variant: "outline", hint: "Shows this week's bouquet" }}
-          onPress={() => openBouquet(thisWeek.arrivesOn)}
+          species={bouquetSpecies(latest.flowers, 4)}
+          action={{ label: "View", variant: "outline", hint: "Shows your last bouquet" }}
+          onPress={() => openBouquet(latest.arrivesOn)}
         />
       );
     }
 
+    // First time, no bouquet yet: the countdown card explains the idea.
     return (
       <LockedPresentCard
         arrivesAt={presents.upcoming.arrivesAt}

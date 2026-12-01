@@ -2,9 +2,9 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-na
 import Svg, { Path } from "react-native-svg";
 
 import type { SpeciesId } from "@/domain/types";
-import MonoLabel from "@/ui/MonoLabel";
 import { colors, spacing, textStyles } from "@/theme";
 
+import MonoLabel from "./MonoLabel";
 import NoteCard from "./NoteCard";
 import NoteTag from "./NoteTag";
 import TapHint from "./TapHint";

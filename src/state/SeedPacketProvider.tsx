@@ -24,6 +24,8 @@ type SeedPacketContextValue = {
   error: string | null;
   reload: () => Promise<void>;
   openPacket: () => Promise<void>;
+  /** Dev builds: closes today's packet again, to test the tear. */
+  closePacket: () => Promise<void>;
 };
 
 const SeedPacketContext = createContext<SeedPacketContextValue | null>(null);
@@ -88,9 +90,17 @@ const SeedPacketProvider = ({ userId, children }: SeedPacketProviderProps) => {
     setPacket(await seedPacketRepository.open(packet.id));
   }, [packet]);
 
+  const closePacket = useCallback(async () => {
+    if (!packet) {
+      return;
+    }
+
+    setPacket(await seedPacketRepository.close(packet.id));
+  }, [packet]);
+
   const value = useMemo(
-    () => ({ today, packet, seeds, loading, error, reload, openPacket }),
-    [today, packet, seeds, loading, error, reload, openPacket],
+    () => ({ today, packet, seeds, loading, error, reload, openPacket, closePacket }),
+    [today, packet, seeds, loading, error, reload, openPacket, closePacket],
   );
 
   return <SeedPacketContext.Provider value={value}>{children}</SeedPacketContext.Provider>;

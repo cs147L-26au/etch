@@ -51,8 +51,13 @@ const colors = {
   transparent: "transparent",
   /** Seeds scattered in the opened packet (the draw screen). */
   seed: "#8B6B47",
-  /** Idea chips on kraft paper. */
-  kraftChip: "rgba(255,255,255,0.45)",
+  // The tour's example places (vector art, O.7).
+  sceneSky: "#D7E4EE",
+  sceneWater: "#A9C6D8",
+  sceneGrass: "#BCCBA4",
+  sceneBark: "#8C6E52",
+  sceneBarkLine: "#6E543E",
+  sceneFence: "#F4F0E8",
   /** The "From Etch" chip on a received bouquet (3.10). */
   etchChip: "#E3EAF0",
   onEtchChip: "#2F4656",

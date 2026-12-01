@@ -2,7 +2,12 @@ import type { User } from "@supabase/supabase-js";
 
 import { toUserId, type Account } from "@/domain/types";
 
-import type { AuthRepository, EmailCredentials, ProfileRepository } from "../repositories";
+import type {
+  AuthRepository,
+  EmailCredentials,
+  PasswordChange,
+  ProfileRepository,
+} from "../repositories";
 
 import { requireUserId, supabase } from "./client";
 import { removePhotos } from "./photoStorage";
@@ -23,10 +28,20 @@ const friendlyAuthMessages: Record<string, string> = {
   validation_failed: "Check the email address.",
   anonymous_provider_disabled: "Guest mode is off in Supabase. Turn on Anonymous sign-ins.",
   over_request_rate_limit: "Too many tries. Wait a minute, then try again.",
+  over_email_send_rate_limit: "Too many emails sent. Wait a few minutes, then try again.",
+  same_password: "Choose a password you have not used before.",
 };
 
-const authError = (error: { code?: string; message: string }) =>
-  new Error((error.code && friendlyAuthMessages[error.code]) || error.message);
+// Supabase could not reach its email server (custom SMTP misconfigured or slow).
+const emailSendFailed = /gateway time|timed out|error sending|smtp/i;
+
+const authError = (error: { code?: string; message: string; status?: number }) => {
+  if (error.status === 504 || emailSendFailed.test(error.message)) {
+    return new Error("We couldn't send the email right now. Try again in a minute.");
+  }
+
+  return new Error((error.code && friendlyAuthMessages[error.code]) || error.message);
+};
 
 export const createSupabaseAuthRepository = (): AuthRepository => ({
   getAccount: async () => {
@@ -76,6 +91,28 @@ export const createSupabaseAuthRepository = (): AuthRepository => ({
     }
 
     return toAccount(data.user);
+  },
+
+  changePassword: async ({ currentPassword, newPassword }: PasswordChange) => {
+    const { data } = await supabase.auth.getUser();
+    const email = data.user?.email;
+
+    if (!email) {
+      throw new Error("This account has no email, so it has no password to change.");
+    }
+
+    // Checking the current password is a fresh sign-in to the same account.
+    const check = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+
+    if (check.error) {
+      throw new Error("Your current password is not right.");
+    }
+
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+
+    if (error) {
+      throw authError(error);
+    }
   },
 
   continueAsGuest: async () => {

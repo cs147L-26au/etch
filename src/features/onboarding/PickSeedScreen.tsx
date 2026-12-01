@@ -4,16 +4,15 @@ import { StyleSheet, Text, View } from "react-native";
 import { getPrompt } from "@/domain/catalog";
 import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
 import BackLink from "@/ui/BackLink";
-import HeaderAction from "@/ui/HeaderAction";
+import TextLink from "@/ui/TextLink";
 import PaperScreen from "@/ui/PaperScreen";
-import SeedPromptCard from "@/ui/SeedPromptCard";
+import PillButton from "@/ui/PillButton";
+import SeedPacketCard from "@/ui/SeedPacketCard";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import StepHeader from "./components/StepHeader";
 import useFinishTour from "./useFinishTour";
-
-const tilts = [-0.6, 0.5, -0.4];
 
 /** O.2: today's real seeds. The one the user taps becomes their first flower. */
 const PickSeedScreen = () => {
@@ -30,16 +29,15 @@ const PickSeedScreen = () => {
       return <StatusMessage kind="error" message={error} onRetry={reload} />;
     }
 
-    return seeds.flatMap((seed, index) => {
+    return seeds.flatMap((seed) => {
       const prompt = getPrompt(seed.promptId);
 
       return prompt
         ? [
-            <SeedPromptCard
+            <SeedPacketCard
               key={seed.id}
-              seed={seed}
               prompt={prompt}
-              tilt={tilts[index % tilts.length]}
+              plantedSpeciesId={null}
               onPress={() => router.push({ pathname: "/onboarding/draw", params: { seedId: seed.id } })}
               accessibilityHint="Picks this seed for your first flower"
             />,
@@ -50,13 +48,18 @@ const PickSeedScreen = () => {
 
   return (
     <PaperScreen
-      header={
+      header={<BackLink label="Back" onPress={() => router.back()} />}
+      footer={
         <>
-          <BackLink label="Back" onPress={() => router.back()} />
-          <HeaderAction label="Skip tour" onPress={() => void finish()} accessibilityHint="Opens Home" />
+          <PillButton
+            label="Plant sketch without a seed"
+            variant="outline"
+            onPress={() => router.push("/onboarding/draw")}
+            accessibilityHint="Draw anything, then snap it"
+          />
+          <TextLink label="End tour" onPress={() => void finish()} accessibilityHint="Ends the tour and opens Home" />
         </>
       }
-      footer={<Text style={styles.hint}>Tap a seed to try it</Text>}
     >
       <StepHeader step={1} name="Seed" />
       <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
@@ -87,10 +90,5 @@ const styles = StyleSheet.create({
   seeds: {
     marginTop: spacing.lg,
     gap: spacing.md,
-  },
-  hint: {
-    ...textStyles.bodySmall,
-    textAlign: "center",
-    color: colors.inkMuted,
   },
 });

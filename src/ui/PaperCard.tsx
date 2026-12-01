@@ -13,8 +13,10 @@ type PaperCardProps = {
   tearLine?: boolean;
   /** Small rotation in degrees, for the hand-placed look. */
   tilt?: number;
-  /** The top edge: the seed packet's crimp (default), or the note's small torn edge. */
-  edge?: "crimp" | "note";
+  /** The soft shadow under the paper. Default true. */
+  shadow?: boolean;
+  /** The top edge: the seed packet's crimp (default), the note's small torn edge, or none. */
+  edge?: "crimp" | "note" | "none";
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
 };
@@ -25,6 +27,7 @@ const PaperCard = ({
   paper = "white",
   tearLine = true,
   tilt = 0,
+  shadow = true,
   edge = "crimp",
   style,
   contentStyle,
@@ -32,8 +35,9 @@ const PaperCard = ({
   const fill = paper === "kraft" ? colors.kraft : colors.card;
 
   return (
-    <View style={[styles.shadow, { transform: [{ rotate: `${tilt}deg` }] }, style]}>
-      {edge === "note" ? <CrimpEdge color={fill} {...noteEdge} /> : <CrimpEdge color={fill} />}
+    <View style={[shadow && styles.shadow, { transform: [{ rotate: `${tilt}deg` }] }, style]}>
+      {edge === "note" && <CrimpEdge color={fill} {...noteEdge} />}
+      {edge === "crimp" && <CrimpEdge color={fill} />}
       <View style={[styles.body, { backgroundColor: fill }, contentStyle]}>
         {paper === "kraft" && (
           <Image

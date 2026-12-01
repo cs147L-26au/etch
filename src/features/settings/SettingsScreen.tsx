@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@/state/AuthProvider";
 import { errorMessage } from "@/state/errors";
 import { usePlaceSaving } from "@/state/PlaceSavingProvider";
+import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
 import Avatar from "@/ui/Avatar";
 import BackLink from "@/ui/BackLink";
 import ConfirmSheet from "@/ui/ConfirmSheet";
@@ -28,6 +29,7 @@ const SettingsScreen = () => {
   const { account, profile, replayTour, logOut, deleteAccount } = useAuth();
   const placeSaving = usePlaceSaving();
   const presentTesting = usePresentTesting();
+  const seedPacket = useTodaySeedPacket();
   const [pending, setPending] = useState<Pending>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +86,7 @@ const SettingsScreen = () => {
         onPress={() => void run(replayTour, "Could not start the tour. Try again.")}
         disabled={busy}
       />
+      {!isGuest && <SettingsRow label="Change password" onPress={() => router.push("/change-password")} />}
       <SettingsRow label="Log out" onPress={() => setPending("logOut")} />
 
       <MonoLabel style={styles.section}>Privacy</MonoLabel>
@@ -113,6 +116,19 @@ const SettingsScreen = () => {
             busy={presentTesting.busy}
             error={presentTesting.error}
           />
+          {seedPacket.packet?.openedAt && (
+            <SettingsRow
+              label="Close today's seed packet again"
+              onPress={() =>
+                void run(async () => {
+                  await seedPacket.closePacket();
+                  router.back();
+                }, "Could not close the packet. Try again.")
+              }
+              disabled={busy}
+              accessibilityHint="Home shows the packet to tear open again"
+            />
+          )}
           <SettingsRow
             label="Start over as a new user"
             tone="danger"

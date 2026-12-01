@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import { StyleSheet, Text, View } from "react-native";
 
-import { promptExampleArt } from "@/ui/art";
+import FlowerWithSeeds from "@/ui/FlowerWithSeeds";
 import PaperCard from "@/ui/PaperCard";
 import SpeciesArt from "@/ui/SpeciesArt";
-import { colors, textStyles } from "@/theme";
+import WrappedBouquet from "@/ui/WrappedBouquet";
+import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 type ConceptProps = {
   art: ReactNode;
@@ -13,122 +13,88 @@ type ConceptProps = {
   description: string;
 };
 
+const artBox = 92;
+
+/** One idea: its art on the left, its name and a line on the right. */
 const Concept = ({ art, title, description }: ConceptProps) => (
   <View style={styles.concept} accessible accessibilityLabel={`${title}: ${description}`}>
     <View style={styles.art} importantForAccessibility="no-hide-descendants">
       {art}
     </View>
-    <Text style={styles.title}>{title}</Text>
-    <Text style={styles.description}>{description}</Text>
+    <View style={styles.text}>
+      <Text maxFontSizeMultiplier={maxScale.title} style={styles.title}>
+        {title}
+      </Text>
+      <Text style={styles.description}>{description}</Text>
+    </View>
   </View>
 );
 
-const Connector = () => (
-  <Svg width={28} height={10} viewBox="0 0 28 10" style={styles.connector}>
-    <Path d="M2 5h24" stroke={colors.inkMuted} strokeWidth={1.4} strokeDasharray="3 3" />
-  </Svg>
-);
+// The app's own pieces, small: a seed packet, a flower, a wrapped bouquet.
 
+/** A seed: a small kraft seed packet with its flower and seeds, like the cards on Home. */
 const SeedArt = () => (
-  <PaperCard paper="kraft" tearLine={false} tilt={-6} style={styles.seed} contentStyle={styles.seedBody}>
-    <Image source={promptExampleArt.texture} style={styles.seedPhoto} accessible={false} />
+  <PaperCard paper="kraft" edge="note" tearLine={false} shadow={false} style={styles.seed} contentStyle={styles.seedBody}>
+    <FlowerWithSeeds speciesId="cherry-blossom" size={38} />
   </PaperCard>
 );
 
-// A folded paper cone: three facets whose folds meet at the tip. The side
-// facets get a faint shade so the cone reads as folded, not flat.
-const BouquetWrap = () => (
-  <Svg width={84} height={84} viewBox="0 0 64 64" style={StyleSheet.absoluteFill}>
-    <Path d="M17 37 L32 63 L47 37 Z" fill={colors.card} />
-    <Path d="M17 37 L25.5 38.5 L32 63 Z" fill={colors.hairlineFaint} />
-    <Path d="M38.5 38.5 L47 37 L32 63 Z" fill={colors.hairlineFaint} />
-    <Path
-      d="M17 37 L32 63 L47 37 M25.5 38.5 L32 63 L38.5 38.5 M17 37 L25.5 38.5 L38.5 38.5 L47 37"
-      fill="none"
-      stroke={colors.hairline}
-      strokeWidth={0.9}
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    />
-  </Svg>
-);
+/** A flower: what a sketch becomes once it blooms. */
+const FlowerArt = () => <SpeciesArt speciesId="cherry-blossom" size={78} tilt={-6} />;
 
+/** A bouquet: the wrapped bouquet with its satin bow. */
 const BouquetArt = () => (
-  <View style={styles.bouquet}>
-    <SpeciesArt speciesId="geranium" size={56} tilt={-14} style={[styles.stem, { left: -6, top: -2 }]} />
-    <SpeciesArt speciesId="cherry-blossom" size={52} tilt={12} style={[styles.stem, { left: 36, top: 2 }]} />
-    <SpeciesArt speciesId="pressed-larkspur" size={60} tilt={-4} style={[styles.stem, { left: 13, top: -14 }]} />
-    <BouquetWrap />
-  </View>
+  <WrappedBouquet species={["cherry-blossom", "geranium", "pressed-larkspur", "lotus", "orchid", "watercolor-sprig"]} width={64} still />
 );
 
-/** Seed, then flower, then bouquet: the idea of Etch in one row (A.1). */
+/** Seed, then flower, then bouquet: the idea of Etch, top to bottom (A.1). */
 const ConceptRow = () => (
   <View style={styles.root}>
     <Concept art={<SeedArt />} title="Seed" description="A small prompt, every day" />
-    <Connector />
-    <Concept
-      art={<SpeciesArt speciesId="geranium" size={78} tilt={-6} />}
-      title="Flower"
-      description="Your sketch and its place"
-    />
-    <Connector />
-    <Concept art={<BouquetArt />} title="Bouquet" description="A gift of flowers" />
+    <Concept art={<FlowerArt />} title="Flower" description="Your sketch and the place that inspired it" />
+    <Concept art={<BouquetArt />} title="Bouquet" description="Your flowers, tied together to give" />
   </View>
 );
 
 export default ConceptRow;
 
 const styles = StyleSheet.create({
+  // A narrower column, centered on the screen, so the art is not pushed to the left edge.
   root: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 320,
+    gap: spacing.lg,
   },
   concept: {
-    flex: 1,
+    flexDirection: "row",
     alignItems: "center",
+    gap: spacing.md,
   },
   art: {
-    width: 84,
-    height: 84,
+    width: artBox,
+    height: artBox,
     alignItems: "center",
     justifyContent: "center",
   },
+  text: {
+    flex: 1,
+  },
   title: {
-    ...textStyles.body,
-    fontSize: 22,
-    lineHeight: 27,
-    marginTop: 10,
+    ...textStyles.heading,
     color: colors.ink,
   },
   description: {
-    ...textStyles.caption,
+    ...textStyles.bodySmall,
     marginTop: 2,
-    textAlign: "center",
     color: colors.inkMuted,
   },
-  connector: {
-    marginTop: 38,
-  },
   seed: {
-    width: 48,
+    width: 78,
   },
   seedBody: {
-    height: 57,
+    height: 62,
     alignItems: "center",
     justifyContent: "center",
-  },
-  seedPhoto: {
-    width: 32,
-    height: 32,
-    borderWidth: 2,
-    borderColor: colors.card,
-  },
-  bouquet: {
-    width: 84,
-    height: 84,
-  },
-  stem: {
-    position: "absolute",
   },
 });

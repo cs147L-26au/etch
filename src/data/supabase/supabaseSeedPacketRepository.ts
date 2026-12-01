@@ -34,6 +34,21 @@ export const createSupabaseSeedPacketRepository = (): SeedPacketRepository => ({
     return { packet: toSeedPacket(packet), seeds: seeds.map(toSeed) };
   },
 
+  close: async (packetId: SeedPacketId) => {
+    const { data, error } = await supabase
+      .from("seed_packets")
+      .update({ opened_at: null })
+      .eq("id", packetId)
+      .select("*")
+      .single<SeedPacketRow>();
+
+    if (error) {
+      throw error;
+    }
+
+    return toSeedPacket(data);
+  },
+
   open: async (packetId: SeedPacketId) => {
     // Only the first open sets the time.
     const { error } = await supabase

@@ -4,9 +4,10 @@ import Svg, { Defs, LinearGradient, Path, Polygon, Stop } from "react-native-svg
 
 import type { SpeciesId } from "@/domain/types";
 import { wrappedBouquetMinimum } from "@/domain/weeklyPresents";
-import { ribbonArt, speciesArt } from "@/ui/art";
-import useReduceMotion from "@/ui/useReduceMotion";
 import { colors } from "@/theme";
+
+import { ribbonArt, speciesArt } from "./art";
+import useReduceMotion from "./useReduceMotion";
 
 type WrappedBouquetProps = {
   /** The week's flowers, one per slot, most prominent first. Up to 6 show. */
