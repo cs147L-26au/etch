@@ -2,9 +2,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { PlusIcon } from "@/ui/icons";
 import PillButton from "@/ui/PillButton";
+import WrappedBouquet from "@/ui/WrappedBouquet";
 import { colors, maxScale, spacing, textStyles } from "@/theme";
-
-import WrappedBouquet from "./WrappedBouquet";
 
 // A sample bouquet for the empty state (3.1).
 const sampleSpecies = ["cherry-blossom", "geranium", "pressed-larkspur", "lotus", "orchid", "watercolor-sprig"] as const;

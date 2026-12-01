@@ -39,6 +39,7 @@ export type {
   CapturedPhoto,
   DevicePreferencesRepository,
   EmailCredentials,
+  PasswordChange,
   FlowerRepository,
   IssuedSeedPacket,
   PhotoRepository,

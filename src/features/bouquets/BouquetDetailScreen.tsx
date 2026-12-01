@@ -15,12 +15,12 @@ import { ChevronRightIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
 import StatusMessage from "@/ui/StatusMessage";
+import WrappedBouquet from "@/ui/WrappedBouquet";
 import { colors, maxScale, minTouchTarget, spacing, textStyles } from "@/theme";
 
 import { statusLabel } from "./bouquetCopy";
 import BouquetStatusChip from "./components/BouquetStatusChip";
 import ScheduleSheet from "./compose/ScheduleSheet";
-import WrappedBouquet from "./components/WrappedBouquet";
 import useBouquet from "./useBouquet";
 
 type BouquetDetailScreenProps = {

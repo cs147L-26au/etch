@@ -13,7 +13,7 @@ const SnapRoute = () => {
   return (
     <PlantScreen
       seedId={seedId ? toSeedId(seedId) : null}
-      tour={{ stepLabel: "Step 3 of 5", onSkip: () => void finish() }}
+      tour={{ onSkip: () => void finish() }}
       onPlanted={(flowerId) =>
         router.replace({ pathname: "/onboarding/planted", params: { flowerId } })
       }

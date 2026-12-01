@@ -4,7 +4,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { DashedSquiggle } from "@/ui/icons";
 import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
-import TextLink from "@/ui/TextLink";
 import { colors, maxScale, spacing, textStyles } from "@/theme";
 
 import ConceptRow from "./components/ConceptRow";
@@ -18,26 +17,13 @@ const WelcomeScreen = () => {
       contentStyle={styles.content}
       footer={
         <>
+          <PillButton label="Create an account" onPress={() => router.push("/email")} />
           <PillButton
-            label="Continue with Apple"
-            onPress={() => undefined}
-            disabled
-            accessibilityHint="Coming soon"
-          />
-          <PillButton
-            label="Continue with Google"
+            label="Log in"
             variant="outline"
-            onPress={() => undefined}
-            disabled
-            accessibilityHint="Coming soon"
+            onPress={() => router.push({ pathname: "/email", params: { mode: "logIn" } })}
+            accessibilityHint="For an existing account"
           />
-          <PillButton
-            label="Continue with email"
-            variant="outline"
-            onPress={() => router.push("/email")}
-          />
-          <TextLink label="Try it as a guest" onPress={() => router.push("/guest")} />
-          <Text style={styles.note}>Apple and Google sign-in are coming soon.</Text>
         </>
       }
     >
@@ -48,6 +34,7 @@ const WelcomeScreen = () => {
         <View style={styles.squiggle}>
           <DashedSquiggle width={120} />
         </View>
+        <Text style={styles.slogan}>Sketch without stress</Text>
       </View>
       <View style={styles.concepts}>
         <ConceptRow />
@@ -76,12 +63,15 @@ const styles = StyleSheet.create({
   squiggle: {
     marginTop: 4,
   },
-  concepts: {
-    marginTop: 64,
+  slogan: {
+    ...textStyles.body,
+    marginTop: spacing.sm,
+    color: colors.inkSoft,
   },
-  note: {
-    ...textStyles.caption,
-    textAlign: "center",
-    color: colors.inkMuted,
+  // Fills the space between the wordmark and the buttons, with the ideas centered in it.
+  concepts: {
+    flex: 1,
+    justifyContent: "center",
+    paddingVertical: spacing.lg,
   },
 });

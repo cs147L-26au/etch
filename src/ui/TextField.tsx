@@ -1,5 +1,6 @@
-import type { Ref } from "react";
+import { type Ref, useState } from "react";
 import {
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -8,8 +9,9 @@ import {
   View,
 } from "react-native";
 
-import { colors, fonts, spacing, textStyles } from "@/theme";
+import { colors, fonts, minTouchTarget, spacing, textStyles } from "@/theme";
 
+import { EyeIcon, EyeOffIcon } from "./icons";
 import MonoLabel from "./MonoLabel";
 
 type TextFieldProps = Omit<TextInputProps, "style" | "ref"> & {
@@ -23,22 +25,42 @@ type TextFieldProps = Omit<TextInputProps, "style" | "ref"> & {
   invalid?: boolean;
 };
 
-/** An underlined input with a mono label (A.1b, A.2). */
-const TextField = ({ ref, label, error, hint, invalid = false, ...inputProps }: TextFieldProps) => {
+/**
+ * An underlined input with a mono label (A.1b, A.2). A password field
+ * (`secureTextEntry`) gets an eye button to show or hide what is typed.
+ */
+const TextField = ({ ref, label, error, hint, invalid = false, secureTextEntry, ...inputProps }: TextFieldProps) => {
+  const [shown, setShown] = useState(false);
+  const isPassword = secureTextEntry === true;
+
   return (
     <View>
       <MonoLabel size="small" style={styles.label}>
         {label}
       </MonoLabel>
-      <TextInput
-        ref={ref}
-        accessibilityLabel={label}
-        accessibilityHint={error ?? hint}
-        placeholderTextColor={colors.inkMuted}
-        selectionColor={colors.ink}
-        style={[styles.input, error || invalid ? styles.inputError : null]}
-        {...inputProps}
-      />
+      <View style={[styles.line, error || invalid ? styles.lineError : null]}>
+        <TextInput
+          ref={ref}
+          accessibilityLabel={label}
+          accessibilityHint={error ?? hint}
+          placeholderTextColor={colors.inkMuted}
+          selectionColor={colors.ink}
+          style={styles.input}
+          secureTextEntry={isPassword && !shown}
+          {...inputProps}
+        />
+        {isPassword && (
+          <Pressable
+            onPress={() => setShown((current) => !current)}
+            accessibilityRole="button"
+            accessibilityLabel={shown ? "Hide password" : "Show password"}
+            hitSlop={8}
+            style={styles.eye}
+          >
+            {shown ? <EyeOffIcon color={colors.inkMuted} /> : <EyeIcon color={colors.inkMuted} />}
+          </Pressable>
+        )}
+      </View>
       {error ? (
         <Text accessibilityRole="alert" style={styles.error}>
           {error}
@@ -54,18 +76,30 @@ const styles = StyleSheet.create({
   label: {
     color: colors.inkMuted,
   },
-  input: {
-    height: 52,
+  // The underline holds the input and, for a password, the eye button.
+  line: {
+    flexDirection: "row",
+    alignItems: "center",
     marginTop: spacing.xs,
-    paddingHorizontal: 2,
     borderBottomWidth: 1.5,
     borderBottomColor: colors.ink,
+  },
+  lineError: {
+    borderBottomColor: colors.danger,
+  },
+  input: {
+    flex: 1,
+    height: 52,
+    paddingHorizontal: 2,
     fontFamily: fonts.serif,
     fontSize: 22,
     color: colors.ink,
   },
-  inputError: {
-    borderBottomColor: colors.danger,
+  eye: {
+    width: minTouchTarget,
+    height: minTouchTarget,
+    alignItems: "center",
+    justifyContent: "center",
   },
   error: {
     ...textStyles.caption,

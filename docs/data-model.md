@@ -34,7 +34,7 @@ Applied to the sketch/flower tension: the object grows, blooms, has a species, g
 | **Growing / bloomed** | Flower lifecycle. A growing flower is locked. Its weekly present arrives the first Sunday at 9:00 am (local time) after planting; the flower blooms (unlocks) when the user opens that present. | "Growing", "Unlocks Sunday at 9:00 am", "Bloomed" |
 | **Bouquet** | Up to 7 flowers + a title + an optional note. `personal` (the user made it) or `weekly` (Etch made it: the weekly present). | "bouquet", "weekly bouquet", "your present" |
 | **Delivery** | One send of a bouquet to one recipient (me, a contact, a link), now or scheduled. Has a share token. | "Send", "Send later", "Scheduled", "Sent", "Received" |
-| **Account** | Who is signed in: a Supabase Auth user. Email + password, or a **guest** (Supabase anonymous user, no email). Apple and Google come later. | "Continue with email", "Try it as a guest" |
+| **Account** | Who is signed in: a Supabase Auth user. Email + password, or a **guest** (Supabase anonymous user, no email). Apple and Google come later. | "Create an account", "Log in" |
 | **Profile** | The user's app identity: display name, tour state, later handle and preferences. Exists once the user has picked a name. | "Settings", "What should we call you?" |
 | **Tour** | The onboarding walk-through (O.1 to O.7). It plants a real first flower. | "Skip tour", "Replay the tour" |
 
@@ -170,12 +170,11 @@ src/features/               one folder per product area; a screen + its own comp
     components/HomeHeader.tsx      wordmark (opens AboutEtchCard), date, settings button
     components/AboutEtchCard.tsx   "Why etch?" note card that spins out of the wordmark
     components/SeedPacket.tsx      kraft packet + tear animation
-    components/SeedCard.tsx        one seed (prompt, number, example image, "Planted today" state)
     components/WeeklyPresentCard.tsx  "Your present is ready" with Open; before Sunday 9am Home shows ui/LockedPresentCard
     useHomeSeeds.ts                today's packet + which seeds have a flower planted today
   plant/
-    DrawScreen.tsx                 "Draw it on paper": the picked seed as an opened packet (components/OpenSeedPacket.tsx:
-                                   flower, prompt, look / draw / snap steps, ideas from drawGuide.ts), then "I've drawn it"
+    DrawScreen.tsx                 "Draw it on paper": the picked seed as an opened packet (ui/OpenSeedPacket.tsx:
+                                   flower, prompt, the steps from drawGuide.ts), then "I've drawn it"
     PlantScreen.tsx                "Snap both" layout + wiring (2.2 to 2.6)
     components/CameraStage.tsx     the live CameraView, or the camera permission request
     components/CaptureSlot.tsx     one slot (active / waiting / taken, retake)
@@ -194,9 +193,8 @@ src/features/               one folder per product area; a screen + its own comp
     useFlowerSections.ts           groups flowers by day for the list ("Today", "Yesterday", dates)
     growth.ts                      growth progress and bloom timing for growing flowers
   auth/
-    WelcomeScreen.tsx              A.1 (Apple and Google buttons are disabled for now)
-    GuestNameScreen.tsx            A.1b: name, then a guest account
-    EmailScreen.tsx                A.2: email + password, "Create account" or "Log in" (no email codes, no A.3)
+    WelcomeScreen.tsx              A.1: "Create an account" or "Log in" (email; no guest, Apple or Google)
+    EmailScreen.tsx                A.2: email + password, "Create account" or "Log in" (no "Forgot password?" yet)
     NameScreen.tsx                 name step after a new email account
     components/ConceptRow.tsx, NameStep.tsx, PasswordRules.tsx
     passwordRules.ts               password rules for a new account (checked on submit, listed under the field)
@@ -221,14 +219,12 @@ src/features/               one folder per product area; a screen + its own comp
     WeeklyPresentScreen.tsx        one present: locked with a countdown, "Open present", then the wrapped bouquet with
                                    Etch's note on a string (3.12, 3.12b); tap the bouquet for the sketches (3.13)
     presentCopy.ts                 the note Etch writes (pieces drawn, miles walked)
-    components/WrappedBouquet.tsx (sleeves, stems, flowers, bow), NoteTag.tsx (hangs from the bow), NoteCard.tsx,
-               PresentReveal.tsx, TapHint.tsx ("Tap to view sketches"),
-               PresentLocked.tsx, PresentGallery.tsx, BouquetRow.tsx (any bouquet, with its chip),
+    components/PresentLocked.tsx, BouquetRow.tsx (any bouquet, with its chip),
                BouquetStatusChip.tsx, EmptyCreated.tsx
 src/ui/                     shared building blocks with no feature knowledge:
                             PaperCard + CrimpEdge (crimped paper), PillButton, MonoLabel, BackLink,
-                            BottomSheet, ConfirmSheet, SegmentedControl (Map / List), SeedPromptCard
-                            (a seed with the flower it grows), StatusMessage
+                            BottomSheet, ConfirmSheet, SegmentedControl (Map / List),
+                            StatusMessage
                             (loading / error / empty), TabBar, GlowBackground, SpeciesArt, RiseIn,
                             PlaceholderScreen, PaperScreen (paper + glows + header + footer), TextField,
                             TextLink, HeaderAction, map/FlowerMap + map/FlowerArt (zoom-scaled; a bloom is centered on its coordinate, a stem stands on it), drawn as map/FlowerPin over the map on iOS (react-native-maps issue #5918) and as map/FlowerMarker on Android, icons.tsx,
@@ -236,6 +232,11 @@ src/ui/                     shared building blocks with no feature knowledge:
                             useReduceMotion.ts, Avatar (the shared artist avatar),
                             StoredPhoto + PhotoPair (flower photos; they read usePhotoSource),
                             Countdown (a live lock countdown; it reads useNow),
+                            SeedPacketCard (a seed as a kraft packet: Home, tour O.2), OpenSeedPacket + drawGuide
+                            (the opened packet: flower, prompt, steps: the draw screen, tour O.3),
+                            PresentReveal + NoteTag + NoteCard + PresentGallery (an opened bouquet, its note and
+                            its sketches; Bouquets, and the tour's sample bouquet), PhotoPair (a photo or local art),
+                            TapHint (a floating "Tap to view sketches" tip), WrappedBouquet (the bouquet: sleeves or loose stems, the satin bow; Bouquets, tour O.7),
                             LockedPresentCard + LockedBuds (the next present's countdown, on Home and Bouquets)
 src/state/                  AuthProvider + useAuth (status: loading, signedOut, needsName, touring, ready);
                             FlowersProvider + useFlowers / useFlower(id); SeedPacketProvider + useTodaySeedPacket;
@@ -296,9 +297,10 @@ scripts/demo-account/reset.mjs                 fills the shared demo account (np
 Routes (`src/app/`):
 ```
 _layout.tsx              root Stack; fonts; providers; Stack.Protected guards by account status:
-                         signedOut: welcome, guest, email. needsName: name. touring: onboarding/.
+                         signedOut: welcome, email. needsName: name. touring: onboarding/.
                          ready: (tabs), plant, flower/[flowerId], settings
-welcome.tsx, guest.tsx, email.tsx, name.tsx   account screens (A.1, A.1b, A.2, name step)
+welcome.tsx, email.tsx (?mode=logIn), name.tsx
+                         account screens (A.1, A.2, name step); change-password.tsx (Settings)
 onboarding/              the tour: index (O.1), seed (O.2), draw (O.3), snap (O.4, O.5), planted (O.6), share (O.7)
 (tabs)/_layout.tsx       Tabs + custom TabBar (labels: Home, Sketches, Bouquets)
 (tabs)/index.tsx         Home (H.0, H.1, H.2)

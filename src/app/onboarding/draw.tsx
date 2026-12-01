@@ -4,9 +4,10 @@ import { toSeedId } from "@/domain/types";
 import DrawItScreen from "@/features/onboarding/DrawItScreen";
 
 const DrawRoute = () => {
-  const { seedId } = useLocalSearchParams<{ seedId: string }>();
+  // No seedId: planting without a seed.
+  const { seedId } = useLocalSearchParams<{ seedId?: string }>();
 
-  return <DrawItScreen seedId={toSeedId(seedId)} />;
+  return <DrawItScreen seedId={seedId ? toSeedId(seedId) : null} />;
 };
 
 export default DrawRoute;

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 
-import MonoLabel from "@/ui/MonoLabel";
-import useReduceMotion from "@/ui/useReduceMotion";
 import { colors, radii } from "@/theme";
+
+import MonoLabel from "./MonoLabel";
+import useReduceMotion from "./useReduceMotion";
 
 type TapHintProps = {
   label: string;

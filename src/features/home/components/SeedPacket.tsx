@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
-import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
+import Svg, { Line } from "react-native-svg";
 
+import { promptCategories } from "@/domain/catalog";
 import { formatSeedNumber, seedsPerPacket } from "@/domain/seedPackets";
 import type { PromptCategoryId } from "@/domain/types";
-import { promptExampleArt } from "@/ui/art";
+import FlowerWithSeeds from "@/ui/FlowerWithSeeds";
 import { ScissorsIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PaperCard from "@/ui/PaperCard";
@@ -21,12 +23,16 @@ type SeedPacketProps = {
 const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
 
 /**
- * Today's kraft seed packet (H.1). Tapping it tears the strip off and drops
- * the body away, then calls `onTorn` so Home can reveal the seeds.
+ * Today's kraft seed packet (H.1), the same brown as the seed cards. Tapping it sends the scissors snipping along the
+ * dashed line, tears the strip off and drops the body away, then calls `onTorn` so Home
+ * can reveal the seeds.
  */
 const SeedPacket = ({ firstSeedNumber, dateLabel, categories, onTorn }: SeedPacketProps) => {
   const progress = useRef(new Animated.Value(0)).current;
+  // The scissors' cut along the dashed line, before the strip tears off.
+  const cut = useRef(new Animated.Value(0)).current;
   const [tearing, setTearing] = useState(false);
+  const [ruleWidth, setRuleWidth] = useState(0);
   const reduceMotion = useReduceMotion();
 
   const tear = () => {
@@ -42,13 +48,31 @@ const SeedPacket = ({ firstSeedNumber, dateLabel, categories, onTorn }: SeedPack
       return;
     }
 
-    Animated.timing(progress, {
-      toValue: 1,
-      duration: 750,
-      easing: ease,
-      useNativeDriver: true,
-    }).start(() => onTorn());
+    // First the scissors snip along the dashed line, then the strip tears off.
+    Animated.sequence([
+      Animated.timing(cut, { toValue: 1, duration: 800, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(progress, { toValue: 1, duration: 750, easing: ease, useNativeDriver: true }),
+    ]).start(() => onTorn());
   };
+
+  // The scissors travel from the start of the line to its end, opening and closing.
+  const snips = 5;
+  const scissorsStyle = {
+    transform: [
+      { translateX: cut.interpolate({ inputRange: [0, 1], outputRange: [0, ruleWidth + 6] }) },
+      {
+        rotate: cut.interpolate({
+          inputRange: Array.from({ length: snips * 2 + 1 }, (_, index) => index / (snips * 2)),
+          outputRange: Array.from({ length: snips * 2 + 1 }, (_, index) => (index % 2 === 1 ? "-16deg" : "0deg")),
+        }),
+      },
+    ],
+  };
+  // Behind the scissors the dashes are cut away: the line's window slides right while
+  // the line stays put, so its left part leaves the window (no cover, so any paper works).
+  const cutX = cut.interpolate({ inputRange: [0, 1], outputRange: [0, ruleWidth] });
+  const windowStyle = { transform: [{ translateX: cutX }] };
+  const lineStyle = { transform: [{ translateX: Animated.multiply(cutX, -1) }] };
 
   const stripStyle = {
     opacity: progress.interpolate({ inputRange: [0, 0.7], outputRange: [1, 0], extrapolate: "clamp" }),
@@ -75,19 +99,39 @@ const SeedPacket = ({ firstSeedNumber, dateLabel, categories, onTorn }: SeedPack
       accessibilityLabel="Tear open today's seed packet"
       accessibilityHint={`Shows today's ${seedsPerPacket} seeds`}
       accessibilityState={{ disabled: tearing }}
+      style={styles.packet}
     >
       <Animated.View style={[styles.strip, stripStyle]}>
-        <PaperCard paper="kraft" tearLine={false} contentStyle={styles.stripContent}>
+        <PaperCard paper="kraft" edge="note" tearLine={false} shadow={false} contentStyle={styles.stripContent}>
           <MonoLabel color={colors.inkOnKraft}>Etch Seed Co.</MonoLabel>
         </PaperCard>
       </Animated.View>
 
       <Animated.View style={[styles.body, bodyStyle]}>
-        <View style={styles.bodyPaper}>
-          <PaperCard paper="kraft" tearLine={false} contentStyle={styles.bodyContent}>
+        <View>
+          <PaperCard paper="kraft" edge="none" tearLine={false} shadow={false} contentStyle={styles.bodyContent}>
             <View style={styles.tearHere}>
-              <ScissorsIcon size={18} color={colors.inkOnKraft} strokeWidth={1.5} />
-              <View style={styles.tearRule} />
+              <Animated.View style={[styles.scissors, scissorsStyle]}>
+                <ScissorsIcon size={18} color={colors.inkOnKraft} strokeWidth={1.5} />
+              </Animated.View>
+              {/* A dashed View border does not draw reliably on iOS, so the line is an SVG. */}
+              <View style={styles.tearRule} onLayout={(event) => setRuleWidth(event.nativeEvent.layout.width)}>
+                <Animated.View style={[styles.lineWindow, windowStyle]}>
+                  <Animated.View style={lineStyle}>
+                    <Svg width={ruleWidth} height={2}>
+                      <Line
+                        x1={0}
+                        y1={1}
+                        x2={ruleWidth}
+                        y2={1}
+                        stroke={colors.inkOnKraft}
+                        strokeWidth={1.5}
+                        strokeDasharray="5 4"
+                      />
+                    </Svg>
+                  </Animated.View>
+                </Animated.View>
+              </View>
               <MonoLabel size="small" color={colors.inkOnKraft}>
                 Tear here
               </MonoLabel>
@@ -97,19 +141,16 @@ const SeedPacket = ({ firstSeedNumber, dateLabel, categories, onTorn }: SeedPack
             </MonoLabel>
             <View style={styles.headlineRow}>
               <Text maxFontSizeMultiplier={maxScale.display} style={styles.headline}>{`${seedsPerPacket} seeds\nfor today`}</Text>
-              <View style={styles.fan}>
+              {/* Today's three flowers, each with its seeds. */}
+              <View style={styles.fan} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
                 {categories.map((categoryId, index) => (
-                  <Image
-                    key={categoryId}
-                    source={promptExampleArt[categoryId]}
-                    accessible={false}
-                    style={[styles.fanImage, fanPositions[index % fanPositions.length]]}
-                  />
+                  <View key={categoryId} style={[styles.fanItem, fanPositions[index % fanPositions.length]]}>
+                    <FlowerWithSeeds speciesId={promptCategories[categoryId].defaultSpeciesId} size={40} tilt={0} />
+                  </View>
                 ))}
               </View>
             </View>
             <View style={styles.cta}>
-              <ScissorsIcon size={15} color={colors.cream} />
               <Text maxFontSizeMultiplier={maxScale.control} style={styles.ctaLabel}>
                 Tear open
               </Text>
@@ -124,12 +165,19 @@ const SeedPacket = ({ firstSeedNumber, dateLabel, categories, onTorn }: SeedPack
 export default SeedPacket;
 
 const fanPositions = [
-  { left: 0, top: 10, transform: [{ rotate: "-8deg" }] },
-  { left: 26, top: 0, transform: [{ rotate: "4deg" }] },
-  { left: 48, top: 18, transform: [{ rotate: "12deg" }] },
+  { left: -6, top: 22, transform: [{ rotate: "-10deg" }] },
+  { left: 30, top: -2, transform: [{ rotate: "4deg" }] },
+  { left: 56, top: 30, transform: [{ rotate: "12deg" }] },
 ];
 
 const styles = StyleSheet.create({
+  // One shadow around the whole packet (strip and body together, no seam). It also
+  // outlines the torn top edge, which is hard to see against the page otherwise.
+  packet: {
+    ...paperShadow,
+    shadowOpacity: 0.2,
+    shadowRadius: 14,
+  },
   strip: {
     zIndex: 2,
   },
@@ -138,12 +186,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 16,
   },
-  body: {
-    marginTop: -6,
-  },
-  bodyPaper: {
-    ...paperShadow,
-  },
+  // Right under the strip, not overlapping it: the frosted paper is see-through, so an
+  // overlap would show as a darker band.
+  body: {},
   bodyContent: {
     paddingTop: 10,
     paddingBottom: 16,
@@ -157,9 +202,14 @@ const styles = StyleSheet.create({
   },
   tearRule: {
     flex: 1,
-    borderTopWidth: 1.5,
-    borderStyle: "dashed",
-    borderColor: colors.inkOnKraft,
+    height: 2,
+  },
+  // Above the line, so the scissors pass over it as they cut.
+  scissors: {
+    zIndex: 1,
+  },
+  lineWindow: {
+    overflow: "hidden",
   },
   packetNumber: {
     marginTop: 14,
@@ -175,15 +225,11 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   fan: {
-    width: 104,
-    height: 74,
+    width: 124,
+    height: 96,
   },
-  fanImage: {
+  fanItem: {
     position: "absolute",
-    width: 52,
-    height: 52,
-    borderWidth: 3,
-    borderColor: colors.card,
   },
   cta: {
     flexDirection: "row",

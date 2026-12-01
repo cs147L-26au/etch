@@ -87,6 +87,23 @@ export const TimerIcon = ({ size = 22, color = colors.ink, strokeWidth = 1.6 }: 
   </Svg>
 );
 
+/** Show password: an open eye. */
+export const EyeIcon = ({ size = 22, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
+    <Path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+    <Circle cx="12" cy="12" r="3" />
+  </Svg>
+);
+
+/** Hide password: the eye, crossed out. */
+export const EyeOffIcon = ({ size = 22, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
+    <Path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6" />
+    <Path d="M9.9 9.9a3 3 0 004.2 4.2" />
+    <Path d="M3 3l18 18" />
+  </Svg>
+);
+
 export const LockIcon = ({ size = 14, color = colors.ink, strokeWidth = 1.6 }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" {...iconProps} stroke={color} strokeWidth={strokeWidth}>
     <Rect x="5" y="11" width="14" height="9" rx="1.5" />

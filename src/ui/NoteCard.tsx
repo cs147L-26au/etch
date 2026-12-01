@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, Pressable, StyleSheet, Text } from "react-native";
 
-import CrimpEdge, { noteEdge } from "@/ui/CrimpEdge";
-import MonoLabel from "@/ui/MonoLabel";
-import useReduceMotion from "@/ui/useReduceMotion";
 import { colors, maxScale, paperShadow, spacing, textStyles } from "@/theme";
+
+import CrimpEdge, { noteEdge } from "./CrimpEdge";
+import MonoLabel from "./MonoLabel";
+import useReduceMotion from "./useReduceMotion";
 
 type NoteCardProps = {
   /** "From Etch, Nov 22" */

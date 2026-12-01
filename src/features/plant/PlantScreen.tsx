@@ -24,8 +24,7 @@ import usePlantCapture, { type CaptureSlotId } from "./usePlantCapture";
 
 /** The onboarding tour shows the camera as one of its steps (O.4, O.5). */
 export type PlantTourStep = {
-  /** For example "Step 3 of 5". */
-  stepLabel: string;
+  /** "End tour" in the top bar. */
   onSkip: () => void;
 };
 
@@ -211,22 +210,12 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
             hitSlop={8}
             style={styles.skip}
           >
-            <MonoLabel color={colors.onCamera}>Skip</MonoLabel>
+            <MonoLabel color={colors.onCamera}>End tour</MonoLabel>
           </Pressable>
         ) : (
           <View style={styles.close} />
         )}
       </View>
-      {tour && (
-        <View style={styles.tourStep}>
-          <MonoLabel size="small" color={colors.onCameraMuted}>
-            {tour.stepLabel}
-          </MonoLabel>
-          <MonoLabel size="small" color={colors.onCamera}>
-            Snap
-          </MonoLabel>
-        </View>
-      )}
 
       <View style={styles.slots}>
         <CaptureSlot
@@ -309,12 +298,6 @@ const styles = StyleSheet.create({
     height: minTouchTarget,
     alignItems: "flex-end",
     justifyContent: "center",
-  },
-  tourStep: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: spacing.xs,
-    paddingBottom: spacing.xs,
   },
   titles: {
     alignItems: "center",

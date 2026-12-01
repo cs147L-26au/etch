@@ -15,7 +15,7 @@ import { colors, maxScale, spacing, textStyles } from "@/theme";
 import PasswordRules from "./components/PasswordRules";
 import { minPasswordLength, passwordRules, unmetPasswordRules } from "./passwordRules";
 
-type Mode = "create" | "logIn";
+export type Mode = "create" | "logIn";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -34,11 +34,16 @@ const copy: Record<Mode, { title: string; lede: string; action: string; switchLa
   },
 };
 
+type EmailScreenProps = {
+  /** Which form opens first: "Create an account" or "Have an account? Log in" on Welcome. */
+  initialMode?: Mode;
+};
+
 /** A.2: create an account or log in with email and password. */
-const EmailScreen = () => {
+const EmailScreen = ({ initialMode = "create" }: EmailScreenProps) => {
   const router = useRouter();
   const { createAccount, logIn } = useAuth();
-  const [mode, setMode] = useState<Mode>("create");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);

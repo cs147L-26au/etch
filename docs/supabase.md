@@ -37,9 +37,13 @@ Expo copies every `EXPO_PUBLIC_` variable into the app bundle. Never give the se
 
 5. Fill the demo account: `npm run demo:reset`.
 
+## Change password
+
+**Settings > Change password** (signed in, not a guest): the current password, then a new one. No email. There is no "Forgot password?" yet; to unlock someone, set a new password for them in the dashboard (Authentication > Users).
+
 ## The two test flows
 
-**New user, every time.** On the welcome screen, tap "Try it as a guest". Each guest is a new user, so you see the tour and an empty app. To start over, open Settings > "Start over as a new user" (development builds only). It deletes the account, its flowers and its photos, then opens the welcome screen. To test the email path, use "Continue with email" with any unused address, for example `you+test1@stanford.edu`. No email is sent. "Start over" deletes that account too, so you can use the address again.
+**New user, every time.** On the welcome screen, tap "Create an account" and use any unused address, for example `you+test1@stanford.edu`. No email is sent. You see the tour and an empty app. To start over, open Settings > "Start over as a new user" (development builds only). It deletes the account, its flowers and its photos, then opens the welcome screen, so you can use the address again. (The welcome screen no longer offers guest accounts; existing guest accounts still work.)
 
 **Account with data.** Log in with the demo email and password. It has 13 days of seed packets and 12 flowers around San Francisco: the older ones bloomed, this week's are growing. The whole team shares this account. Run `npm run demo:reset` to put it back to the known state (dates move with today).
 

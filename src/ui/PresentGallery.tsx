@@ -9,22 +9,47 @@ import {
   View,
 } from "react-native";
 
-import type { Flower, LocalDate } from "@/domain/types";
-import { formatWhen } from "@/ui/format";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/ui/icons";
-import PhotoPair from "@/ui/PhotoPair";
-import SpeciesArt from "@/ui/SpeciesArt";
+import type { Flower, LocalDate, SpeciesId } from "@/domain/types";
 import { colors, minTouchTarget, paperShadow, spacing } from "@/theme";
 
-type PresentGalleryProps = {
-  flowers: Flower[];
-  today: LocalDate;
+import { formatWhen } from "./format";
+import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
+import PhotoPair, { type PairImage } from "./PhotoPair";
+import SpeciesArt from "./SpeciesArt";
+
+/** One page of the gallery: a sketch's artwork and the place, with its flower. */
+export type GalleryItem = {
+  id: string;
+  speciesId: SpeciesId;
+  artwork: PairImage;
+  inspo: PairImage;
+  placeName: string | null;
+  /** "today at 4:26 pm" */
+  caption: string;
 };
 
+type PresentGalleryProps =
+  | { flowers: Flower[]; today: LocalDate }
+  /** Samples, for the tour. */
+  | { items: GalleryItem[] };
+
+const itemsFrom = (props: PresentGalleryProps): GalleryItem[] =>
+  "items" in props
+    ? props.items
+    : props.flowers.map((flower) => ({
+        id: flower.id,
+        speciesId: flower.speciesId,
+        artwork: flower.artwork,
+        inspo: flower.inspo,
+        placeName: flower.placeName,
+        caption: formatWhen(flower.plantedAt, props.today),
+      }));
+
 /** The bloomed sketches of one present, one per page, with arrows and species dots (3.13). */
-const PresentGallery = ({ flowers, today }: PresentGalleryProps) => {
+const PresentGallery = (props: PresentGalleryProps) => {
+  const flowers = itemsFrom(props);
   const { width } = useWindowDimensions();
-  const list = useRef<FlatList<Flower>>(null);
+  const list = useRef<FlatList<GalleryItem>>(null);
   const [index, setIndex] = useState(0);
 
   const goTo = (next: number) => {
@@ -54,7 +79,7 @@ const PresentGallery = ({ flowers, today }: PresentGalleryProps) => {
               artwork={item.artwork}
               inspo={item.inspo}
               placeName={item.placeName}
-              caption={formatWhen(item.plantedAt, today)}
+              caption={item.caption}
             />
           </View>
         )}

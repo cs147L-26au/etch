@@ -9,7 +9,7 @@ type TextLinkProps = {
   accessibilityHint?: string;
 };
 
-/** An underlined serif link, for example "Try it as a guest". */
+/** An underlined serif link, for example "Have an account? Log in". */
 const TextLink = ({ label, onPress, align = "center", accessibilityHint }: TextLinkProps) => (
   <Pressable
     onPress={onPress}

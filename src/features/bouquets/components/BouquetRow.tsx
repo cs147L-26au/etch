@@ -3,9 +3,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { SpeciesId } from "@/domain/types";
 import { ChevronRightIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
+import WrappedBouquet from "@/ui/WrappedBouquet";
 import { colors, maxScale, radii, textStyles } from "@/theme";
-
-import WrappedBouquet from "./WrappedBouquet";
 
 /**
  * etch: "From Etch" (a weekly present). ready: "Ready to open".

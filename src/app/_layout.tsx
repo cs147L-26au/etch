@@ -82,7 +82,6 @@ const RootStack = ({ fontsReady }: { fontsReady: boolean }) => {
       >
         <Stack.Protected guard={status === "signedOut"} redirectTo={entry}>
           <Stack.Screen name="welcome" />
-          <Stack.Screen name="guest" />
           <Stack.Screen name="email" />
         </Stack.Protected>
         <Stack.Protected guard={status === "needsName"} redirectTo={entry}>
@@ -106,6 +105,7 @@ const RootStack = ({ fontsReady }: { fontsReady: boolean }) => {
           <Stack.Screen name="bouquet/[bouquetId]" />
           <Stack.Screen name="compose" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="change-password" />
         </Stack.Protected>
       </Stack>
     </>

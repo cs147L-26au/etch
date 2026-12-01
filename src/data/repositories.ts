@@ -60,6 +60,8 @@ export interface SeedPacketRepository {
   /** The packet for `issuedOn`. Issues it (with new seed numbers) if it does not exist. */
   getOrIssue(issuedOn: LocalDate): Promise<IssuedSeedPacket>;
   open(packetId: SeedPacketId): Promise<SeedPacket>;
+  /** Closes the packet again (not opened). For testing the tear in dev builds. */
+  close(packetId: SeedPacketId): Promise<SeedPacket>;
   /** Seeds by ID, from any day. Unknown IDs are skipped. */
   getSeeds(ids: SeedId[]): Promise<Seed[]>;
 }
@@ -117,12 +119,19 @@ export type EmailCredentials = {
   password: string;
 };
 
+export type PasswordChange = {
+  currentPassword: string;
+  newPassword: string;
+};
+
 export interface AuthRepository {
   getAccount(): Promise<Account | null>;
   /** Calls `listener` on sign-in, sign-out and account changes. Returns an unsubscribe function. */
   onAccountChange(listener: (account: Account | null) => void): () => void;
   createAccount(credentials: EmailCredentials): Promise<Account>;
   logIn(credentials: EmailCredentials): Promise<Account>;
+  /** Signed in: checks the current password, then sets the new one. */
+  changePassword(input: PasswordChange): Promise<void>;
   /** Creates a new guest (anonymous) account. */
   continueAsGuest(): Promise<Account>;
   logOut(): Promise<void>;

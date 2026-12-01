@@ -9,7 +9,12 @@ import {
   useState,
 } from "react";
 
-import { authRepository, profileRepository, type EmailCredentials } from "@/data";
+import {
+  authRepository,
+  profileRepository,
+  type EmailCredentials,
+  type PasswordChange,
+} from "@/data";
 import type { Account, Profile, UserId } from "@/domain/types";
 
 import { errorMessage } from "./errors";
@@ -34,6 +39,8 @@ type AuthContextValue = {
   retry: () => void;
   createAccount: (credentials: EmailCredentials) => Promise<void>;
   logIn: (credentials: EmailCredentials) => Promise<void>;
+  /** Signed in: a new password, after checking the current one (Settings). */
+  changePassword: (input: PasswordChange) => Promise<void>;
   /** Makes a guest account and its profile in one step. */
   startAsGuest: (displayName: string) => Promise<void>;
   createProfile: (displayName: string) => Promise<void>;
@@ -200,6 +207,8 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     [run, adopt],
   );
 
+  const changePassword = useCallback((input: PasswordChange) => authRepository.changePassword(input), []);
+
   const startAsGuest = useCallback(
     (displayName: string) =>
       run(async () => {
@@ -251,6 +260,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
       retry,
       createAccount,
       logIn,
+      changePassword,
       startAsGuest,
       createProfile,
       finishTour,
@@ -266,6 +276,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
       retry,
       createAccount,
       logIn,
+      changePassword,
       startAsGuest,
       createProfile,
       finishTour,
