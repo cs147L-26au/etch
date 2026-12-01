@@ -14,12 +14,19 @@ const useMapLocation = (mapVisible: boolean) => {
   const permission = useLocationPermission();
   const placeSaving = usePlaceSaving();
   const savingPlaces = placeSaving.ready && placeSaving.savePlaces;
-  const [userCoordinate, setUserCoordinate] = useState<Coordinates | null>(null);
+  const [userCoordinate, setUserCoordinate] = useState<Coordinates | null>(
+    null,
+  );
   const asked = useRef(false);
   const { status, request } = permission;
 
   useEffect(() => {
-    if (savingPlaces && mapVisible && status === "undetermined" && !asked.current) {
+    if (
+      savingPlaces &&
+      mapVisible &&
+      status === "undetermined" &&
+      !asked.current
+    ) {
       asked.current = true;
       void request();
     }
@@ -37,7 +44,9 @@ const useMapLocation = (mapVisible: boolean) => {
         // The last known position is instant. A fresh fix can take a few seconds.
         const position =
           (await Location.getLastKnownPositionAsync()) ??
-          (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+          (await Location.getCurrentPositionAsync({
+            accuracy: Location.Accuracy.Balanced,
+          }));
 
         if (active) {
           setUserCoordinate({
