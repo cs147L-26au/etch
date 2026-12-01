@@ -13,12 +13,16 @@ export type SeedPacketId = Brand<string, "SeedPacketId">;
 export type PromptId = Brand<string, "PromptId">;
 /** The Supabase Auth user ID. Also the profile ID. */
 export type UserId = Brand<string, "UserId">;
+export type BouquetId = Brand<string, "BouquetId">;
+export type DeliveryId = Brand<string, "DeliveryId">;
 
 export const toFlowerId = (value: string) => value as FlowerId;
 export const toSeedId = (value: string) => value as SeedId;
 export const toSeedPacketId = (value: string) => value as SeedPacketId;
 export const toPromptId = (value: string) => value as PromptId;
 export const toUserId = (value: string) => value as UserId;
+export const toBouquetId = (value: string) => value as BouquetId;
+export const toDeliveryId = (value: string) => value as DeliveryId;
 
 // Catalog IDs are readable slugs. The app also uses them as art asset keys.
 export type SpeciesId =
@@ -124,6 +128,52 @@ export type Profile = {
   displayName: string;
   /** Null: show the onboarding tour. Set when the user finishes or skips it. */
   tourFinishedAt: IsoDateTime | null;
+  createdAt: IsoDateTime;
+  updatedAt: IsoDateTime;
+};
+
+/** `personal`: the user made it. `weekly`: Etch made it (the weekly present). */
+export type BouquetKind = "personal" | "weekly";
+
+/** One flower in a bouquet. `speciesId` is a copy, so recipients can draw the bouquet. */
+export type BouquetFlower = {
+  flowerId: FlowerId;
+  speciesId: SpeciesId;
+  position: number;
+};
+
+export type DeliveryChannel = "self" | "sms" | "whatsapp" | "email" | "link";
+
+/** One send of a bouquet to one recipient. States are derived in domain/bouquets.ts. */
+export type Delivery = {
+  id: DeliveryId;
+  bouquetId: BouquetId;
+  senderId: UserId;
+  recipientUserId: UserId | null;
+  /** Who it is for, as the sender wrote it ("Maya Chen", "Me"). */
+  recipientLabel: string | null;
+  /** The sender's name when sent ("Leo"). */
+  senderName: string | null;
+  channel: DeliveryChannel;
+  /** For the link a recipient without the app opens. */
+  shareToken: string;
+  scheduledFor: IsoDateTime | null;
+  sentAt: IsoDateTime | null;
+  openedAt: IsoDateTime | null;
+  canceledAt: IsoDateTime | null;
+  createdAt: IsoDateTime;
+};
+
+/** Up to 7 flowers + a title + an optional note, with its deliveries (newest first). */
+export type Bouquet = {
+  id: BouquetId;
+  ownerId: UserId;
+  kind: BouquetKind;
+  title: string;
+  note: string | null;
+  /** Ordered by position. */
+  flowers: BouquetFlower[];
+  deliveries: Delivery[];
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 };

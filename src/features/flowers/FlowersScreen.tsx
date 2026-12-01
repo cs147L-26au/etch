@@ -3,9 +3,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { localDateOf } from "@/domain/dates";
+import { localDateOf, toLocalDate } from "@/domain/dates";
 import { isGrowing } from "@/domain/flowerLifecycle";
 import type { Flower, FlowerId } from "@/domain/types";
+import { useNow } from "@/state/ClockProvider";
 import { useFlowers } from "@/state/FlowersProvider";
 import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
 import { formatDayHeading } from "@/ui/format";
@@ -26,7 +27,7 @@ import LocationOffCard from "./components/LocationOffCard";
 import PlacesOffBanner from "./components/PlacesOffBanner";
 import OverlayCard from "./components/OverlayCard";
 import PlantedToast from "./components/PlantedToast";
-import { bloomTiming, growthProgress } from "./growth";
+import { bloomTiming } from "./growth";
 import useFlowerSections from "./useFlowerSections";
 import useMapLocation from "./useMapLocation";
 
@@ -55,6 +56,8 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
   const insets = useSafeAreaInsets();
   const { flowers, loading, error, reload } = useFlowers();
   const { today, seeds } = useTodaySeedPacket();
+  // Ticks each minute, so the sheet's progress and "ready" state follow the clock.
+  const now = useNow();
   const [view, setView] = useState<FlowersView>("map");
   // The header floats over the content. Its measured height (with the safe area, and the
   // toast or banner when they show) is where the content starts, so there is no gap.
@@ -189,7 +192,18 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
     );
   };
 
-  const sheetTiming = growingSheetFlower ? bloomTiming(growingSheetFlower, today) : null;
+  const sheetTiming = growingSheetFlower ? bloomTiming(growingSheetFlower, now) : null;
+
+  const openPresent = () => {
+    setGrowingSheetOpen(false);
+
+    if (sheetTiming) {
+      router.push({
+        pathname: "/present/[arrivesOn]",
+        params: { arrivesOn: toLocalDate(sheetTiming.unlocksAt) },
+      });
+    }
+  };
 
   return (
     <View style={styles.root}>
@@ -254,14 +268,16 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
 
       <GrowingFlowerSheet
         visible={growingSheetOpen}
-        placeName={growingSheetFlower?.placeName ?? "This flower"}
         plantedLabel={
           growingSheetFlower
             ? `Planted ${formatDayHeading(localDateOf(growingSheetFlower.plantedAt), today).toLowerCase()}`
             : ""
         }
-        bloomWeekday={sheetTiming?.weekday ?? ""}
-        progress={growingSheetFlower ? growthProgress(growingSheetFlower, today) : 0}
+        unlockLabel={sheetTiming?.label ?? ""}
+        lockedSince={sheetTiming?.lockedSince ?? now}
+        unlocksAt={sheetTiming?.unlocksAt ?? now}
+        presentReady={sheetTiming?.arrived ?? false}
+        onOpenPresent={openPresent}
         onDismiss={() => setGrowingSheetOpen(false)}
       />
     </View>

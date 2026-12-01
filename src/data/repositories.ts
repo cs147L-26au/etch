@@ -2,9 +2,15 @@
 // technology. The Supabase implementations live in ./supabase.
 import type {
   Account,
+  Bouquet,
+  BouquetId,
+  Delivery,
+  DeliveryChannel,
+  DeliveryId,
   Coordinates,
   Flower,
   FlowerId,
+  IsoDateTime,
   LocalDate,
   Photo,
   Profile,
@@ -38,6 +44,10 @@ export interface FlowerRepository {
   plant(input: PlantFlowerInput): Promise<Flower>;
   /** Soft delete. */
   remove(id: FlowerId): Promise<void>;
+  /** Unlocks flowers when their weekly present opens. Already bloomed flowers keep their time. */
+  bloom(ids: FlowerId[], bloomedAt: IsoDateTime): Promise<Flower[]>;
+  /** Locks flowers again (growing). For testing the weekly present in dev builds. */
+  unbloom(ids: FlowerId[]): Promise<Flower[]>;
 }
 
 export type IssuedSeedPacket = {
@@ -60,6 +70,39 @@ export interface PlaceRepository {
    * Null when there is none or the lookup is too slow; callers keep their own name then.
    */
   nameAt(coordinates: Coordinates): Promise<string | null>;
+}
+
+/** What the composer saves: the flowers in order (up to 7), a title and an optional note. */
+export type BouquetInput = {
+  title: string;
+  note: string | null;
+  flowerIds: FlowerId[];
+};
+
+export type SendBouquetInput = {
+  /** Who it is for, as the user typed it ("Maya Chen"). "Me" for yourself. */
+  recipientLabel: string;
+  channel: DeliveryChannel;
+  /** Null: send now. */
+  scheduledFor: Date | null;
+};
+
+export interface BouquetRepository {
+  /** Bouquets the user made (not deleted), with flowers and deliveries. */
+  listCreated(): Promise<Bouquet[]>;
+  /** Other people's bouquets delivered to the user (sent and not canceled). */
+  listReceived(): Promise<Bouquet[]>;
+  get(id: BouquetId): Promise<Bouquet | null>;
+  /** Sets canceled_at, so the bouquet becomes a draft again (3.9b). */
+  cancelDelivery(id: DeliveryId): Promise<void>;
+  /** A new draft bouquet (no delivery yet). */
+  create(input: BouquetInput): Promise<Bouquet>;
+  /** Replaces the title, note and flowers of a bouquet the user made. */
+  update(id: BouquetId, input: BouquetInput): Promise<Bouquet>;
+  /** Sends now or schedules a delivery. Returns it, with its share token. */
+  send(bouquetId: BouquetId, input: SendBouquetInput): Promise<Delivery>;
+  /** Moves a scheduled delivery to a new time. */
+  reschedule(deliveryId: DeliveryId, scheduledFor: Date): Promise<void>;
 }
 
 export interface PhotoRepository {

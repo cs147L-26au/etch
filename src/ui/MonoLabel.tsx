@@ -14,6 +14,8 @@ type MonoLabelProps = {
   size?: "regular" | "small";
   color?: string;
   accessibilityRole?: AccessibilityRole;
+  /** Read instead of the text, for example a countdown said in words. */
+  accessibilityLabel?: string;
   /** Truncates with an ellipsis after this many lines. */
   numberOfLines?: number;
   style?: StyleProp<TextStyle>;
@@ -25,11 +27,13 @@ const MonoLabel = ({
   size = "regular",
   color = colors.inkMuted,
   accessibilityRole,
+  accessibilityLabel,
   numberOfLines,
   style,
 }: MonoLabelProps) => (
   <Text
     accessibilityRole={accessibilityRole}
+    accessibilityLabel={accessibilityLabel}
     numberOfLines={numberOfLines}
     maxFontSizeMultiplier={maxScale.label}
     style={[size === "small" ? styles.small : styles.regular, { color }, style]}

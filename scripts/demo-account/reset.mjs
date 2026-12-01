@@ -72,11 +72,15 @@ const at = (isoDate, hours, minutes) => {
   return new Date(guess.getTime() - offsetMinutes * 60 * 1000).toISOString();
 };
 
-/** Same rule as bloomsOn in src/domain/flowerLifecycle.ts: the next Sunday after planting. */
-const bloomsOn = (plantedOn) => {
+/**
+ * Same rule as nextPresentAfter in src/domain/flowerLifecycle.ts: the next Sunday
+ * at 9:00 am after planting (a Sunday planting before 9:00 am joins that day's present).
+ */
+const bloomsOn = (plantedOn, [hour, minute]) => {
   const weekday = new Date(`${plantedOn}T12:00:00Z`).getUTCDay();
+  const beforeNine = hour * 60 + minute < 9 * 60;
 
-  return addDays(plantedOn, (0 - weekday + 7) % 7 || 7);
+  return addDays(plantedOn, weekday === 0 && beforeNine ? 0 : (0 - weekday + 7) % 7 || 7);
 };
 
 // Photos ----------------------------------------------------------------------
@@ -179,7 +183,7 @@ const wipe = async (userId) => {
     check(await admin.storage.from(bucket).remove(paths), "Remove photos");
   }
 
-  // Deleting the profile cascades to seed packets, seeds and flowers.
+  // Deleting the profile cascades to seed packets, seeds, flowers, bouquets and deliveries.
   check(await admin.from("profiles").delete().eq("id", userId), "Delete profile");
 
   return paths.length;
@@ -246,7 +250,7 @@ const write = async (userId) => {
     const speciesId = seed
       ? categories[seed.position].find((prompt) => prompt.id === seed.prompt_id).prompt_categories.default_species_id
       : "watercolor-sprig";
-    const bloomDate = bloomsOn(plantedOn);
+    const bloomDate = bloomsOn(plantedOn, plan.time);
     const flowerId = crypto.randomUUID();
     const pair = photoPairs[index % photoPairs.length];
     const artworkPath = `${userId}/${flowerId}/artwork.jpg`;
@@ -282,12 +286,70 @@ const write = async (userId) => {
 
   check(await admin.from("flowers").insert(flowers), "Write flowers");
 
+  const bouquets = await writeBouquets(userId, flowers, today);
+
   return {
+    bouquets,
     packets: packets.length,
     seeds: seeds.length,
     flowers: flowers.length,
     bloomed: flowers.filter((flower) => flower.bloomed_at !== null).length,
   };
+};
+
+// Bouquets for 3.8 and 3.9: one of each state, made from bloomed flowers.
+// daysAhead: when the delivery arrives (negative: already sent). null: a draft.
+const bouquetPlan = [
+  { title: "Saturday at the lake", to: "Me", channel: "self", daysAhead: 180, flowers: [0, 1, 2], note: "Remember this summer." },
+  { title: "For Maya’s birthday", to: "Maya Chen", channel: "sms", daysAhead: 3, flowers: [3, 4, 5, 6], note: "Happy birthday! A few things I drew this month." },
+  { title: "Fog week", to: null, channel: null, daysAhead: null, flowers: [7, 8, 9], note: null },
+  { title: "First frost", to: "Leo", channel: "whatsapp", daysAhead: -14, flowers: [9, 10, 11], note: null },
+];
+
+const writeBouquets = async (userId, flowers, today) => {
+  const bloomed = flowers.filter((flower) => flower.bloomed_at !== null);
+
+  if (bloomed.length === 0) {
+    return 0;
+  }
+
+  const bouquetRows = [];
+  const flowerRows = [];
+  const deliveryRows = [];
+
+  bouquetPlan.forEach((plan, index) => {
+    const bouquetId = crypto.randomUUID();
+    const createdAt = at(addDays(today, -(20 - index * 3)), 19, 0);
+
+    bouquetRows.push({ id: bouquetId, user_id: userId, kind: "personal", title: plan.title, note: plan.note, created_at: createdAt });
+    // species_id is filled by a trigger from the flower.
+    [...new Set(plan.flowers.map((pick) => bloomed[pick % bloomed.length].id))].forEach((flowerId, position) => {
+      flowerRows.push({ bouquet_id: bouquetId, flower_id: flowerId, user_id: userId, position });
+    });
+
+    if (plan.daysAhead !== null) {
+      const deliversAt = at(addDays(today, plan.daysAhead), 8, 0);
+      const sent = plan.daysAhead < 0;
+
+      deliveryRows.push({
+        bouquet_id: bouquetId,
+        user_id: userId,
+        recipient_user_id: plan.channel === "self" ? userId : null,
+        recipient_label: plan.to,
+        sender_name: displayName,
+        channel: plan.channel,
+        scheduled_for: deliversAt,
+        sent_at: sent ? deliversAt : null,
+        created_at: createdAt,
+      });
+    }
+  });
+
+  check(await admin.from("bouquets").insert(bouquetRows), "Write bouquets");
+  check(await admin.from("bouquet_flowers").insert(flowerRows), "Write bouquet flowers");
+  check(await admin.from("deliveries").insert(deliveryRows), "Write deliveries");
+
+  return bouquetRows.length;
 };
 
 const main = async () => {
@@ -298,7 +360,7 @@ const main = async () => {
 
   console.log(`Removed ${removedPhotos} old photos.`);
   console.log(
-    `Wrote ${written.packets} seed packets, ${written.seeds} seeds and ${written.flowers} flowers (${written.bloomed} bloomed).`,
+    `Wrote ${written.packets} seed packets, ${written.seeds} seeds, ${written.flowers} flowers (${written.bloomed} bloomed) and ${written.bouquets} bouquets.`,
   );
   console.log("Done. Log in with the demo email and password from .env.");
 };

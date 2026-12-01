@@ -51,7 +51,8 @@
           "locationWhenInUsePermission": "Etch saves where you drew, so your flower lands on your map."
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true

@@ -1,30 +1,28 @@
 import { useRouter } from "expo-router";
-import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { getPrompt } from "@/domain/catalog";
+import { getPrompt, promptCategories } from "@/domain/catalog";
+import { speciesForPrompt, speciesName } from "@/domain/flowerLifecycle";
 import type { SeedId } from "@/domain/types";
 import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
 import BackLink from "@/ui/BackLink";
-import { ChevronRightIcon, PencilIcon, TimerIcon } from "@/ui/icons";
+import { ChevronRightIcon } from "@/ui/icons";
 import PaperScreen from "@/ui/PaperScreen";
 import PillButton from "@/ui/PillButton";
-import SeedPromptCard from "@/ui/SeedPromptCard";
 import StatusMessage from "@/ui/StatusMessage";
-import { colors, maxScale, spacing, textStyles } from "@/theme";
+import { colors, spacing } from "@/theme";
+
+import OpenSeedPacket from "./components/OpenSeedPacket";
+import { drawIdeas, drawSteps } from "./drawGuide";
 
 type DrawScreenProps = {
   seedId: SeedId;
 };
 
-const tips: { icon: ReactNode; text: string }[] = [
-  { icon: <TimerIcon color={colors.inkMuted} />, text: "There's no timer" },
-  { icon: <PencilIcon color={colors.inkMuted} />, text: "Messy is fine" },
-];
-
 /**
- * "Draw it on paper": the seed the user picked on Home stays on screen while
- * they draw. "I've drawn it" opens the camera to snap both photos.
+ * "Draw it on paper": the seed the user picked on Home, as an opened seed packet with
+ * its flower, the prompt, how to grow it and ideas. "I've drawn it" opens the camera
+ * to snap both photos.
  */
 const DrawScreen = ({ seedId }: DrawScreenProps) => {
   const router = useRouter();
@@ -34,7 +32,18 @@ const DrawScreen = ({ seedId }: DrawScreenProps) => {
 
   const renderSeed = () => {
     if (seed && prompt) {
-      return <SeedPromptCard seed={seed} prompt={prompt} tilt={-0.6} />;
+      const speciesId = speciesForPrompt(prompt);
+
+      return (
+        <OpenSeedPacket
+          categoryName={promptCategories[prompt.categoryId].displayName}
+          speciesId={speciesId}
+          speciesLabel={speciesName(speciesId)}
+          prompt={prompt.body}
+          steps={drawSteps}
+          ideas={drawIdeas(prompt)}
+        />
+      );
     }
 
     if (loading) {
@@ -69,20 +78,6 @@ const DrawScreen = ({ seedId }: DrawScreenProps) => {
       }
       contentStyle={styles.content}
     >
-      <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
-        Draw it on paper
-      </Text>
-      <Text style={styles.lede}>Look around and sketch what you find.</Text>
-
-      <View style={styles.tips}>
-        {tips.map(({ icon, text }) => (
-          <View key={text} style={styles.tip}>
-            {icon}
-            <Text style={styles.tipText}>{text}</Text>
-          </View>
-        ))}
-      </View>
-
       <View style={styles.seed}>{renderSeed()}</View>
     </PaperScreen>
   );
@@ -92,33 +87,9 @@ export default DrawScreen;
 
 const styles = StyleSheet.create({
   content: {
-    paddingTop: spacing.xl,
-  },
-  title: {
-    ...textStyles.screenTitle,
-    fontSize: 32,
-    color: colors.ink,
-  },
-  lede: {
-    ...textStyles.body,
-    marginTop: spacing.sm,
-    color: colors.inkSoft,
-  },
-  tips: {
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-  },
-  tip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-  },
-  tipText: {
-    ...textStyles.body,
-    flexShrink: 1,
-    color: colors.inkMuted,
+    paddingTop: spacing.sm,
   },
   seed: {
-    marginTop: spacing.xl,
+    marginTop: spacing.sm,
   },
 });

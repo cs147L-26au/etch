@@ -1,27 +1,35 @@
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
+import Countdown from "@/ui/Countdown";
 import { LockIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
+import UnlockProgress from "@/ui/UnlockProgress";
 import { colors, maxScale, paperShadow, spacing, textStyles } from "@/theme";
 
 type GrowingFlowerSheetProps = {
   visible: boolean;
-  placeName: string;
   plantedLabel: string;
-  bloomWeekday: string;
-  /** 0 to 1 */
-  progress: number;
+  /** "Sunday at 9:00 am" */
+  unlockLabel: string;
+  /** The start of the present's week: where the progress bar starts. */
+  lockedSince: Date;
+  unlocksAt: Date;
+  /** The weekly present has arrived: the flower unlocks when the user opens it. */
+  presentReady: boolean;
+  onOpenPresent: () => void;
   onDismiss: () => void;
 };
 
-/** "Still growing" card for a locked bud, from the map or the list (2.8b). */
+/** The card for a locked bud, from the map or the list (2.8b): a countdown to Sunday 9:00 am. */
 const GrowingFlowerSheet = ({
   visible,
-  placeName,
   plantedLabel,
-  bloomWeekday,
-  progress,
+  unlockLabel,
+  lockedSince,
+  unlocksAt,
+  presentReady,
+  onOpenPresent,
   onDismiss,
 }: GrowingFlowerSheetProps) => (
   <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
@@ -36,24 +44,34 @@ const GrowingFlowerSheet = ({
         <View style={styles.titleRow}>
           <LockIcon size={18} />
           <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.title}>
-            {`${placeName} is still growing`}
+            {presentReady ? "Flower's ready to open" : "Flower's growing"}
           </Text>
         </View>
-        <View
-          accessibilityRole="progressbar"
-          accessibilityLabel="Growth"
-          accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
-          style={styles.track}
-        >
-          <View style={[styles.fill, { width: `${progress * 100}%` }]} />
-        </View>
+        <Countdown
+          until={unlocksAt}
+          prefix="Unlocks in"
+          doneLabel="Your bouquet is ready"
+          size="regular"
+          color={colors.ink}
+          style={styles.countdown}
+        />
+        <UnlockProgress from={lockedSince} until={unlocksAt} style={styles.progress} />
         <MonoLabel size="small" style={styles.meta}>
-          {`${plantedLabel}, blooms ${bloomWeekday}`}
+          {`${plantedLabel}, unlocks ${unlockLabel}`}
         </MonoLabel>
         <Text style={styles.body}>
-          It blooms in your next weekly present. Then you can add it to bouquets.
+          {presentReady
+            ? "Its weekly bouquet has arrived. Open it to see this sketch."
+            : "It unlocks in your weekly bouquet, with every sketch you plant this week."}
         </Text>
-        <PillButton label="OK" size="compact" onPress={onDismiss} style={styles.ok} />
+        {presentReady ? (
+          <View style={styles.actions}>
+            <PillButton label="Open bouquet" size="compact" onPress={onOpenPresent} />
+            <PillButton label="Later" size="compact" variant="outline" onPress={onDismiss} />
+          </View>
+        ) : (
+          <PillButton label="OK" size="compact" onPress={onDismiss} style={styles.ok} />
+        )}
       </View>
     </View>
   </Modal>
@@ -88,16 +106,11 @@ const styles = StyleSheet.create({
     fontSize: 23,
     color: colors.ink,
   },
-  track: {
-    height: 4,
-    marginTop: 14,
-    borderRadius: 2,
-    backgroundColor: colors.hairlineFaint,
-    overflow: "hidden",
+  countdown: {
+    marginTop: spacing.sm,
   },
-  fill: {
-    height: "100%",
-    backgroundColor: colors.ink,
+  progress: {
+    marginTop: spacing.xs,
   },
   meta: {
     marginTop: 6,
@@ -108,6 +121,10 @@ const styles = StyleSheet.create({
     color: colors.inkOnKraft,
   },
   ok: {
+    marginTop: spacing.md,
+  },
+  actions: {
+    gap: spacing.xs,
     marginTop: spacing.md,
   },
 });

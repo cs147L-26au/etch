@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { isGrowing } from "@/domain/flowerLifecycle";
 import type { FlowerId } from "@/domain/types";
+import { useNow } from "@/state/ClockProvider";
 import { errorMessage } from "@/state/errors";
 import { useFlower, useFlowers } from "@/state/FlowersProvider";
 import { useTodaySeedPacket } from "@/state/SeedPacketProvider";
@@ -17,7 +18,7 @@ import PillButton from "@/ui/PillButton";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, minTouchTarget, spacing, textStyles } from "@/theme";
 
-import PhotoPair from "./components/PhotoPair";
+import PhotoPair from "@/ui/PhotoPair";
 import { bloomTiming } from "./growth";
 
 type FlowerDetailScreenProps = {
@@ -31,6 +32,7 @@ const FlowerDetailScreen = ({ flowerId }: FlowerDetailScreenProps) => {
   const { flower, loading, error } = useFlower(flowerId);
   const { remove } = useFlowers();
   const { today } = useTodaySeedPacket();
+  const now = useNow();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -72,7 +74,7 @@ const FlowerDetailScreen = ({ flowerId }: FlowerDetailScreenProps) => {
   }
 
   const growing = isGrowing(flower);
-  const timing = bloomTiming(flower, today);
+  const timing = bloomTiming(flower, now);
   const when = formatWhen(flower.plantedAt, today);
 
   const handleDelete = async () => {
@@ -112,10 +114,10 @@ const FlowerDetailScreen = ({ flowerId }: FlowerDetailScreenProps) => {
           {growing && <LockIcon size={16} />}
           <Text style={styles.info}>
             <Text style={styles.infoStrong}>
-              {growing ? `Growing. It blooms ${timing.inDays}.` : "Bloomed."}
+              {growing ? `Growing. It unlocks ${timing.label}.` : "Bloomed."}
             </Text>
             {growing
-              ? " It joins your next weekly present, then you can add it to bouquets."
+              ? " It joins your next weekly bouquet, then you can add it to your own bouquets."
               : " You can add it to any bouquet."}
           </Text>
         </View>
@@ -145,7 +147,7 @@ const FlowerDetailScreen = ({ flowerId }: FlowerDetailScreenProps) => {
         title="Delete this flower?"
         message={
           growing
-            ? "It's still growing, so it leaves your map and won't be in your next weekly present."
+            ? "It's still growing, so it leaves your map and won't be in your next weekly bouquet."
             : "It leaves your map and your list."
         }
         cancelLabel="Keep"

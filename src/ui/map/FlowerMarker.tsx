@@ -1,70 +1,61 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { Marker } from "react-native-maps";
 
 import { isGrowing, speciesName } from "@/domain/flowerLifecycle";
 import type { Coordinates, Flower } from "@/domain/types";
-import { speciesArtAnchor, type ArtAnchor } from "@/ui/art";
-import { GrowingBudIcon } from "@/ui/icons";
-import SpeciesArt from "@/ui/SpeciesArt";
-import { colors, minTouchTarget } from "@/theme";
+import type { ArtAnchor } from "@/ui/art";
+import { minTouchTarget } from "@/theme";
+
+import FlowerArt, { anchorFor, groundPad } from "./FlowerArt";
 
 type FlowerMarkerProps = {
   flower: Flower;
   coordinate: Coordinates;
   /** Height of the art in points. FlowerMap sets it from the zoom level. */
   size: number;
+  /** The largest `size` FlowerMap uses. The frame is built for it and never changes. */
+  maxSize: number;
+  /** Stacking order: a higher one draws on top. FlowerMap gives newer flowers higher ones. */
+  zIndex: number;
   justPlanted: boolean;
   onPress: () => void;
 };
 
-// The bud's stem ends at (10, 28) in its 24 x 29 viewBox (see GrowingBudIcon).
-const budAnchor: ArtAnchor = { x: 10 / 24, y: 28 / 29, aspectRatio: 24 / 29, hasStem: true };
 // Android redraws a custom marker only while `tracksViewChanges` is on. After a resize,
 // keep it on this long, then turn it off again for performance.
 const redrawMs = 300;
-const groundShadowWidth = 10;
-const groundShadowHeight = 4;
-// Room below the art for the lower half of the ground shadow, so it is not clipped.
-const groundPad = groundShadowHeight / 2;
 
 /**
- * Places the art so that its anchor point is the exact center of the marker's frame.
- * Both map providers put a marker's center on its coordinate by default, so the anchor
- * stays on the coordinate at every size, with no offset to update while zooming.
- * The frame is at least 44 x 44 pt so small markers stay easy to tap.
+ * One fixed frame, sized for the art at `maxSize`, with the flower's spot at its center;
+ * `anchor={{ x: 0.5, y: 0.5 }}` puts that center on the coordinate. The frame holds the
+ * whole art, because Android draws a marker as a picture of its frame.
  */
-const layoutFor = (size: number, anchor: ArtAnchor) => {
-  const artWidth = size * anchor.aspectRatio;
+const frameFor = (maxSize: number, anchor: ArtAnchor) => {
+  const artWidth = maxSize * anchor.aspectRatio;
   const anchorInArtX = anchor.x * artWidth;
-  const anchorInArtY = anchor.y * size;
+  const anchorInArtY = anchor.y * maxSize;
   const halfWidth = Math.max(anchorInArtX, artWidth - anchorInArtX, minTouchTarget / 2);
   const halfHeight = Math.max(
     anchorInArtY,
-    size - anchorInArtY + (anchor.hasStem ? groundPad : 0),
+    maxSize - anchorInArtY + (anchor.hasStem ? groundPad : 0),
     minTouchTarget / 2,
   );
 
-  return {
-    artWidth,
-    frameWidth: halfWidth * 2,
-    frameHeight: halfHeight * 2,
-    artLeft: halfWidth - anchorInArtX,
-    artTop: halfHeight - anchorInArtY,
-  };
+  return { width: halfWidth * 2, height: halfHeight * 2 };
 };
 
 /**
- * A flower on the map: its species art when bloomed, a locked bud while growing (2.8).
- * A bloom is centered on the flower's coordinate; a stem (the sprig, the bud) stands on it.
+ * A flower as a native map marker. Android only: on iOS, Apple Maps with the New
+ * Architecture draws custom markers off their coordinate (react-native-maps issue
+ * #5918), so FlowerMap places the art itself there.
  */
-const FlowerMarker = ({ flower, coordinate, size, justPlanted, onPress }: FlowerMarkerProps) => {
+const FlowerMarker = ({ flower, coordinate, size, maxSize, zIndex, justPlanted, onPress }: FlowerMarkerProps) => {
   const growing = isGrowing(flower);
-  const anchor = growing ? budAnchor : speciesArtAnchor[flower.speciesId];
-  const layout = layoutFor(size, anchor);
+  const frame = frameFor(maxSize, anchorFor(flower));
   const place = flower.placeName ? `, ${flower.placeName}` : "";
   const label = growing
-    ? `${justPlanted ? "Your new flower" : "Growing flower"}${place}, locked`
+    ? `${justPlanted ? "Your new flower" : "Locked flower"}${place}`
     : `${speciesName(flower.speciesId)}${place}`;
 
   // Turn tracking back on during render when the look changes (React's "adjusting state
@@ -92,52 +83,17 @@ const FlowerMarker = ({ flower, coordinate, size, justPlanted, onPress }: Flower
     <Marker
       coordinate={coordinate}
       onPress={onPress}
-      // The art's anchor point is the frame's center (see layoutFor). `anchor` is for
-      // Android; Apple Maps centers the view on the coordinate without a `centerOffset`.
       anchor={{ x: 0.5, y: 0.5 }}
+      zIndex={zIndex}
       tracksViewChanges={tracksViewChanges}
       accessibilityLabel={label}
       accessibilityRole="button"
     >
-      <View style={{ width: layout.frameWidth, height: layout.frameHeight }}>
-        {anchor.hasStem && (
-          <View
-            style={[
-              styles.groundShadow,
-              {
-                left: layout.frameWidth / 2 - groundShadowWidth / 2,
-                top: layout.frameHeight / 2 - groundShadowHeight / 2,
-              },
-            ]}
-          />
-        )}
-        <View style={[styles.art, { left: layout.artLeft, top: layout.artTop }]}>
-          {growing ? (
-            <GrowingBudIcon size={size} />
-          ) : (
-            <SpeciesArt
-              speciesId={flower.speciesId}
-              size={size}
-              style={{ width: layout.artWidth, height: size }}
-            />
-          )}
-        </View>
+      <View style={{ width: frame.width, height: frame.height }}>
+        <FlowerArt flower={flower} size={size} anchorX={frame.width / 2} anchorY={frame.height / 2} />
       </View>
     </Marker>
   );
 };
 
 export default FlowerMarker;
-
-const styles = StyleSheet.create({
-  art: {
-    position: "absolute",
-  },
-  groundShadow: {
-    position: "absolute",
-    width: groundShadowWidth,
-    height: groundShadowHeight,
-    borderRadius: groundShadowHeight / 2,
-    backgroundColor: colors.hairline,
-  },
-});

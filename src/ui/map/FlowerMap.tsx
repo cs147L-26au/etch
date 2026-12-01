@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet } from "react-native";
-import MapView, { type Region } from "react-native-maps";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Platform, StyleSheet, View } from "react-native";
+import MapView, { type Point, type Region } from "react-native-maps";
 
 import type { Coordinates, Flower, FlowerId } from "@/domain/types";
 
 import FlowerMarker from "./FlowerMarker";
+import FlowerPin from "./FlowerPin";
+import UserLocationDot from "./UserLocationDot";
 
 type FlowerMapProps = {
   flowers: Flower[];
@@ -20,6 +22,11 @@ type FlowerMapProps = {
 };
 
 type PlacedFlower = { flower: Flower; coordinate: Coordinates };
+
+// iOS draws the flowers over the map instead of as native markers: Apple Maps with the
+// New Architecture places custom markers off their coordinate, more so when zoomed out
+// (react-native-maps issue #5918). Android markers are placed correctly.
+const drawsOverMap = Platform.OS === "ios";
 
 // Marker size follows the zoom: about 56 pt at street level, smaller when zoomed out,
 // larger when zoomed in, within limits so pins stay tappable and do not cover the map.
@@ -62,17 +69,20 @@ const FlowerMap = ({
 }: FlowerMapProps) => {
   const mapRef = useRef<MapView>(null);
 
+  // Oldest first, so the newest flower is drawn last: on top where flowers overlap.
   const placed = useMemo(
     () =>
-      flowers.flatMap((flower): PlacedFlower[] =>
-        flower.coordinates ? [{ flower, coordinate: flower.coordinates }] : [],
-      ),
+      [...flowers]
+        .sort((a, b) => a.plantedAt.localeCompare(b.plantedAt))
+        .flatMap((flower): PlacedFlower[] =>
+          flower.coordinates ? [{ flower, coordinate: flower.coordinates }] : [],
+        ),
     [flowers],
   );
 
   // Only the first render uses the initial region; later focus changes animate.
   const [initialRegion] = useState(() => {
-    const first = placed.find((item) => item.flower.id === focusFlowerId) ?? placed[0];
+    const first = placed.find((item) => item.flower.id === focusFlowerId) ?? placed.at(-1);
 
     if (first) {
       return regionAround(first.coordinate);
@@ -105,33 +115,121 @@ const FlowerMap = ({
     }
   }, [focusFlowerId, placed]);
 
+  // iOS: each flower's coordinate as a screen point, read from the map itself, so the
+  // art drawn over the map (FlowerPin) follows every pan, zoom and rotation.
+  const [points, setPoints] = useState<Map<FlowerId, Point>>(new Map());
+  const pointsRequest = useRef(0);
+  // The live position from the map's own blue dot, and where it is on screen. The
+  // flowers sit under a copy of the dot (UserLocationDot).
+  const [liveUserCoordinate, setLiveUserCoordinate] = useState<Coordinates | null>(null);
+  const [userPoint, setUserPoint] = useState<Point | null>(null);
+  const dotCoordinate = showsUserLocation ? (liveUserCoordinate ?? userCoordinate) : null;
+
+  const updatePoints = useCallback(async () => {
+    const map = mapRef.current;
+
+    if (!drawsOverMap || !map) {
+      return;
+    }
+
+    const request = ++pointsRequest.current;
+
+    try {
+      const [entries, dot] = await Promise.all([
+        Promise.all(
+          placed.map(async ({ flower, coordinate }) => [flower.id, await map.pointForCoordinate(coordinate)] as const),
+        ),
+        dotCoordinate ? map.pointForCoordinate(dotCoordinate) : Promise.resolve(null),
+      ]);
+
+      // Answers can arrive out of order during a gesture: keep only the newest.
+      if (request === pointsRequest.current) {
+        setPoints(new Map(entries));
+        setUserPoint(dot);
+      }
+    } catch {
+      // The map is not ready yet or is unmounting. The next region change tries again.
+    }
+  }, [placed, dotCoordinate]);
+
+  useEffect(() => {
+    void updatePoints();
+  }, [updatePoints]);
+
+  const onRegionChange = (region: Region) => {
+    setSize(markerSizeFor(region));
+    void updatePoints();
+  };
+
   return (
-    <MapView
-      ref={mapRef}
-      style={StyleSheet.absoluteFill}
-      initialRegion={initialRegion}
-      mapType="mutedStandard"
-      userInterfaceStyle="light"
-      showsUserLocation={showsUserLocation}
-      showsPointsOfInterests={false}
-      toolbarEnabled={false}
-      mapPadding={{ top: edgePadding.top, bottom: edgePadding.bottom, left: 0, right: 0 }}
-      accessibilityLabel="Map of your flowers"
-      onRegionChange={(region) => setSize(markerSizeFor(region))}
-    >
-      {placed.map(({ flower, coordinate }) => (
-        <FlowerMarker
-          // A new marker for each size. Apple Maps keeps a marker's first frame size, so a
-          // marker that grows in place drifts right and down off its coordinate.
-          key={`${flower.id}-${size}`}
-          flower={flower}
-          coordinate={coordinate}
-          size={size}
-          justPlanted={flower.id === justPlantedFlowerId}
-          onPress={() => onPressFlower(flower)}
-        />
-      ))}
-    </MapView>
+    <>
+      <MapView
+        ref={mapRef}
+        style={StyleSheet.absoluteFill}
+        initialRegion={initialRegion}
+        mapType="mutedStandard"
+        userInterfaceStyle="light"
+        showsUserLocation={showsUserLocation}
+        showsPointsOfInterests={false}
+        toolbarEnabled={false}
+        // A flat 2D map, north always up: pan and zoom only. No rotating, no 3D tilt.
+        rotateEnabled={false}
+        pitchEnabled={false}
+        showsBuildings={false}
+        showsCompass={false}
+        mapPadding={{ top: edgePadding.top, bottom: edgePadding.bottom, left: 0, right: 0 }}
+        accessibilityLabel="Map of your flowers"
+        onMapReady={() => void updatePoints()}
+        onLayout={() => void updatePoints()}
+        onRegionChange={onRegionChange}
+        onRegionChangeComplete={onRegionChange}
+        onUserLocationChange={(event) => {
+          const coordinate = event.nativeEvent.coordinate;
+
+          if (drawsOverMap && coordinate) {
+            setLiveUserCoordinate({ latitude: coordinate.latitude, longitude: coordinate.longitude });
+          }
+        }}
+      >
+        {!drawsOverMap &&
+          placed.map(({ flower, coordinate }, index) => (
+            <FlowerMarker
+              zIndex={index}
+              // The frame stays one size while zooming (see FlowerMarker), so the marker is not
+              // recreated. A new look (bud to bloom) gets a new frame, so a new marker.
+              key={`${flower.id}-${flower.bloomedAt === null ? "bud" : "bloom"}`}
+              flower={flower}
+              coordinate={coordinate}
+              size={size}
+              maxSize={markerSize.max}
+              justPlanted={flower.id === justPlantedFlowerId}
+              onPress={() => onPressFlower(flower)}
+            />
+          ))}
+      </MapView>
+      {drawsOverMap && (
+        // Touches outside the flowers go through to the map.
+        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+          {placed.map(({ flower }) => {
+            const point = points.get(flower.id);
+
+            return (
+              point && (
+                <FlowerPin
+                  key={flower.id}
+                  flower={flower}
+                  point={point}
+                  size={size}
+                  justPlanted={flower.id === justPlantedFlowerId}
+                  onPress={() => onPressFlower(flower)}
+                />
+              )
+            );
+          })}
+          {userPoint && <UserLocationDot point={userPoint} />}
+        </View>
+      )}
+    </>
   );
 };
 

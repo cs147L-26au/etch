@@ -33,7 +33,8 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   label: {
-    ...textStyles.body,
+    // Links are interface, so they use the interface font (type option C).
+    ...textStyles.control,
     color: colors.ink,
     textDecorationLine: "underline",
     textDecorationColor: colors.hairline,
