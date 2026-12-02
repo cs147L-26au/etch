@@ -192,4 +192,15 @@ export const createSupabaseBouquetRepository = (): BouquetRepository => ({
       throw error;
     }
   },
+
+  relabel: async (deliveryId: DeliveryId, recipientLabel: string) => {
+    const { error } = await supabase
+      .from("deliveries")
+      .update({ recipient_label: recipientLabel.trim() })
+      .eq("id", deliveryId);
+
+    if (error) {
+      throw error;
+    }
+  },
 });

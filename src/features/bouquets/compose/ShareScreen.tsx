@@ -67,7 +67,8 @@ const useRecentRecipients = () => {
           .flatMap((bouquet) => bouquet.deliveries)
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
           .map((delivery) => delivery.recipientLabel)
-          .filter((label): label is string => Boolean(label) && label !== me);
+          // "Someone" was the label for a send with no name, before a name was required.
+          .filter((label): label is string => Boolean(label) && label !== me && label !== "Someone");
 
         setNames([...new Set(labels)].slice(0, 8));
       })
@@ -127,16 +128,18 @@ const ShareScreen = () => {
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [gif, setGif] = useState<GifContent | null>(null);
-  // The way the GIF being made will go out.
-  const [gifWay, setGifWay] = useState<Way["id"] | null>(null);
+  // Who the GIF being made is for, and the way it will go out.
+  const [sending, setSending] = useState<{ way: Way["id"]; to: string } | null>(null);
   const [gifError, setGifError] = useState<string | null>(null);
+  // Set when a send way is tapped before anyone is picked.
+  const [needsName, setNeedsName] = useState(false);
 
   const title = compose.title.trim() || "Untitled bouquet";
   const count = compose.flowerIds.length;
   const summary = `${count} ${count === 1 ? "flower" : "flowers"}${compose.note.trim() ? ", a note" : ""}`;
   const again = compose.sentTo.length > 0;
   const who = typing ? typed.trim() || null : recipient;
-  const people = [...new Set([...recent, ...compose.sentTo.filter((name) => name !== me)])];
+  const people = [...new Set([...recent, ...compose.sentTo.filter((name) => name !== me && name !== "Someone")])];
   const species = useMemo(
     () =>
       compose.flowerIds
@@ -148,6 +151,7 @@ const ShareScreen = () => {
 
   const choose = (name: string) => {
     setTyping(false);
+    setNeedsName(false);
     setRecipient(name);
 
     // A bouquet to yourself is a note to your future self: it always goes later.
@@ -159,8 +163,17 @@ const ShareScreen = () => {
   // Make the GIF first (GifMaker), then save the delivery and share it (`gifDone`), so
   // a GIF that fails to come out never counts as a send.
   const sendNow = (way: Way) => {
+    // Etch never learns who the user picks in Messages, so the name comes first.
+    if (!who) {
+      setTyping(true);
+      setRecipient(null);
+      setNeedsName(true);
+
+      return;
+    }
+
     setBusy(way.id);
-    setGifWay(way.id);
+    setSending({ way: way.id, to: who });
     setGifError(null);
     setGif({
       species,
@@ -174,10 +187,16 @@ const ShareScreen = () => {
   const gifDone = async (uri: string) => {
     setGif(null);
 
+    if (!sending) {
+      setBusy(null);
+
+      return;
+    }
+
     try {
       await compose.send({
-        recipientLabel: who ?? "Someone",
-        channel: channelOf(gifWay ?? "more"),
+        recipientLabel: sending.to,
+        channel: channelOf(sending.way),
         scheduledFor: null,
       });
     } catch {
@@ -298,7 +317,11 @@ const ShareScreen = () => {
               <TextField
                 label="Their name"
                 value={typed}
-                onChangeText={(text) => setTyped(text.slice(0, 60))}
+                onChangeText={(text) => {
+                  setTyped(text.slice(0, 60));
+                  setNeedsName(false);
+                }}
+                error={needsName ? "Who’s it for? Add their name, then pick how to send it." : null}
                 placeholder="Maya Chen"
                 autoCapitalize="words"
                 autoFocus

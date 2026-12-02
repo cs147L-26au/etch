@@ -105,6 +105,8 @@ export interface BouquetRepository {
   send(bouquetId: BouquetId, input: SendBouquetInput): Promise<Delivery>;
   /** Moves a scheduled delivery to a new time. */
   reschedule(deliveryId: DeliveryId, scheduledFor: Date): Promise<void>;
+  /** Renames who a delivery is for, as the sender wrote it ("Maya Chen"). */
+  relabel(deliveryId: DeliveryId, recipientLabel: string): Promise<void>;
 }
 
 export interface PhotoRepository {

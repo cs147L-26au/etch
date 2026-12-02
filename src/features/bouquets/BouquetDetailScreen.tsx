@@ -20,6 +20,7 @@ import { colors, maxScale, minTouchTarget, spacing, textStyles } from "@/theme";
 
 import { statusLabel } from "./bouquetCopy";
 import BouquetStatusChip from "./components/BouquetStatusChip";
+import RecipientSheet from "./components/RecipientSheet";
 import ScheduleSheet from "./compose/ScheduleSheet";
 import useBouquet from "./useBouquet";
 
@@ -33,7 +34,7 @@ type DetailRowProps = {
   onPress?: () => void;
 };
 
-/** "TO  Maya Chen ›" (3.9). Tappable rows open the send flow. */
+/** "TO  Maya Chen ›" (3.9). Tappable rows open a sheet to change them. */
 const DetailRow = ({ label, value, onPress }: DetailRowProps) => (
   <Pressable
     onPress={onPress}
@@ -55,13 +56,16 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const now = useNow();
-  const { bouquet, loading, error, reload, cancelDelivery, reschedule: moveDelivery } = useBouquet(bouquetId);
+  const { bouquet, loading, error, reload, cancelDelivery, reschedule: moveDelivery, relabel } = useBouquet(bouquetId);
   const [rescheduling, setRescheduling] = useState(false);
   const [rescheduleBusy, setRescheduleBusy] = useState(false);
   const [rescheduleError, setRescheduleError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [canceling, setCanceling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const [renameBusy, setRenameBusy] = useState(false);
+  const [renameError, setRenameError] = useState<string | null>(null);
 
   const header = (
     <View style={styles.header}>
@@ -108,6 +112,24 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
       setRescheduleBusy(false);
     }
   };
+  const rename = () => {
+    setRenameError(null);
+    setRenaming(true);
+  };
+
+  const handleRename = async (name: string) => {
+    setRenameBusy(true);
+    setRenameError(null);
+
+    try {
+      await relabel(name);
+      setRenaming(false);
+    } catch (caught) {
+      setRenameError(errorMessage(caught, "Could not change the name. Try again."));
+    } finally {
+      setRenameBusy(false);
+    }
+  };
   const sendDraft = () => router.push({ pathname: "/compose/share", params: { bouquetId: bouquet.id } });
 
   const handleCancel = async () => {
@@ -149,6 +171,8 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
             <DetailRow
               label="To"
               value={recipient}
+              // A note to yourself stays "Me". Anyone else can be renamed.
+              onPress={recipient === "Me" ? undefined : rename}
             />
           )}
           {at && (
@@ -198,6 +222,15 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
         error={rescheduleError}
         onCancel={() => setRescheduling(false)}
         onConfirm={(newTime) => void handleReschedule(newTime)}
+      />
+
+      <RecipientSheet
+        visible={renaming}
+        initial={recipient}
+        busy={renameBusy}
+        error={renameError}
+        onCancel={() => setRenaming(false)}
+        onSave={(name) => void handleRename(name)}
       />
 
       <ConfirmSheet
