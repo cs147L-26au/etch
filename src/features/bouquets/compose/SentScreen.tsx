@@ -40,9 +40,7 @@ const SentScreen = () => {
         <Text style={styles.message}>
           {scheduled && at
             ? `${name} will reach ${who} on ${formatDayDateTime(at)}.`
-            : lastDelivery?.channel === "link"
-              ? `The link to ${name} is copied. Paste it in any message to ${who}.`
-              : `${name} is on its way to ${who}.`}
+            : `${name} is on its way to ${who}.`}
         </Text>
       </View>
       <View style={styles.actions}>
