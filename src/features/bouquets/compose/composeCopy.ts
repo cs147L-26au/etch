@@ -25,10 +25,3 @@ export const suggestedTitle = (flowers: Flower[]): string => {
 
   return first ? `Sketches from ${first}` : "A few sketches";
 };
-
-/** The link a recipient opens. The page for people without the app comes later (3.17). */
-export const shareLink = (shareToken: string): string => `https://etch.app/b/${shareToken}`;
-
-/** "I made you a bouquet: Saturday at the lake. https://etch.app/b/…" */
-export const shareMessage = (title: string, shareToken: string): string =>
-  `I made you a bouquet: ${title}. ${shareLink(shareToken)}`;
