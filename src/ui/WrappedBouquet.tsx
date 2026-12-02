@@ -18,6 +18,11 @@ type WrappedBouquetProps = {
   still?: boolean;
   /** Cut the ribbon's tails off under the knot, for a compact thumbnail. */
   cropTails?: boolean;
+  /**
+   * How far the flowers have bloomed in, 0 (empty paper) to 1 (all of them), one
+   * after another, most prominent first. For the GIF frames; leave it out on screen.
+   */
+  reveal?: number;
   /** Drawn over the bouquet in its own coordinates. */
   children?: ReactNode;
 };
@@ -83,9 +88,16 @@ const looseStems: Record<1 | 2, string> = {
 const bobMs = 3500;
 
 /** One flower with a soft glow under it, bobbing gently (paused with Reduce Motion). */
-type BouquetFlowerProps = { speciesId: SpeciesId; slot: Slot; delay: number; still: boolean };
+type BouquetFlowerProps = {
+  speciesId: SpeciesId;
+  slot: Slot;
+  delay: number;
+  still: boolean;
+  /** 0 (not there yet) to 1 (in place). */
+  appear: number;
+};
 
-const BouquetFlower = ({ speciesId, slot, delay, still }: BouquetFlowerProps) => {
+const BouquetFlower = ({ speciesId, slot, delay, still, appear }: BouquetFlowerProps) => {
   const reduceMotion = useReduceMotion() || still;
   const bob = useRef(new Animated.Value(0)).current;
 
@@ -120,7 +132,17 @@ const BouquetFlower = ({ speciesId, slot, delay, still }: BouquetFlowerProps) =>
       style={[
         styles.flower,
         size,
-        { left: slot.left, top: slot.top, transform: [{ rotate: `${slot.rotate}deg` }, { translateY }] },
+        {
+          left: slot.left,
+          top: slot.top,
+          opacity: appear,
+          transform: [
+            { rotate: `${slot.rotate}deg` },
+            { translateY },
+            { translateY: (1 - appear) * 24 },
+            { scale: 0.7 + 0.3 * appear },
+          ],
+        },
       ]}
     >
       <Image source={speciesArt[speciesId]} resizeMode="contain" blurRadius={14} style={[styles.art, size, styles.glow]} />
@@ -134,7 +156,14 @@ const BouquetFlower = ({ speciesId, slot, delay, still }: BouquetFlowerProps) =>
  * with a satin ribbon bow. One or two flowers come loose instead: just their
  * stems, tied with the bow. Drawn in the design's 390 pt space, then scaled.
  */
-const WrappedBouquet = ({ species, width, still = false, cropTails = false, children }: WrappedBouquetProps) => {
+const WrappedBouquet = ({
+  species,
+  width,
+  still = false,
+  cropTails = false,
+  reveal = 1,
+  children,
+}: WrappedBouquetProps) => {
   const scale = width / bouquetDesignWidth;
   const layout = bouquetLayout(species.length);
   const designHeight = cropTails ? Math.min(croppedHeight, layout.height) : layout.height;
@@ -146,6 +175,8 @@ const WrappedBouquet = ({ species, width, still = false, cropTails = false, chil
     : drawOrder
         .filter((slotIndex) => slotIndex < shown.length)
         .map((slotIndex) => ({ slot: slots[slotIndex], speciesId: shown[slotIndex], index: slotIndex }));
+  // Each flower comes in once the one before it is in place.
+  const appear = (index: number) => Math.min(1, Math.max(0, reveal * (shown.length + 1) - index));
   const flowersLabel = `${shown.length} ${shown.length === 1 ? "flower" : "flowers"}`;
 
   return (
@@ -196,7 +227,14 @@ const WrappedBouquet = ({ species, width, still = false, cropTails = false, chil
           )}
 
           {flowers.map(({ slot, speciesId, index }) => (
-            <BouquetFlower key={index} speciesId={speciesId} slot={slot} delay={index * 650} still={still} />
+            <BouquetFlower
+              key={index}
+              speciesId={speciesId}
+              slot={slot}
+              delay={index * 650}
+              still={still}
+              appear={appear(index)}
+            />
           ))}
 
           {/* Front sleeve, with its fold lines */}

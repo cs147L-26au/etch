@@ -1,14 +1,15 @@
-import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
+import { requireOptionalNativeModule } from "expo";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { bouquetRepository } from "@/data";
 import type { DeliveryChannel, Flower } from "@/domain/types";
+import { useAuth } from "@/state/AuthProvider";
 import { useFlowers } from "@/state/FlowersProvider";
 import GlowBackground from "@/ui/GlowBackground";
-import { ChatIcon, LinkIcon, MailIcon, MessageIcon, MoreIcon, PlusIcon, TimerIcon } from "@/ui/icons";
+import { ChatIcon, MailIcon, MessageIcon, MoreIcon, PlusIcon, TimerIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
 import TextField from "@/ui/TextField";
@@ -16,20 +17,21 @@ import TextLink from "@/ui/TextLink";
 import WrappedBouquet from "@/ui/WrappedBouquet";
 import { colors, maxScale, minTouchTarget, radii, spacing, textStyles } from "@/theme";
 
+import GifMaker, { type GifContent } from "../gif/GifMaker";
 import ComposeHeader from "./ComposeHeader";
 import { useCompose } from "./ComposeProvider";
-import { shareLink, shareMessage } from "./composeCopy";
 import ScheduleChip from "./ScheduleChip";
 import ScheduleSheet from "./ScheduleSheet";
 import useCloseCompose from "./useCloseCompose";
 
 const me = "Me";
 
-type Way = { id: "sms" | "link" | "whatsapp" | "email" | "more"; label: string; icon: ReactNode };
+type Way = { id: "sms" | "whatsapp" | "email" | "more"; label: string; icon: ReactNode };
 
+// Each opens the share sheet with the bouquet GIF: apps can't attach a file to a
+// new message any other way. The friend sees the bouquet play in the chat.
 const ways: Way[] = [
   { id: "sms", label: "Messages", icon: <MessageIcon size={28} /> },
-  { id: "link", label: "Copy link", icon: <LinkIcon size={28} /> },
   { id: "whatsapp", label: "WhatsApp", icon: <ChatIcon size={28} /> },
   { id: "email", label: "Email", icon: <MailIcon size={28} /> },
   { id: "more", label: "More", icon: <MoreIcon size={28} /> },
@@ -37,33 +39,20 @@ const ways: Way[] = [
 
 const channelOf = (way: Way["id"]): Exclude<DeliveryChannel, "self"> => (way === "more" ? "link" : way);
 
-/** Opens the app with the bouquet link: Messages, WhatsApp, Mail, or the share sheet. */
-const openWay = async (way: Way["id"], message: string, link: string, title: string) => {
-  if (way === "link") {
-    await Clipboard.setStringAsync(link);
+/** Opens the share sheet with the GIF, once the "Making" screen has faded out. */
+const shareGif = async (uri: string, title: string) => {
+  await new Promise((resolve) => setTimeout(resolve, 350));
 
-    return;
+  // A development build made before expo-sharing was added has no native module for it,
+  // and importing it would crash the app. There, React Native's own share sheet sends the
+  // file instead (iOS only). Rebuild the development app to get expo-sharing.
+  if (requireOptionalNativeModule("ExpoSharing")) {
+    const Sharing: typeof import("expo-sharing") = require("expo-sharing");
+
+    await Sharing.shareAsync(uri, { mimeType: "image/gif", UTI: "com.compuserve.gif", dialogTitle: title });
+  } else {
+    await Share.share({ url: uri, title });
   }
-
-  const body = encodeURIComponent(message);
-  const urls: Partial<Record<Way["id"], string>> = {
-    sms: `sms:&body=${body}`,
-    whatsapp: `whatsapp://send?text=${body}`,
-    email: `mailto:?subject=${encodeURIComponent(title)}&body=${body}`,
-  };
-  const url = urls[way];
-
-  try {
-    if (url) {
-      await Linking.openURL(url);
-
-      return;
-    }
-  } catch {
-    // The app isn't there (the simulator has no Messages or WhatsApp). Use the share sheet.
-  }
-
-  await Share.share({ message });
 };
 
 /** People the user sent bouquets to before, newest first (3.6). */
@@ -129,6 +118,7 @@ const ShareScreen = () => {
   const close = useCloseCompose();
   const compose = useCompose();
   const { flowers } = useFlowers();
+  const { profile } = useAuth();
   const recent = useRecentRecipients();
   const [recipient, setRecipient] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
@@ -136,6 +126,10 @@ const ShareScreen = () => {
   const [scheduledFor, setScheduledFor] = useState<Date | null>(null);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const [gif, setGif] = useState<GifContent | null>(null);
+  // The way the GIF being made will go out.
+  const [gifWay, setGifWay] = useState<Way["id"] | null>(null);
+  const [gifError, setGifError] = useState<string | null>(null);
 
   const title = compose.title.trim() || "Untitled bouquet";
   const count = compose.flowerIds.length;
@@ -162,23 +156,51 @@ const ShareScreen = () => {
     }
   };
 
-  const sendNow = async (way: Way) => {
+  // Make the GIF first (GifMaker), then save the delivery and share it (`gifDone`), so
+  // a GIF that fails to come out never counts as a send.
+  const sendNow = (way: Way) => {
     setBusy(way.id);
+    setGifWay(way.id);
+    setGifError(null);
+    setGif({
+      species,
+      title,
+      recipient: who && who !== me ? who : null,
+      note: compose.note,
+      signer: profile?.displayName ?? "a friend",
+    });
+  };
+
+  const gifDone = async (uri: string) => {
+    setGif(null);
 
     try {
-      const delivery = await compose.send({
+      await compose.send({
         recipientLabel: who ?? "Someone",
-        channel: channelOf(way.id),
+        channel: channelOf(gifWay ?? "more"),
         scheduledFor: null,
       });
-
-      await openWay(way.id, shareMessage(title, delivery.shareToken), shareLink(delivery.shareToken), title);
-      router.push("/compose/sent");
     } catch {
       // compose.error shows the message.
+      setBusy(null);
+
+      return;
+    }
+
+    try {
+      await shareGif(uri, title);
+      router.push("/compose/sent");
+    } catch {
+      setGifError("The share sheet didn’t open. Try again.");
     } finally {
       setBusy(null);
     }
+  };
+
+  const gifFailed = (message: string) => {
+    setGif(null);
+    setGifError(message);
+    setBusy(null);
   };
 
   const schedule = async () => {
@@ -234,7 +256,7 @@ const ShareScreen = () => {
               <Text maxFontSizeMultiplier={maxScale.title} style={styles.cardTitle} numberOfLines={2}>
                 {title}
               </Text>
-              <Text style={styles.cardMeta}>{`${summary}, etch.app`}</Text>
+              <Text style={styles.cardMeta}>{`${summary}, as a GIF`}</Text>
             </View>
           </Pressable>
         </View>
@@ -323,7 +345,7 @@ const ShareScreen = () => {
             {ways.map((way) => (
               <Pressable
                 key={way.id}
-                onPress={() => void sendNow(way)}
+                onPress={() => sendNow(way)}
                 disabled={busy !== null}
                 accessibilityRole="button"
                 accessibilityLabel={`${way.label}${who ? `, to ${who}` : ""}`}
@@ -331,7 +353,7 @@ const ShareScreen = () => {
               >
                 <View style={styles.wayTile}>{way.icon}</View>
                 <Text style={styles.wayLabel} numberOfLines={1}>
-                  {busy === way.id ? "Sending" : way.label}
+                  {busy === way.id ? "Making" : way.label}
                 </Text>
               </Pressable>
             ))}
@@ -339,17 +361,19 @@ const ShareScreen = () => {
         )}
 
         <View style={styles.gutter}>
-          {compose.error && (
+          {(compose.error ?? gifError) && (
             <Text accessibilityRole="alert" style={styles.error}>
-              {compose.error}
+              {compose.error ?? gifError}
             </Text>
           )}
           <View style={styles.links}>
             <TextLink label="Save draft" onPress={() => void saveDraft()} />
           </View>
-          <Text style={styles.footnote}>No app needed to open it.</Text>
+          <Text style={styles.footnote}>They see it play right in the chat. No app needed.</Text>
         </View>
       </ScrollView>
+
+      <GifMaker content={gif} onDone={(uri) => void gifDone(uri)} onError={gifFailed} />
 
       <ScheduleSheet
         visible={picking}
