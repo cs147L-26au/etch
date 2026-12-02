@@ -34,6 +34,21 @@ export const bouquetStatus = (bouquet: Bouquet, now: Date): BouquetStatus => {
   return delivery === null ? "draft" : (deliveryStatus(delivery, now) as BouquetStatus);
 };
 
+/**
+ * A bouquet the user sent to themselves that has arrived (its time passed) and that
+ * they have not opened yet. Home shows it as "A gift to yourself".
+ */
+export const isWaitingGiftToSelf = (bouquet: Bouquet, now: Date): boolean => {
+  const delivery = activeDelivery(bouquet);
+
+  return (
+    delivery !== null &&
+    delivery.channel === "self" &&
+    delivery.openedAt === null &&
+    deliveryStatus(delivery, now) === "sent"
+  );
+};
+
 /** When the active delivery arrives (scheduled) or arrived (sent). */
 export const deliveryTime = (delivery: Delivery): Date | null => {
   const at = delivery.sentAt ?? delivery.scheduledFor;

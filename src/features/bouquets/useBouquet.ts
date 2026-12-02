@@ -58,7 +58,22 @@ const useBouquet = (id: BouquetId) => {
     [bouquet, reload],
   );
 
-  return { bouquet, loading, error, reload, cancelDelivery, reschedule };
+  /** Changes who the active delivery is for. Throws on failure. */
+  const rename = useCallback(
+    async (name: string) => {
+      const delivery = bouquet ? activeDelivery(bouquet) : null;
+
+      if (!delivery) {
+        return;
+      }
+
+      await bouquetRepository.rename(delivery.id, name);
+      await reload();
+    },
+    [bouquet, reload],
+  );
+
+  return { bouquet, loading, error, reload, cancelDelivery, reschedule, rename };
 };
 
 export default useBouquet;

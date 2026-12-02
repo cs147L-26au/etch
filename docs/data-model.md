@@ -212,6 +212,7 @@ src/features/               one folder per product area; a screen + its own comp
                                    you made with Scheduled / Draft / Sent chips (empty state 3.1); Received lists Etch's
                                    weekly presents under the next one's countdown, then bouquets from friends
     BouquetDetailScreen.tsx        one bouquet you made: scheduled, draft or sent (3.9) + "Cancel delivery" (3.9b)
+    GiftScreen.tsx                 a bouquet you made as its recipient sees it: the GIF a friend got ("Watch the GIF", share again), or the in-app reveal of a gift to yourself (from Home)
     compose/                       make, edit, send or reschedule a bouquet (3.2 to 3.7b), shared draft in ComposeProvider:
                                    PickFlowersScreen (3.2, 3.2b), NoteScreen (3.3), PreviewScreen (3.4, 3.4b, 3.5),
                                    ShareScreen (3.6, 3.6b, 3.7b: preview card, Send to, app tiles),
@@ -245,6 +246,7 @@ src/state/                  AuthProvider + useAuth (status: loading, signedOut, 
                             usePhotoSource (signed photo URLs, batched);
                             ClockProvider + useNow (the app clock, ticks on minute boundaries; dev builds can shift it in Settings);
                             useWeeklyPresents (presents derived from flowers + the clock, and `open`)
+                            useGiftsToSelf (bouquets sent to "Me" that arrived and are not opened yet)
 src/data/                   repositories.ts (interfaces), supabase/ (client, rows, repositories, photo storage),
                             device/ (device-only settings in AsyncStorage)
 src/domain/                 types.ts, catalog.ts, flowerLifecycle.ts, weeklyPresents.ts, seedPackets.ts (pure functions, no React)
@@ -310,6 +312,7 @@ onboarding/              the tour: index (O.1), seed (O.2), draw (O.3), snap (O.
 plant.tsx                "Snap both" modal (2.2 to 2.6); ?seedId= optional (a flower can have no seed)
 flower/[flowerId].tsx    flower detail + delete confirm (2.10, 2.11)
 present/[arrivesOn].tsx  one weekly present (locked, ready, or the gallery); arrivesOn = the Sunday, "YYYY-MM-DD"
+gift/[bouquetId].tsx     a bouquet you made, played as a gift (full-screen modal)
 bouquet/[bouquetId].tsx  a bouquet you made or received (3.9, 3.9b)
 compose/                 full-screen modal stack: index (pick flowers), note, preview, share, sent (3.2 to 3.7b);
                          ?bouquetId= edits or sends one

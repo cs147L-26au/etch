@@ -69,6 +69,7 @@ const PreviewScreen = () => {
             noteSigner="you"
             noteHeading={title}
             noteBody={note || "You didn’t add a note."}
+            hasNote={Boolean(note?.trim())}
             noteOpen={view === "note"}
             onOpenNote={() => setView("note")}
             onFoldNote={() => setView("bouquet")}

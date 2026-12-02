@@ -1,30 +1,19 @@
 import { File, Paths } from "expo-file-system";
 import { type ComponentRef, useEffect, useRef, useState } from "react";
-import { Modal, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { captureRef } from "react-native-view-shot";
 
 import type { SpeciesId } from "@/domain/types";
-import { colors, maxScale, spacing, textStyles } from "@/theme";
+import { colors, maxScale, minTouchTarget, radii, spacing, textStyles } from "@/theme";
 
 import BouquetGifStage, { type GifFrame, stageSize } from "./BouquetGifStage";
+import { holdMs, steps } from "./gifTimeline";
 import { createGifWriter, decodeFrame } from "./encodeGif";
 
 // 360 x 504 px: sharp in a message bubble, and about 1 MB.
 const gifWidth = 360;
 const gifHeight = Math.round((gifWidth * stageSize.height) / stageSize.width);
 
-type Step = GifFrame & { delayMs: number };
-
-const ramp = (count: number, make: (t: number) => Step) =>
-  Array.from({ length: count }, (_, index) => make((index + 1) / count));
-
-// About 1.8 seconds of motion, then the finished bouquet holds for 3 seconds and loops.
-const steps: Step[] = [
-  { reveal: 0, note: 0, delayMs: 500 },
-  ...ramp(12, (t) => ({ reveal: t, note: 0, delayMs: 90 })),
-  ...ramp(5, (t) => ({ reveal: 1, note: 1 - (1 - t) ** 2, delayMs: 70 })),
-];
-const holdMs = 3000;
 
 export type GifContent = {
   species: SpeciesId[];
@@ -39,6 +28,14 @@ type GifMakerProps = {
   content: GifContent | null;
   onDone: (uri: string) => void;
   onError: (message: string) => void;
+  /** "Cancel": stops making the GIF. The parent clears `content`. */
+  onCancel?: () => void;
+  /**
+   * Makes the GIF without the "Making your bouquet" screen: the frames are drawn
+   * where the parent places the maker (behind a preview of the same size), so
+   * the user never sees them.
+   */
+  quiet?: boolean;
 };
 
 /** Waits until React has drawn the last state change on screen. */
@@ -53,7 +50,7 @@ const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
  * snapshots each frame, and encodes them into a looping GIF in the cache folder.
  * Runs in Expo Go: the snapshot is react-native-view-shot, the encoding plain JS.
  */
-const GifMaker = ({ content, onDone, onError }: GifMakerProps) => {
+const GifMaker = ({ content, onDone, onError, onCancel, quiet = false }: GifMakerProps) => {
   const stage = useRef<ComponentRef<typeof View>>(null);
   const [frame, setFrame] = useState<GifFrame>({ reveal: 1, note: 1 });
   const [progress, setProgress] = useState(0);
@@ -123,8 +120,21 @@ const GifMaker = ({ content, onDone, onError }: GifMakerProps) => {
     // Only a new `content` starts a new GIF; the callbacks may change on every render.
   }, [content]);
 
+  if (quiet) {
+    return (
+      <View
+        pointerEvents="none"
+        style={[styles.frame, styles.quiet]}
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+      >
+        {content && <BouquetGifStage ref={stage} frame={frame} {...content} />}
+      </View>
+    );
+  }
+
   return (
-    <Modal visible={content !== null} transparent animationType="fade" statusBarTranslucent>
+    <Modal visible={content !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={onCancel}>
       <View style={styles.backdrop}>
         <View style={styles.frame} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           {content && <BouquetGifStage ref={stage} frame={frame} {...content} />}
@@ -141,6 +151,17 @@ const GifMaker = ({ content, onDone, onError }: GifMakerProps) => {
         <View style={styles.track}>
           <View style={[styles.bar, { width: `${Math.round(progress * 100)}%` }]} />
         </View>
+        <Pressable
+          onPress={onCancel}
+          accessibilityRole="button"
+          accessibilityLabel="Cancel"
+          accessibilityHint="Stops making the GIF. Nothing is sent."
+          style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}
+        >
+          <Text maxFontSizeMultiplier={maxScale.title} style={styles.cancelLabel}>
+            Cancel
+          </Text>
+        </Pressable>
       </View>
     </Modal>
   );
@@ -160,6 +181,10 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     overflow: "hidden",
   },
+  quiet: {
+    position: "absolute",
+    top: 0,
+  },
   label: {
     ...textStyles.body,
     marginTop: spacing.lg,
@@ -172,6 +197,24 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     overflow: "hidden",
     backgroundColor: colors.onCameraFaint,
+  },
+  cancel: {
+    minHeight: minTouchTarget,
+    minWidth: 120,
+    marginTop: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.cream,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  cancelLabel: {
+    ...textStyles.control,
+    color: colors.cream,
   },
   bar: {
     height: 4,
