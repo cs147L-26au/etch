@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { daysBetween } from "@/domain/dates";
 import { bouquetSpecies, thisWeeksBouquet } from "@/domain/weeklyPresents";
+import useGiftsToSelf from "@/state/useGiftsToSelf";
 import useWeeklyPresents from "@/state/useWeeklyPresents";
 import { formatDaysAhead, formatMonthDay, formatPresentTime, formatShortDate } from "@/ui/format";
 import GlowBackground from "@/ui/GlowBackground";
@@ -27,6 +28,9 @@ const HomeScreen = () => {
   const insets = useSafeAreaInsets();
   const home = useHomeSeeds();
   const presents = useWeeklyPresents();
+  // Bouquets you sent yourself that have arrived and wait to be opened.
+  const giftsToSelf = useGiftsToSelf();
+  const giftToSelf = giftsToSelf[0] ?? null;
   // The oldest bouquet that waits to be opened, else the one opened this past Sunday.
   const readyPresent = presents.ready.at(-1) ?? null;
   // Else the latest opened bouquet (last week's), however long ago; none yet: the explainer.
@@ -147,6 +151,18 @@ const HomeScreen = () => {
           {home.isOpen ? "Today's seeds" : "Today's packet"}
         </MonoLabel>
         {renderBody()}
+        {giftToSelf && (
+          <View style={styles.present}>
+            <WeeklyPresentCard
+              label="A gift to yourself"
+              title={giftToSelf.title}
+              subtitle={giftsToSelf.length > 1 ? `And ${giftsToSelf.length - 1} more waiting` : "From you, a while ago"}
+              species={giftToSelf.flowers.map((flower) => flower.speciesId)}
+              action={{ label: "Open", variant: "solid", hint: "Opens the bouquet you sent yourself" }}
+              onPress={() => router.push({ pathname: "/gift/[bouquetId]", params: { bouquetId: giftToSelf.id, mode: "home" } })}
+            />
+          </View>
+        )}
         <View style={styles.present}>{renderBouquet()}</View>
       </ScrollView>
       <AboutEtchCard visible={aboutOpen} onDismiss={() => setAboutOpen(false)} />

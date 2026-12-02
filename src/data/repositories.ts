@@ -97,12 +97,16 @@ export interface BouquetRepository {
   get(id: BouquetId): Promise<Bouquet | null>;
   /** Sets canceled_at, so the bouquet becomes a draft again (3.9b). */
   cancelDelivery(id: DeliveryId): Promise<void>;
+  /** Sets opened_at the first time the recipient opens it (a gift to yourself, on Home). */
+  markOpened(id: DeliveryId): Promise<void>;
   /** A new draft bouquet (no delivery yet). */
   create(input: BouquetInput): Promise<Bouquet>;
   /** Replaces the title, note and flowers of a bouquet the user made. */
   update(id: BouquetId, input: BouquetInput): Promise<Bouquet>;
   /** Sends now or schedules a delivery. Returns it, with its share token. */
   send(bouquetId: BouquetId, input: SendBouquetInput): Promise<Delivery>;
+  /** Changes who a delivery is for, as the sender wrote it ("Maya Chen"). */
+  rename(deliveryId: DeliveryId, recipientLabel: string): Promise<void>;
   /** Moves a scheduled delivery to a new time. */
   reschedule(deliveryId: DeliveryId, scheduledFor: Date): Promise<void>;
 }

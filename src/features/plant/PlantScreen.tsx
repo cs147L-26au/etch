@@ -19,6 +19,7 @@ import CameraStage from "./components/CameraStage";
 import CaptureSlot, { type CaptureSlotState } from "./components/CaptureSlot";
 import PermissionSheet, { type PermissionKind } from "./components/PermissionSheet";
 import PlantActions from "./components/PlantActions";
+import PlantingOverlay from "./components/PlantingOverlay";
 import usePlaceLookup, { type PlaceLookup } from "./usePlaceLookup";
 import usePlantCapture, { type CaptureSlotId } from "./usePlantCapture";
 
@@ -59,13 +60,17 @@ const placeFootnote = (place: PlaceLookup): string | null => {
 };
 
 /** "Plant sketch": snap the artwork, then what inspired it (2.2 to 2.6). */
+// How long "Plant sketch" waits for the place before it plants without one.
+const placeWaitMs = 10_000;
+
 const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { seeds } = useTodaySeedPacket();
   const { plant } = useFlowers();
   const place = usePlaceLookup();
-  const [planting, setPlanting] = useState(false);
+  // Planting: first "locating" (waiting for the place, if it is still being found), then "saving".
+  const [planting, setPlanting] = useState<"locating" | "saving" | null>(null);
   const [plantError, setPlantError] = useState<string | null>(null);
 
   const { lookUp } = place;
@@ -159,17 +164,22 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
       return;
     }
 
-    setPlanting(true);
     setPlantError(null);
 
     try {
+      // The place is looked up after the inspo pic; if it is still coming, wait for it
+      // here (at most a few seconds), so "Plant sketch" can be tapped right away.
+      setPlanting(place.status === "locating" ? "locating" : "saving");
+      const where = await place.waitForPlace(placeWaitMs);
+
+      setPlanting("saving");
       const flower = await plant({
         seedId: seed?.id ?? null,
         speciesId: speciesForPrompt(prompt),
         artwork,
         inspo,
-        placeName: place.placeName,
-        coordinates: place.coordinates,
+        placeName: where.placeName,
+        coordinates: where.coordinates,
       });
 
       if (onPlanted) {
@@ -179,7 +189,7 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
       }
     } catch (caught) {
       setPlantError(errorMessage(caught, "Could not plant this sketch. Try again."));
-      setPlanting(false);
+      setPlanting(null);
     }
   };
 
@@ -249,7 +259,7 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
         {capture.isComplete ? (
           <PlantActions
             mode="plant"
-            planting={planting || place.status === "locating"}
+            planting={planting !== null}
             onRetakeBoth={capture.retakeBoth}
             onPlant={handlePlant}
           />
@@ -263,6 +273,8 @@ const PlantScreen = ({ seedId, tour, onPlanted }: PlantScreenProps) => {
           />
         )}
       </View>
+
+      {planting && <PlantingOverlay step={planting} />}
 
       <PermissionSheet
         kind={permissionSheet}

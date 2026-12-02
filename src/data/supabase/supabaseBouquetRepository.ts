@@ -108,6 +108,18 @@ export const createSupabaseBouquetRepository = (): BouquetRepository => ({
     }
   },
 
+  markOpened: async (id: DeliveryId) => {
+    const { error } = await supabase
+      .from("deliveries")
+      .update({ opened_at: new Date().toISOString() })
+      .eq("id", id)
+      .is("opened_at", null);
+
+    if (error) {
+      throw error;
+    }
+  },
+
   create: async (input: BouquetInput) => {
     const userId = await requireUserId();
     const id = toBouquetId(randomUUID());
@@ -178,6 +190,17 @@ export const createSupabaseBouquetRepository = (): BouquetRepository => ({
     }
 
     return toDelivery(data);
+  },
+
+  rename: async (deliveryId: DeliveryId, recipientLabel: string) => {
+    const { error } = await supabase
+      .from("deliveries")
+      .update({ recipient_label: recipientLabel.trim().slice(0, 60) })
+      .eq("id", deliveryId);
+
+    if (error) {
+      throw error;
+    }
   },
 
   reschedule: async (deliveryId: DeliveryId, scheduledFor: Date) => {
