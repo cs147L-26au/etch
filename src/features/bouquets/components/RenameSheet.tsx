@@ -4,23 +4,20 @@ import { StyleSheet, Text, View } from "react-native";
 import BottomSheet from "@/ui/BottomSheet";
 import PillButton from "@/ui/PillButton";
 import TextField from "@/ui/TextField";
-import { colors, maxScale, spacing, textStyles } from "@/theme";
+import { colors, spacing, textStyles } from "@/theme";
 
-type RecipientSheetProps = {
+type RenameSheetProps = {
   visible: boolean;
-  /** The name it has now. */
+  /** The name now ("Maya Chen"). */
   initial: string;
-  busy: boolean;
-  error: string | null;
+  busy?: boolean;
+  error?: string | null;
   onCancel: () => void;
   onSave: (name: string) => void;
 };
 
-/**
- * Renames who a sent bouquet went to. Etch never learns who the user picked in
- * Messages, so the user fixes the name here if they texted someone else.
- */
-const RecipientSheet = ({ visible, initial, busy, error, onCancel, onSave }: RecipientSheetProps) => {
+/** Changes who a bouquet is for, from its page ("To" row). */
+const RenameSheet = ({ visible, initial, busy = false, error = null, onCancel, onSave }: RenameSheetProps) => {
   const [name, setName] = useState(initial);
 
   // Start from the current name each time the sheet opens.
@@ -33,9 +30,9 @@ const RecipientSheet = ({ visible, initial, busy, error, onCancel, onSave }: Rec
   const trimmed = name.trim();
 
   return (
-    <BottomSheet visible={visible} onDismiss={onCancel} accessibilityLabel="Who it went to">
-      <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.title}>
-        Who did you send it to?
+    <BottomSheet visible={visible} onDismiss={onCancel} accessibilityLabel="Who it’s for">
+      <Text accessibilityRole="header" style={styles.title}>
+        Who it’s for
       </Text>
       <View style={styles.field}>
         <TextField
@@ -47,9 +44,14 @@ const RecipientSheet = ({ visible, initial, busy, error, onCancel, onSave }: Rec
           autoFocus
           returnKeyType="done"
           onSubmitEditing={() => trimmed && onSave(trimmed)}
-          error={error}
         />
       </View>
+      <Text style={styles.message}>Only changes the name here and on the GIF if you share it again.</Text>
+      {error && (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {error}
+        </Text>
+      )}
       <View style={styles.actions}>
         <PillButton label="Cancel" variant="outline" onPress={onCancel} style={styles.action} />
         <PillButton
@@ -64,15 +66,27 @@ const RecipientSheet = ({ visible, initial, busy, error, onCancel, onSave }: Rec
   );
 };
 
-export default RecipientSheet;
+export default RenameSheet;
 
 const styles = StyleSheet.create({
   title: {
-    ...textStyles.title,
+    fontFamily: textStyles.title.fontFamily,
+    fontSize: 28,
+    lineHeight: 32,
     color: colors.ink,
   },
   field: {
     marginTop: spacing.md,
+  },
+  message: {
+    ...textStyles.caption,
+    marginTop: spacing.sm,
+    color: colors.inkMuted,
+  },
+  error: {
+    ...textStyles.caption,
+    marginTop: spacing.sm,
+    color: colors.danger,
   },
   actions: {
     flexDirection: "row",

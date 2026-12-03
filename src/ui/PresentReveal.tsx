@@ -24,6 +24,8 @@ type PresentRevealProps = {
   onOpenNote: () => void;
   onFoldNote: () => void;
   onSeeFlowers: () => void;
+  /** False: a bouquet with no note. No string, no tag. Default true. */
+  hasNote?: boolean;
 };
 
 // Room between the bouquet and the note, where the string hangs.
@@ -48,6 +50,7 @@ const PresentReveal = ({
   onOpenNote,
   onFoldNote,
   onSeeFlowers,
+  hasNote = true,
 }: PresentRevealProps) => {
   const { width, height } = useWindowDimensions();
   const layout = bouquetLayout(species.length);
@@ -67,6 +70,7 @@ const PresentReveal = ({
 
       <View style={[styles.stage, noteOpen && styles.faded]} pointerEvents={noteOpen ? "none" : "auto"}>
         {/* The string, from the tip of the ribbon's tail down to the note. */}
+        {hasNote && (
         <Svg width={width} height={stringEnd} style={styles.string} pointerEvents="none">
           <Path
             d={`M${tipX} ${tipY} C ${tipX + 10} ${tipY + 24}, ${center + 30} ${stringEnd - 24}, ${center + 20} ${stringEnd}`}
@@ -76,6 +80,7 @@ const PresentReveal = ({
             strokeDasharray="3 3"
           />
         </Svg>
+        )}
 
         <Pressable
           onPress={onSeeFlowers}
@@ -91,12 +96,14 @@ const PresentReveal = ({
           </View>
         )}
 
-        <View style={styles.tag}>
-          <NoteTag teaser={noteTeaser} signer={noteSigner} onPress={onOpenNote} />
-        </View>
+        {hasNote && (
+          <View style={styles.tag}>
+            <NoteTag teaser={noteTeaser} signer={noteSigner} onPress={onOpenNote} />
+          </View>
+        )}
       </View>
 
-      {noteOpen && (
+      {hasNote && noteOpen && (
         <View style={styles.note}>
           <NoteCard heading={noteHeading} body={noteBody} signer={noteSigner} onFold={onFoldNote} />
           <Text style={styles.foldHint}>Tap the note to fold it back</Text>

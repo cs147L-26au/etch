@@ -41,6 +41,7 @@ const SentScreen = () => {
           {scheduled && at
             ? `${name} will reach ${who} on ${formatDayDateTime(at)}.`
             : `${name} is on its way to ${who}.`}
+          {to === "Me" ? " It will show on Home as a gift to yourself." : ""}
         </Text>
       </View>
       <View style={styles.actions}>
