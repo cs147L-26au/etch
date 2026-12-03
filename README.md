@@ -1,154 +1,98 @@
 # Etch
 
-Etch is a CS 147 / CS 147L final project: daily drawing prompts (seeds) grow into flowers on a map, and flowers become bouquets you can send. Expo SDK 58, TypeScript, Expo Router, Supabase.
+Etch is a CS 147 / CS 147L final project. Each day brings a packet of drawing prompts (seeds). You sketch one, snap the sketch and what inspired it, and the app plants it as a flower where you are. Flowers bloom in your weekly present, and you can tie them into bouquets to send to a friend or to yourself later.
+
+Built with Expo SDK 58, React Native, TypeScript, Expo Router and Supabase.
+
+## What it does
+
+- **Seeds:** a new packet of drawing prompts every day, on Home.
+- **Plant a sketch:** take two photos, your artwork and the place or thing that inspired it. The app saves your location and names the place, for example "Stanford University".
+- **Sketches:** your flowers on a map or in a list. New ones stay locked until the weekly present opens on Sunday at 9:00 am, then they bloom.
+- **Bouquets:** pick up to 7 bloomed flowers, add a title and a note.
+- **Send it:**
+  - **Share:** the app makes an animated GIF of the bouquet and opens the share sheet. Your friend sees it play in Messages, WhatsApp or email. They don't need the app.
+  - **Send to yourself:** pick a day, and it shows up on Home as a gift to open then.
+- **Your bouquets:** "Created" and "Received" lists. On a bouquet's page you can rename who it went to, reschedule, cancel or share it again.
 
 ## Run it (graders and teammates)
 
 1. Put the `.env` file (from the Canvas submission, or from a teammate) in this folder. `.env.example` lists the variables.
-2. Use Node.js 22 and run `npm install`, then `npm start`.
-3. Open the app and choose one:
-   - **See the app with data:** "Log in", with the demo login from the submission.
-   - **Try it as a new user:** "Create an account" with any unused email, for example `you+test1@stanford.edu`. It starts with an empty app and the tour.
+2. Use Node.js 22 and install: `npm install`
+3. Start Metro: `npm start`
+4. Open **Expo Go** (SDK 58) on your phone and scan the QR code. The phone and the computer must be on the same Wi-Fi. If the network blocks that, use `npm run start:tunnel` instead.
 
-The team's Supabase setup, the demo account reset and the test flows are in [docs/supabase.md](docs/supabase.md).
+Then pick one of the two test flows:
 
-The sections below are from the CS 147L starter.
+- **See the app with data:** tap "Log in" and use the demo login from the submission. The demo account has about two weeks of flowers around San Francisco (most bloomed, a few growing) and a few bouquets. The whole team shares it.
+- **Try it as a new user:** tap "Create an account" with any unused email, for example `you+test1@stanford.edu`. You get the tour and an empty app. Anything you plant uses your real location.
 
-## Start with Expo Go
+`npm run demo:reset` puts the demo account back to its known state. It needs the secret key in `.env`. Setup, keys and the test flows in detail: [docs/supabase.md](docs/supabase.md).
 
-Use **Node.js 22.23.3** and npm. In this directory, run:
+## Development build
 
-```sh
-npm install
-npm start
-```
-
-Make sure you have an **SDK 58-compatible Expo Go** app installed on your phone.
-Scan the QR code with your phone and edit `src/app/index.tsx`. Keep the computer
-and phone on the same network. If the network blocks local connections, try
-`npm start -- --tunnel` and follow any CLI setup prompts.
-
-## The two application files
-
-```text
-src/app/_layout.tsx    Router outlet; replace it with your own navigation layout
-src/app/index.tsx      Initial screen; replace it with your own UI
-```
-
-Route files go in `src/app/`. Put reusable components, helpers, and API/database
-code outside that directory.
-
-## Move to your group's development build
-
-**Before shared or EAS builds, the teaching team must configure your group.**
-The `com.example.cs147lfinalstarter` identifiers in `app.json` are placeholders
-for local native builds. The teaching team will push a commit that replaces both `ios.bundleIdentifier` and
-`android.package` with your group's unique identifiers and sets the Expo owner,
-EAS project ID (`extra.eas.projectId`), slug, and URL scheme. Do not register the
-placeholder identifiers for your group's app.
-
-After that configuration, one build leader installs the development client:
-
-```sh
-npx expo install expo-dev-client
-```
-
-Commit both `package.json` and `package-lock.json`. Teammates pull those changes
-and run `npm ci`. Build and install the matching development app as described
-below, then start its server:
+Everything runs in Expo Go. The team also has a development build (the "etch" app from the build leader's link or TestFlight). To use it:
 
 ```sh
 npm run start:dev
 ```
 
-Scan the QR code to open your installed development app. 
+Open the etch app on your phone and pick the server, or enter its address (`http://<your computer's IP>:8081`). `npm run start:dev:tunnel` works on any network.
 
-## For build leaders: generate builds
+A development build only has the native code that was in it when it was built. After someone adds a library with native code, the build leader has to rebuild before that feature works in the development build. Expo Go doesn't need a rebuild. The GIF send (`react-native-view-shot`, `expo-sharing`) is the latest one.
 
-After the teaching team configures your EAS project and you have installed
-`expo-dev-client`, sign in with **your own invited Expo account**:
+### For the build leader
+
+Sign in with your own invited Expo account and check the project:
 
 ```sh
 npx eas-cli@latest login
-npx eas-cli@latest whoami
 npx eas-cli@latest project:info
 ```
 
-Confirm that the owner and project are your assigned group. Run only the command
-for the platform and kind of build you need:
+Then run the build you need:
 
 ```sh
-# Development app for a physical device; loads code from a development server.
+# Development app for a phone. It loads code from Metro.
 npx eas-cli@latest build --profile development --platform ios
 npx eas-cli@latest build --profile development --platform android
 
-# Standalone preview; bundles the current code for independent testing.
+# Development app for the iOS Simulator.
+npx eas-cli@latest build --profile development-simulator --platform ios
+
+# Standalone preview, with the current code built in.
 npx eas-cli@latest build --profile preview --platform ios
 npx eas-cli@latest build --profile preview --platform android
 ```
 
-Share the resulting installation link. Physical iOS devices must be registered
-in the class Apple Developer account's provisioning profile, which the teaching team will contact you about.
+Share the install link. An iPhone must be registered in the class Apple Developer account before the build, or the build won't install on it. A preview build replaces the development app on that phone, so reinstall the development app before going back to `npm run start:dev`.
 
-**One app identity:** The profiles use the same app identifiers. Installing a
-preview replaces the development app on that device. Reinstall the development
-app before returning to `npm run start:dev`.
+## Code layout
 
-### Development builds for simulators
-
-An iPhone build cannot run in an iOS Simulator. For a simulator development app,
-use the separate profile, then install the completed simulator build:
-
-```sh
-npx eas-cli@latest build --profile development-simulator --platform ios
-npx eas-cli@latest build:run --platform ios
+```text
+src/app/        Routes (Expo Router). Thin files that render a screen.
+src/features/   Screens and their parts: onboarding, home, plant, flowers, bouquets, settings.
+src/ui/         Shared components (buttons, sheets, the map, the wrapped bouquet).
+src/state/      Providers and hooks: auth, seed packets, flowers, places, the clock.
+src/data/       Repositories. Supabase lives behind these interfaces.
+src/domain/     Types and rules, such as when a flower blooms.
+supabase/       Database migrations.
+scripts/        The demo account reset and its photos.
 ```
 
-Select the simulator build when prompted, then use `npm run start:dev` and press
-`i`. For Android, install the development APK on your emulator and press `a`.
+The names and rules are in [docs/data-model.md](docs/data-model.md), and the course spec is in [docs/cs147l.md](docs/cs147l.md).
 
-Alternatively, with the native development tools installed and your group's
-configuration ready, build and install locally:
+## Checks
 
-```sh
-npx expo run:ios
-npx expo run:android
-```
-
-These commands compile native apps. They differ from `npm run ios` and
-`npm run android`, which open Expo Go. Rebuild your development app after adding
-native libraries or changing native configuration.
-
-## Replace the placeholder branding
-
-Change `expo.name` in `app.json`. Replace `assets/icon.png`,
-`assets/adaptive-icon.png`, and `assets/splash-icon.png` with your own PNGs. The
-included images are all 1024 x 1024; the app icon is opaque and the adaptive/splash
-images have transparent backgrounds. Adjust the splash plugin's background color
-and image width in `app.json` as needed.
-
-Verify the installed icon and splash screen in a **preview build**. Rebuild after
-changing these native assets.
-
-## Checks and credentials
+Run these before you open a pull request:
 
 ```sh
 npm run typecheck
 npx expo install --check
-npx expo-doctor@latest
 ```
 
-Keep passwords, signing files, and server-side keys out of the repository.
+Never commit `.env`. The secret key (`SUPABASE_SECRET_KEY`) must never get an `EXPO_PUBLIC_` prefix, because Expo copies those into the app.
 
-## Reference
+## Credits
 
-- [Expo CLI launch targets](https://docs.expo.dev/more/expo-cli/)
-- [Start developing and Expo Go sign-in](https://docs.expo.dev/get-started/start-developing/)
-- [SDK 58 release notes and tunnels](https://expo.dev/changelog/sdk-58)
-- [Expo Router setup](https://docs.expo.dev/router/installation/)
-- [Development builds](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Build profiles](https://docs.expo.dev/build/eas-json/)
-- [iOS Simulator builds](https://docs.expo.dev/build-reference/simulators/)
-- [Internal distribution](https://docs.expo.dev/build/internal-distribution/)
-- [Splash screen and app icon](https://docs.expo.dev/develop/user-interface/splash-screen-and-app-icon/)
-- [Environment variables](https://docs.expo.dev/guides/environment-variables/)
+The demo account's place photos are from Wikimedia Commons, and its drawings are stand-ins from the team moodboard. Details and licenses: [scripts/demo-account/photos/CREDITS.md](scripts/demo-account/photos/CREDITS.md).
