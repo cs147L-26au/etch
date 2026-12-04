@@ -12,8 +12,8 @@ type BouquetFlowersProps = {
   label: string;
   flowers: Flower[];
   today: LocalDate;
-  /** The line under the gallery. */
-  footnote: string;
+  /** The line under the gallery. Optional. */
+  footnote?: string;
   /** "Done viewing bouquet": closes the bouquet. */
   onDone: () => void;
 };
@@ -30,7 +30,7 @@ const BouquetFlowers = ({ label, flowers, today, footnote, onDone }: BouquetFlow
     <View style={styles.gallery}>
       <PresentGallery flowers={flowers} today={today} />
     </View>
-    <Text style={styles.footnote}>{footnote}</Text>
+    {footnote && <Text style={styles.footnote}>{footnote}</Text>}
     <DoneViewingButton onPress={onDone} />
   </>
 );

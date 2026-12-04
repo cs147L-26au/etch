@@ -8,11 +8,10 @@ import type { Flower } from "@/domain/types";
 import { useNow } from "@/state/ClockProvider";
 import { useFlowers } from "@/state/FlowersProvider";
 import GlowBackground from "@/ui/GlowBackground";
-import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
 import { colors, spacing, textStyles } from "@/theme";
 
-import PresentGallery from "@/ui/PresentGallery";
+import BouquetFlowers from "@/ui/BouquetFlowers";
 import PresentReveal from "@/ui/PresentReveal";
 import ComposeHeader from "./ComposeHeader";
 import { useCompose } from "./ComposeProvider";
@@ -30,6 +29,7 @@ const PreviewScreen = () => {
   const compose = useCompose();
   const { flowers } = useFlowers();
   const [view, setView] = useState<Mode>("bouquet");
+  const [savingDraft, setSavingDraft] = useState(false);
 
   const picked = useMemo(
     () => compose.flowerIds.map((id) => flowers.find((flower) => flower.id === id)).filter((f): f is Flower => Boolean(f)),
@@ -38,6 +38,20 @@ const PreviewScreen = () => {
   const note = compose.note.trim();
   const title = compose.title.trim() || "Untitled bouquet";
   const places = placeNames(picked).join(", ");
+
+  // Same as on the note step: saves the bouquet as a draft in Created and closes.
+  const saveDraft = async () => {
+    setSavingDraft(true);
+
+    try {
+      await compose.save();
+      close();
+    } catch {
+      // compose.error shows the message.
+    } finally {
+      setSavingDraft(false);
+    }
+  };
 
   return (
     <View style={styles.root}>
@@ -51,16 +65,26 @@ const PreviewScreen = () => {
             step={3}
             stepName="Preview, what they’ll see"
           />
+          {view !== "flowers" && (
+            <>
+              <Text accessibilityRole="header" style={styles.title}>
+                Preview your bouquet
+              </Text>
+              <Text style={styles.lede}>
+                This is what they’ll see. Tap the bouquet to check the flowers, and the note to read it.
+              </Text>
+            </>
+          )}
         </View>
 
         {view === "flowers" ? (
-          <>
-            <MonoLabel style={styles.centered}>{title}</MonoLabel>
-            <View style={styles.gallery}>
-              <PresentGallery flowers={picked} today={toLocalDate(now)} />
-            </View>
-            <Text style={styles.footnote}>Their copy saves to Received.</Text>
-          </>
+          // The same flowers view as every bouquet. Done goes back to the preview.
+          <BouquetFlowers
+            label={title}
+            flowers={picked}
+            today={toLocalDate(now)}
+            onDone={() => setView("bouquet")}
+          />
         ) : (
           <PresentReveal
             label={title}
@@ -77,15 +101,20 @@ const PreviewScreen = () => {
           />
         )}
 
-        <View style={styles.gutter}>
-          {view === "bouquet" && places !== "" && <Text style={styles.places}>{places}</Text>}
-          <View style={styles.actions}>
-            <PillButton label="Looks good" onPress={() => router.push("/compose/share")} />
-            {view !== "flowers" && (
-              <PillButton label="See the flowers" variant="outline" onPress={() => setView("flowers")} />
+        {view !== "flowers" && (
+          <View style={styles.gutter}>
+            {view === "bouquet" && places !== "" && <Text style={styles.places}>{places}</Text>}
+            {compose.error && (
+              <Text accessibilityRole="alert" style={styles.error}>
+                {compose.error}
+              </Text>
             )}
+            <View style={styles.actions}>
+              <PillButton label="Looks good" onPress={() => router.push("/compose/share")} />
+              <PillButton label="Save draft" variant="outline" busy={savingDraft} onPress={() => void saveDraft()} />
+            </View>
           </View>
-        </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -103,24 +132,28 @@ const styles = StyleSheet.create({
   gutter: {
     paddingHorizontal: spacing.screenGutter,
   },
-  centered: {
-    textAlign: "center",
-    marginTop: spacing.lg,
-  },
-  gallery: {
+  title: {
+    ...textStyles.screenTitle,
     marginTop: spacing.md,
+    color: colors.ink,
   },
-  footnote: {
-    ...textStyles.caption,
-    textAlign: "center",
-    marginTop: spacing.md,
-    color: colors.inkMuted,
+  lede: {
+    ...textStyles.bodySmall,
+    marginTop: spacing.xs,
+    marginBottom: spacing.sm,
+    color: colors.inkSoft,
   },
   places: {
     ...textStyles.caption,
     textAlign: "center",
     marginTop: spacing.sm,
     color: colors.inkMuted,
+  },
+  error: {
+    ...textStyles.caption,
+    marginTop: spacing.md,
+    textAlign: "center",
+    color: colors.danger,
   },
   actions: {
     marginTop: spacing.lg,

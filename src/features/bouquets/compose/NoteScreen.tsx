@@ -11,7 +11,6 @@ import MonoLabel from "@/ui/MonoLabel";
 import PaperCard from "@/ui/PaperCard";
 import PillButton from "@/ui/PillButton";
 import TextField from "@/ui/TextField";
-import TextLink from "@/ui/TextLink";
 import useDoneReturnKey from "@/ui/useDoneReturnKey";
 import { colors, fonts, radii, spacing, textStyles } from "@/theme";
 
@@ -30,7 +29,6 @@ const NoteScreen = () => {
   const close = useCloseCompose();
   const compose = useCompose();
   const { flowers } = useFlowers();
-  const [savingDraft, setSavingDraft] = useState(false);
   // Which note idea shows under the buttons. Null: none yet.
   const [ideaIndex, setIdeaIndex] = useState<number | null>(null);
   const noteReturnKey = useDoneReturnKey();
@@ -75,19 +73,6 @@ const NoteScreen = () => {
     }
 
     router.push("/compose/preview");
-  };
-
-  const saveDraft = async () => {
-    setSavingDraft(true);
-
-    try {
-      await compose.save();
-      close();
-    } catch {
-      // compose.error shows the message.
-    } finally {
-      setSavingDraft(false);
-    }
   };
 
   return (
@@ -178,9 +163,6 @@ const NoteScreen = () => {
 
         <View style={styles.actions}>
           <PillButton label="Next" onPress={next} />
-          <View style={styles.draft}>
-            <TextLink label={savingDraft ? "Saving" : "Save draft"} onPress={() => void saveDraft()} />
-          </View>
         </View>
       </ScrollView>
     </View>
@@ -257,8 +239,5 @@ const styles = StyleSheet.create({
   actions: {
     marginTop: spacing.xl,
     gap: spacing.xs,
-  },
-  draft: {
-    alignItems: "center",
   },
 });

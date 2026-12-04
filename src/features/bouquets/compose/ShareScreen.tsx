@@ -8,7 +8,7 @@ import { useAuth } from "@/state/AuthProvider";
 import { useFlowers } from "@/state/FlowersProvider";
 import GlowBackground from "@/ui/GlowBackground";
 import TextField from "@/ui/TextField";
-import TextLink from "@/ui/TextLink";
+import PillButton from "@/ui/PillButton";
 import { colors, spacing, textStyles } from "@/theme";
 
 import SendButtons from "../components/SendButtons";
@@ -51,12 +51,18 @@ const ShareScreen = () => {
     signer: profile?.displayName ?? "a friend",
   };
 
+  const [savingDraft, setSavingDraft] = useState(false);
+
   const saveDraft = async () => {
+    setSavingDraft(true);
+
     try {
       await compose.save();
       close();
     } catch {
       // compose.error shows the message.
+    } finally {
+      setSavingDraft(false);
     }
   };
 
@@ -97,8 +103,8 @@ const ShareScreen = () => {
               {compose.error}
             </Text>
           )}
-          <View style={styles.links}>
-            <TextLink label="Save draft" onPress={() => void saveDraft()} />
+          <View style={styles.draft}>
+            <PillButton label="Save draft" variant="outline" busy={savingDraft} onPress={() => void saveDraft()} />
           </View>
           <Text style={styles.footnote}>
             Share sends a GIF they see play right in the chat. Send to yourself has no GIF: it opens in etch on the day you pick.
@@ -136,13 +142,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     color: colors.danger,
   },
-  links: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    columnGap: spacing.lg,
-    rowGap: spacing.xs,
-    marginTop: spacing.xl,
+  draft: {
+    marginTop: spacing.lg,
   },
   footnote: {
     ...textStyles.labelSmall,
