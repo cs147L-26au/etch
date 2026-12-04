@@ -82,7 +82,7 @@ Pick up to 7 bloomed flowers → name the bouquet and write a note → preview i
 
 5\. **Send it:** Type who it's for (optional), then pick one:
 
-- **Share:** Etch makes an animated GIF of your bouquet and opens the share sheet. Pick Messages, WhatsApp, email or any app. Your friend sees it play in the chat and doesn't need Etch.
+- **Share:** Etch makes an animated GIF of your bouquet, followed by each sketch's artwork and inspo pic, and opens the share sheet. Pick Messages, WhatsApp, email or any app. Your friend sees it play in the chat and doesn't need Etch.
 - **Send to yourself:** pick a day. On that day it shows up on Home as a gift to yourself.
 
 6\. **Sent:** You see "Bouquet sent." Tap View in Bouquets to find it under Created. On its page, change who it's for or share the GIF again. For a gift to yourself, pick a new day or cancel it there.
@@ -127,7 +127,7 @@ This is a working app, but some parts are simpler than the full design:
 - The seed prompts come from a fixed list of 60 prompts that we wrote.
 - Each flower's species (cherry blossom, geranium, pressed larkspur and so on) comes from its seed's category, not from your drawing.
 - Etch's weekly note and Suggest a note fill in a template with your numbers and place names.
-- The demo account's flowers, places, photos and bouquets are example data that we made.
+- The demo account's flowers, places and bouquets are example data that we made. Its place photos come from Wikimedia Commons, and its drawings are stand-ins from our moodboard. Credits are in `scripts/demo-account/photos/CREDITS.md`.
 
 **Wizard of Oz techniques**
 
