@@ -14,3 +14,6 @@ export const steps: GifStep[] = [
 
 /** Then the finished bouquet holds before the GIF loops. */
 export const holdMs = 3000;
+
+/** Then each flower's photos (artwork above inspo) hold this long, before the GIF loops. */
+export const photoHoldMs = 2500;

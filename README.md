@@ -39,7 +39,7 @@ npm run start:dev
 
 Open the etch app on your phone and pick the server, or enter its address (`http://<your computer's IP>:8081`). `npm run start:dev:tunnel` works on any network.
 
-A development build only has the native code that was in it when it was built. After someone adds a library with native code, the build leader has to rebuild before that feature works in the development build. Expo Go doesn't need a rebuild. The latest one is `react-native-share`, which sends the bouquet GIF together with each flower's artwork and inspo photo. Without it (Expo Go, or an older build), Share sends the GIF alone.
+A development build only has the native code that was in it when it was built. After someone adds a library with native code, the build leader has to rebuild before that feature works in the development build. Expo Go doesn't need a rebuild. The GIF send (`react-native-view-shot`, `expo-sharing`) is the latest one.
 
 ### For the build leader
 

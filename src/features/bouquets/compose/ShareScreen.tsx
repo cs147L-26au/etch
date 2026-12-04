@@ -102,7 +102,7 @@ const ShareScreen = () => {
             <TextLink label="Save draft" onPress={() => void saveDraft()} />
           </View>
           <Text style={styles.footnote}>
-            Share sends a GIF they see play right in the chat, with each sketch’s artwork and inspo pic. Send to yourself has no GIF: it opens in etch on the day you pick.
+            Share sends a GIF they see play right in the chat: the bouquet, then each sketch’s artwork and inspo pic. Send to yourself has no GIF: it opens in etch on the day you pick.
           </Text>
         </View>
       </ScrollView>

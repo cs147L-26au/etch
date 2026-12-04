@@ -16,7 +16,7 @@ export type SentKind = "shared" | "self";
 type SendButtonsProps = {
   /** What the GIF shows. */
   content: GifContent;
-  /** The bouquet's flowers, in its order: their photos go out with the GIF. */
+  /** The bouquet's flowers, in its order: the GIF shows each one's photos after the bouquet. */
   flowers: Flower[];
   /** Saves the delivery (the composer's send, or the repository's). */
   send: (input: SendBouquetInput) => Promise<Delivery>;
@@ -27,8 +27,8 @@ type SendButtonsProps = {
 
 /**
  * The two ways a bouquet goes out:
- * - Share: makes the bouquet GIF, then opens the share sheet with the GIF and
- *   each flower's artwork and inspo photo. They see it play in the chat, no app needed.
+ * - Share: makes the bouquet GIF (the bouquet, then each flower's artwork and
+ *   inspo photo), then opens the share sheet. They see it play in the chat, no app needed.
  * - Send to yourself: no GIF. Pick a day; it shows up on Home as a gift to
  *   yourself and opens with the app's bouquet and note.
  */
@@ -41,7 +41,7 @@ const SendButtons = ({ content, flowers, send, onSent, shareLabel = "Share" }: S
   const share = () => {
     setError(null);
     setBusy("shared");
-    setMaking(content);
+    setMaking({ ...content, flowers });
   };
 
   // The GIF comes out first, so a GIF that fails never counts as a send.
@@ -60,7 +60,7 @@ const SendButtons = ({ content, flowers, send, onSent, shareLabel = "Share" }: S
     }
 
     try {
-      await shareGif(uri, content.title, flowers);
+      await shareGif(uri, content.title);
       onSent("shared");
     } catch {
       setError("The share sheet didn’t open. Try again.");
@@ -92,7 +92,7 @@ const SendButtons = ({ content, flowers, send, onSent, shareLabel = "Share" }: S
           onPress={share}
           disabled={busy !== null}
           busy={busy === "shared"}
-          accessibilityHint="Makes the bouquet GIF, then opens the share sheet with it and each sketch’s photos"
+          accessibilityHint="Makes the bouquet GIF, with each sketch’s drawing and inspo pic, then opens the share sheet"
           style={styles.half}
         />
         <PillButton
