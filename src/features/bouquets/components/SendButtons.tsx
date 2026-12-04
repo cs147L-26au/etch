@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import type { SendBouquetInput } from "@/data/repositories";
-import type { Delivery } from "@/domain/types";
+import type { Delivery, Flower } from "@/domain/types";
 import PillButton from "@/ui/PillButton";
 import { colors, spacing, textStyles } from "@/theme";
 
@@ -16,6 +16,8 @@ export type SentKind = "shared" | "self";
 type SendButtonsProps = {
   /** What the GIF shows. */
   content: GifContent;
+  /** The bouquet's flowers, in its order: the GIF shows each one's photos after the bouquet. */
+  flowers: Flower[];
   /** Saves the delivery (the composer's send, or the repository's). */
   send: (input: SendBouquetInput) => Promise<Delivery>;
   onSent: (kind: SentKind) => void;
@@ -25,12 +27,12 @@ type SendButtonsProps = {
 
 /**
  * The two ways a bouquet goes out:
- * - Share: makes the bouquet GIF, then opens the share sheet. They see it play
- *   in the chat, no app needed.
+ * - Share: makes the bouquet GIF (the bouquet, then each flower's artwork and
+ *   inspo photo), then opens the share sheet. They see it play in the chat, no app needed.
  * - Send to yourself: no GIF. Pick a day; it shows up on Home as a gift to
  *   yourself and opens with the app's bouquet and note.
  */
-const SendButtons = ({ content, send, onSent, shareLabel = "Share" }: SendButtonsProps) => {
+const SendButtons = ({ content, flowers, send, onSent, shareLabel = "Share" }: SendButtonsProps) => {
   const [making, setMaking] = useState<GifContent | null>(null);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState<SentKind | null>(null);
@@ -39,7 +41,7 @@ const SendButtons = ({ content, send, onSent, shareLabel = "Share" }: SendButton
   const share = () => {
     setError(null);
     setBusy("shared");
-    setMaking(content);
+    setMaking({ ...content, flowers });
   };
 
   // The GIF comes out first, so a GIF that fails never counts as a send.
@@ -90,7 +92,7 @@ const SendButtons = ({ content, send, onSent, shareLabel = "Share" }: SendButton
           onPress={share}
           disabled={busy !== null}
           busy={busy === "shared"}
-          accessibilityHint="Makes the bouquet GIF, then opens the share sheet"
+          accessibilityHint="Makes the bouquet GIF, with each sketch’s drawing and inspo pic, then opens the share sheet"
           style={styles.half}
         />
         <PillButton

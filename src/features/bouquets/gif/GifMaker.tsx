@@ -3,12 +3,15 @@ import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { captureRef } from "react-native-view-shot";
 
-import type { SpeciesId } from "@/domain/types";
+import { isGrowing } from "@/domain/flowerLifecycle";
+import type { Flower, SpeciesId } from "@/domain/types";
 import { colors, maxScale, minTouchTarget, radii, spacing, textStyles } from "@/theme";
 
 import BouquetGifStage, { type GifFrame, stageSize } from "./BouquetGifStage";
-import { holdMs, steps } from "./gifTimeline";
+import { holdMs, photoHoldMs, steps } from "./gifTimeline";
 import { createGifWriter, decodeFrame } from "./encodeGif";
+import { downloadFlowerPhotos, type FlowerPhotoPair } from "./flowerPhotos";
+import FlowerPhotoStage from "./FlowerPhotoStage";
 
 // 360 x 504 px: sharp in a message bubble, and about 1 MB.
 const gifWidth = 360;
@@ -21,7 +24,17 @@ export type GifContent = {
   recipient: string | null;
   note: string;
   signer: string;
+  /**
+   * The bouquet's flowers, in its order. After the bouquet, the GIF shows each
+   * one's artwork and inspo photo. Growing flowers are left out.
+   */
+  flowers?: Flower[];
 };
+
+type PhotoFrame = { photos: FlowerPhotoPair; position: number; count: number };
+
+/** Longest wait for a flower's two photos to draw before its frame is captured anyway. */
+const photoLoadTimeoutMs = 4000;
 
 type GifMakerProps = {
   /** What to draw. Null hides the maker. A new object makes a new GIF. */
@@ -47,13 +60,17 @@ const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /**
  * Makes the bouquet GIF: plays the animation on screen one frame at a time,
- * snapshots each frame, and encodes them into a looping GIF in the cache folder.
+ * snapshots each frame, then adds one held frame per flower with its artwork
+ * and inspo photo, and encodes them into a looping GIF in the cache folder.
  * Runs in Expo Go: the snapshot is react-native-view-shot, the encoding plain JS.
  */
 const GifMaker = ({ content, onDone, onError, onCancel, quiet = false }: GifMakerProps) => {
   const stage = useRef<ComponentRef<typeof View>>(null);
   const [frame, setFrame] = useState<GifFrame>({ reveal: 1, note: 1 });
   const [progress, setProgress] = useState(0);
+  const [photoFrame, setPhotoFrame] = useState<PhotoFrame | null>(null);
+  // Resolves when the photo frame on screen has drawn both photos.
+  const photosReady = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (!content) {
@@ -73,8 +90,18 @@ const GifMaker = ({ content, onDone, onError, onCancel, quiet = false }: GifMake
       return decodeFrame(bytes, gifWidth, gifHeight);
     };
 
+    const bloomedCount = content.flowers?.filter((flower) => !isGrowing(flower)).length ?? 0;
+    const total = steps.length + 1 + bloomedCount;
+
     const make = async () => {
+      // The photos download while the bouquet frames are drawn. If any fails,
+      // the GIF goes out with the bouquet alone.
+      const photosDownload = content.flowers?.length
+        ? downloadFlowerPhotos(content.flowers).catch(() => [])
+        : Promise.resolve([]);
+
       try {
+        setPhotoFrame(null);
         setProgress(0);
         // The finished frame first: it has every color, so the palette comes from it.
         setFrame({ reveal: 1, note: 1 });
@@ -92,11 +119,31 @@ const GifMaker = ({ content, onDone, onError, onCancel, quiet = false }: GifMake
           const pixels = await snapshot();
 
           writer.add(pixels, step.delayMs);
-          setProgress((index + 1) / (steps.length + 1));
+          setProgress((index + 1) / total);
           await breathe();
         }
 
         writer.add(last, holdMs);
+
+        const photos = await photosDownload;
+
+        for (const [index, pair] of photos.entries()) {
+          if (canceled) {
+            return;
+          }
+
+          const ready = new Promise<void>((resolve) => {
+            photosReady.current = resolve;
+          });
+
+          setPhotoFrame({ photos: pair, position: index + 1, count: photos.length });
+          await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, photoLoadTimeoutMs))]);
+          writer.add(await snapshot(), photoHoldMs, { ownPalette: true });
+          setProgress((steps.length + 2 + index) / total);
+          await breathe();
+        }
+
+        setPhotoFrame(null);
         const gif = new File(Paths.cache, `bouquet-${Date.now()}.gif`);
 
         gif.create({ overwrite: true });
@@ -106,6 +153,8 @@ const GifMaker = ({ content, onDone, onError, onCancel, quiet = false }: GifMake
           onDone(gif.uri);
         }
       } catch {
+        setPhotoFrame(null);
+
         if (!canceled) {
           onError("The bouquet GIF didn’t come out. Try again.");
         }
@@ -120,6 +169,21 @@ const GifMaker = ({ content, onDone, onError, onCancel, quiet = false }: GifMake
     // Only a new `content` starts a new GIF; the callbacks may change on every render.
   }, [content]);
 
+  const renderStage = ({ flowers: _flowers, ...bouquet }: GifContent) =>
+    photoFrame ? (
+      <FlowerPhotoStage
+        key={photoFrame.position}
+        ref={stage}
+        photos={photoFrame.photos}
+        position={photoFrame.position}
+        count={photoFrame.count}
+        recipient={bouquet.recipient}
+        onReady={() => photosReady.current?.()}
+      />
+    ) : (
+      <BouquetGifStage ref={stage} frame={frame} {...bouquet} />
+    );
+
   if (quiet) {
     return (
       <View
@@ -128,7 +192,7 @@ const GifMaker = ({ content, onDone, onError, onCancel, quiet = false }: GifMake
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden
       >
-        {content && <BouquetGifStage ref={stage} frame={frame} {...content} />}
+        {content && renderStage(content)}
       </View>
     );
   }
@@ -137,7 +201,7 @@ const GifMaker = ({ content, onDone, onError, onCancel, quiet = false }: GifMake
     <Modal visible={content !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={onCancel}>
       <View style={styles.backdrop}>
         <View style={styles.frame} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          {content && <BouquetGifStage ref={stage} frame={frame} {...content} />}
+          {content && renderStage(content)}
         </View>
         <Text
           maxFontSizeMultiplier={maxScale.title}

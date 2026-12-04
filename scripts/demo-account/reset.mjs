@@ -14,7 +14,6 @@ import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const assets = join(here, "..", "..", "assets");
 const bucket = "flower-photos";
 const timeZone = "America/Los_Angeles";
 
@@ -109,13 +108,12 @@ const loadPhoto = (path) => {
   return { bytes, ...jpegSize(bytes) };
 };
 
-// Add more pairs (and files in ./photos) for more variety.
-const photoPairs = [
-  { artwork: join(here, "photos", "stow-lake-artwork.jpg"), inspo: join(here, "photos", "stow-lake-inspo.jpg") },
-  { artwork: join(here, "photos", "stow-lake-artwork.jpg"), inspo: join(assets, "prompts", "texture-example.jpg") },
-  { artwork: join(here, "photos", "stow-lake-artwork.jpg"), inspo: join(assets, "prompts", "pattern-example.jpg") },
-  { artwork: join(here, "photos", "stow-lake-artwork.jpg"), inspo: join(assets, "prompts", "color-example.jpg") },
-].map((pair) => ({ artwork: loadPhoto(pair.artwork), inspo: loadPhoto(pair.inspo) }));
+// Each flower's photos, by its plan's `photos` key: ./photos/<key>-artwork.jpg (a
+// drawing) and ./photos/<key>-inspo.jpg (the place). Sources and licenses: ./photos/CREDITS.md.
+const photoPair = (key) => ({
+  artwork: loadPhoto(join(here, "photos", `${key}-artwork.jpg`)),
+  inspo: loadPhoto(join(here, "photos", `${key}-inspo.jpg`)),
+});
 
 // The demo data -----------------------------------------------------------------
 
@@ -123,19 +121,20 @@ const displayName = "Sam";
 const packetDays = 13; // packets for the 13 days before today; the app issues today's
 
 // daysAgo: when it was planted. seed: which seed of that day's packet (null: no seed).
+// photos: which pair in ./photos it shows.
 const flowerPlan = [
-  { daysAgo: 13, time: [10, 12], seed: 0, place: "Stow Lake path", lat: 37.77, lng: -122.477 },
-  { daysAgo: 12, time: [16, 40], seed: 1, place: "Japanese Tea Garden", lat: 37.7702, lng: -122.4703 },
-  { daysAgo: 11, time: [12, 5], seed: 2, place: "Conservatory of Flowers", lat: 37.7718, lng: -122.4605 },
-  { daysAgo: 10, time: [17, 30], seed: 0, place: "Twin Peaks overlook", lat: 37.7544, lng: -122.4477 },
-  { daysAgo: 9, time: [9, 50], seed: 1, place: "Dolores Park", lat: 37.7596, lng: -122.4269 },
-  { daysAgo: 8, time: [15, 15], seed: null, place: "Ocean Beach steps", lat: 37.7694, lng: -122.5107 },
-  { daysAgo: 7, time: [11, 0], seed: 2, place: "Lands End trail", lat: 37.7849, lng: -122.505 },
-  { daysAgo: 6, time: [18, 20], seed: 0, place: "Bernal Hill", lat: 37.743, lng: -122.4148 },
-  { daysAgo: 5, time: [13, 45], seed: 1, place: "Balmy Alley murals", lat: 37.7524, lng: -122.4125 },
-  { daysAgo: 4, time: [16, 26], seed: 2, place: "Rose garden gate", lat: 37.7722, lng: -122.4547 },
-  { daysAgo: 2, time: [10, 30], seed: 0, place: "Crissy Field", lat: 37.8039, lng: -122.4648 },
-  { daysAgo: 1, time: [14, 10], seed: 1, place: "Alamo Square", lat: 37.7764, lng: -122.4346 },
+  { daysAgo: 13, time: [10, 12], seed: 0, place: "Stow Lake path", photos: "stow-lake", lat: 37.77, lng: -122.477 },
+  { daysAgo: 12, time: [16, 40], seed: 1, place: "Japanese Tea Garden", photos: "japanese-tea-garden", lat: 37.7702, lng: -122.4703 },
+  { daysAgo: 11, time: [12, 5], seed: 2, place: "Conservatory of Flowers", photos: "conservatory-of-flowers", lat: 37.7718, lng: -122.4605 },
+  { daysAgo: 10, time: [17, 30], seed: 0, place: "Twin Peaks overlook", photos: "twin-peaks", lat: 37.7544, lng: -122.4477 },
+  { daysAgo: 9, time: [9, 50], seed: 1, place: "Dolores Park", photos: "dolores-park", lat: 37.7596, lng: -122.4269 },
+  { daysAgo: 8, time: [15, 15], seed: null, place: "Ocean Beach steps", photos: "ocean-beach", lat: 37.7694, lng: -122.5107 },
+  { daysAgo: 7, time: [11, 0], seed: 2, place: "Lands End trail", photos: "lands-end", lat: 37.7849, lng: -122.505 },
+  { daysAgo: 6, time: [18, 20], seed: 0, place: "Bernal Hill", photos: "bernal-hill", lat: 37.743, lng: -122.4148 },
+  { daysAgo: 5, time: [13, 45], seed: 1, place: "Balmy Alley murals", photos: "balmy-alley", lat: 37.7524, lng: -122.4125 },
+  { daysAgo: 4, time: [16, 26], seed: 2, place: "Rose garden gate", photos: "rose-garden", lat: 37.7722, lng: -122.4547 },
+  { daysAgo: 2, time: [10, 30], seed: 0, place: "Crissy Field", photos: "crissy-field", lat: 37.8039, lng: -122.4648 },
+  { daysAgo: 1, time: [14, 10], seed: 1, place: "Alamo Square", photos: "alamo-square", lat: 37.7764, lng: -122.4346 },
 ];
 
 // Steps -------------------------------------------------------------------------
@@ -243,7 +242,7 @@ const write = async (userId) => {
 
   const flowers = [];
 
-  for (const [index, plan] of flowerPlan.entries()) {
+  for (const plan of flowerPlan) {
     const plantedOn = addDays(today, -plan.daysAgo);
     const plantedAt = at(plantedOn, plan.time[0], plan.time[1]);
     const seed = plan.seed === null ? null : seeds.find((item) => item.daysAgo === plan.daysAgo && item.position === plan.seed);
@@ -252,7 +251,7 @@ const write = async (userId) => {
       : "watercolor-sprig";
     const bloomDate = bloomsOn(plantedOn, plan.time);
     const flowerId = crypto.randomUUID();
-    const pair = photoPairs[index % photoPairs.length];
+    const pair = photoPair(plan.photos);
     const artworkPath = `${userId}/${flowerId}/artwork.jpg`;
     const inspoPath = `${userId}/${flowerId}/inspo.jpg`;
 
