@@ -13,7 +13,7 @@ import BackLink from "@/ui/BackLink";
 import ConfirmSheet from "@/ui/ConfirmSheet";
 import { formatWhen } from "@/ui/format";
 import GlowBackground from "@/ui/GlowBackground";
-import { LockIcon, MapIcon, PinIcon, TrashIcon } from "@/ui/icons";
+import { LockIcon, PinIcon, TrashIcon } from "@/ui/icons";
 import PillButton from "@/ui/PillButton";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, minTouchTarget, spacing, textStyles } from "@/theme";
@@ -97,7 +97,7 @@ const FlowerDetailScreen = ({ flowerId }: FlowerDetailScreenProps) => {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.lg },
+          { paddingTop: insets.top, paddingBottom: spacing.lg },
         ]}
       >
         {header}
@@ -129,18 +129,16 @@ const FlowerDetailScreen = ({ flowerId }: FlowerDetailScreenProps) => {
           </View>
         )}
 
-        {flower.coordinates && (
-          <PillButton
-            label="Show on map"
-            variant="outline"
-            icon={<MapIcon />}
-            onPress={() =>
-              router.navigate({ pathname: "/flowers", params: { focusFlowerId: flower.id } })
-            }
-            style={styles.showOnMap}
-          />
-        )}
       </ScrollView>
+
+      {/* The text above is about bouquets, so this goes there: to the ones you made. */}
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.sm }]}>
+        <PillButton
+          label="Go to bouquets"
+          onPress={() => router.dismissTo({ pathname: "/bouquets", params: { tab: "created" } })}
+          accessibilityHint="Opens your bouquets, on the ones you made"
+        />
+      </View>
 
       <ConfirmSheet
         visible={confirming}
@@ -212,7 +210,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: colors.ink,
   },
-  showOnMap: {
-    marginTop: spacing.xl,
+  footer: {
+    paddingTop: spacing.sm,
+    paddingHorizontal: spacing.screenGutter,
   },
 });
