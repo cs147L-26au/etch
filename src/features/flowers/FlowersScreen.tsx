@@ -1,5 +1,5 @@
 import { useIsFocused, useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -55,7 +55,7 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { flowers, loading, error, reload } = useFlowers();
-  const { today, seeds } = useTodaySeedPacket();
+  const { today } = useTodaySeedPacket();
   // Ticks each minute, so the sheet's progress and "ready" state follow the clock.
   const now = useNow();
   const [view, setView] = useState<FlowersView>("map");
@@ -105,13 +105,6 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
     router.setParams({ plantedFlowerId: undefined });
   }, [router]);
 
-  // "Plant sketch" uses today's first seed that has no flower yet.
-  const nextSeedId = useMemo(() => {
-    const planted = new Set(flowers.map((flower) => flower.seedId));
-
-    return seeds.find((seed) => !planted.has(seed.id))?.id ?? null;
-  }, [flowers, seeds]);
-
   const openFlower = (flower: Flower) =>
     router.push({ pathname: "/flower/[flowerId]", params: { flowerId: flower.id } });
 
@@ -131,8 +124,9 @@ const FlowersScreen = ({ plantedFlowerId, focusFlowerId }: FlowersScreenProps) =
   // and Legal link sit in the bottom-left corner.
   const listBottomInset = plantButtonSpace;
   const overlayInset = { top: topInset, bottom: plantButtonSpace };
-  const plantFlower = () =>
-    router.push(nextSeedId ? { pathname: "/plant", params: { seedId: nextSeedId } } : "/plant");
+  // "Plant sketch" here plants a flower of your own, with no seed. It does not use up
+  // one of today's seeds: those are planted from Home.
+  const plantFlower = () => router.push("/plant");
 
   const renderContent = () => {
     if (loading && flowers.length === 0) {
