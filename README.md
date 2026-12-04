@@ -18,57 +18,57 @@ We designed Etch in Figma and built it as a working phone app with Expo (React N
 
 ## 🌷 Overview
 
-### Task 1: Plant a sketch
+### Task 1 (simple): Pick a seed
 
-Open today's seed packet → pick a seed → draw it on paper → snap your artwork and the place that inspired it → see your flower on the map.
+Three seeds a day → each grows a different flower → draw it on paper, no timer.
 
-### Task 2: Open your weekly present
+### Task 2 (moderate): Plant a sketch
 
-On Sunday, open the bouquet Etch made from your week → read Etch's note → look back at each sketch and where you made it.
+Snap your art and the inspo → it grows on your map → open it again later, when your weekly bouquet blooms on Sunday.
 
-### Task 3: Make and send a bouquet
+### Task 3 (complex): Create and share a bouquet
 
-Pick up to 7 bloomed flowers → name the bouquet and write a note → preview it as they'll see it → share it as a GIF, or send it to yourself for later.
+Pick bloomed flowers → add a short note → send it to a friend as a GIF, or schedule it for you.
 
 ## 🌷 Operating instructions
 
-### Task 1: Plant a sketch
+### Task 1: Pick a seed
 
-**Goal:** Turn one of today's seeds into a flower. You draw on real paper, and Etch keeps the drawing together with the place it came from.
+**Goal:** You have a free hour this afternoon and want a small reason to go outside. Use etch to choose what to look for.
 
 **Screens and components**
 
 1\. **Home, seed packet:** Today's packet says how many seeds you have. Tap Tear open, and today's seeds slide out, each with a drawing prompt.
 
-2\. **Pick a seed:** Tap the seed you want. The next screen says "Draw it on paper." Draw it, then tap I've drawn it.
+2\. **Pick a seed:** Tap Pick seed on the one you want. The next screen shows the prompt and how to grow it: go outside and look, draw it on paper, then capture and plant it. There is no timer. Draw it, then tap I've drawn it.
 
-3\. **Snap your artwork:** The camera opens. Point it at your drawing and tap the shutter, or pick a photo from your library.
+<img src="docs/readme/task1-steps.jpg" width="40%" alt="Task 1 screens: seed packet, pick a seed">
 
-4\. **Snap your inspo pic:** Then take a photo of what inspired it, such as the place you're in. Tap Retake both to start over, or Plant sketch to save.
+### Task 2: Plant a sketch
 
-5\. **Sketches map:** Etch saves your location and names the place, for example "Stanford University". Your new flower appears on the map with a lock: it grows until your next weekly present. Use Map and List at the top to switch views.
-
-6\. **A flower:** Tap a bloomed flower to see your artwork with your inspo pic tucked behind it, the date and the place.
-
-<img src="docs/readme/task1-steps.jpg" alt="Task 1 screens: seed packet, pick a seed, snap artwork, snap inspo pic, sketches map, a flower">
-
-### Task 2: Open your weekly present
-
-**Goal:** See your week of sketches come back to you as a bouquet.
+**Goal:** You just drew something on paper at the park. Use etch to save your sketch and what inspired it, then open it again later in your weekly bouquet.
 
 **Screens and components**
 
-1\. **Home, your bouquet is ready:** Every Sunday at 9:00 am, the flowers you planted that week bloom. A card on Home says "Your bouquet is ready." Tap it. Later in the week, the same card shows "This week's bouquet" with View, and past ones are under Received in Bouquets.
+1\. **Snap your artwork:** The camera opens. Point it at your drawing and tap the shutter, or pick a photo from your library.
 
-2\. **Open bouquet:** Tap Open bouquet. The wrapped bouquet opens, with a note from Etch on its string, for example "Good job this week! You drew 7 pieces."
+2\. **Snap your inspo pic:** Then take a photo of what inspired it, such as the place you're in. Tap Retake both to start over, or Plant sketch to save.
 
-3\. **Your sketches:** Tap the bouquet ("Tap to view sketches"). Each one shows your artwork, your inspo pic and where you made it. These flowers are now ready to go into bouquets.
+3\. **Sketches map:** Etch saves your location and names the place, for example "Stanford University". Your new flower appears on the map with a lock: it grows until your next weekly bouquet. Use Map and List at the top to switch views. If you already know what to draw, tap Plant sketch on the map. This doesn't use up one of today's seeds.
 
-<img src="docs/readme/task2-steps.jpg" width="60%" alt="Task 2 screens: bouquet ready, open bouquet, your sketches">
+4\. **Your bouquet is ready:** Every Sunday at 9:00 am, the flowers you planted that week bloom. A card on Home says "Your bouquet is ready", and in Bouquets, under Received, the weekly bouquet says "Ready to open". Tap either one. Later in the week, the Home card shows "This week's bouquet" with View.
 
-### Task 3: Make and send a bouquet
+5\. **Open bouquet:** Tap Open bouquet. The wrapped bouquet opens, with a note from Etch on its string, for example "Good job this week! You drew 7 pieces."
 
-**Goal:** Gather some of your flowers into a bouquet and send it to a friend, or to yourself in the future.
+6\. **Your sketches:** Tap the bouquet ("Tap to view sketches"). Each one shows your artwork, your inspo pic and where you made it. These flowers are now ready to go into bouquets.
+
+7\. **A flower:** Later, tap a bloomed flower on the map to see your artwork with your inspo pic tucked behind it, the date and the place.
+
+<img src="docs/readme/task2-steps.jpg" width="80%" alt="Task 2 screens: snap artwork, snap inspo pic, sketches map, bouquet ready, open bouquet, your sketches, a flower">
+
+### Task 3: Create and share a bouquet
+
+**Goal:** You have a few weeks of sketches. Tie some into a bouquet with a note, and send it to a friend or to yourself months from now.
 
 **Screens and components**
 
@@ -76,16 +76,16 @@ Pick up to 7 bloomed flowers → name the bouquet and write a note → preview i
 
 2\. **Pick flowers:** Tap up to 7 bloomed flowers. The number on each one is its order in the bouquet. Flowers that are still growing show a lock. Tap Next.
 
-3\. **Name it and write a note:** Give the bouquet a name and write a note. Both are optional. Suggest a note writes one for you from the places you picked. Tap Next.
+3\. **Name it and write a note:** Give the bouquet a name and write a note. Both are optional. Suggest a note shows an idea under the buttons: tap Add to my note to use it, or Another idea for the next one. Add place names adds the places you picked to the note. Tap Next.
 
 4\. **Preview:** See the bouquet as they'll see it, with the places it came from. Tap the bouquet to look at the sketches, then tap Looks good.
 
 5\. **Send it:** Type who it's for (optional), then pick one:
 
 - **Share:** Etch makes an animated GIF of your bouquet, followed by each sketch's artwork and inspo pic, and opens the share sheet. Pick Messages, WhatsApp, email or any app. Your friend sees it play in the chat and doesn't need Etch.
-- **Send to yourself:** pick a day. On that day it shows up on Home as a gift to yourself.
+- **Send to yourself:** pick a day. Until then it waits under Created in Bouquets. On that day it shows up on Home as a gift to yourself and moves to Received, marked "From me".
 
-6\. **Sent:** You see "Bouquet sent." Tap View in Bouquets to find it under Created. On its page, change who it's for or share the GIF again. For a gift to yourself, pick a new day or cancel it there.
+6\. **Sent:** You see "Bouquet sent", or "Bouquet scheduled" for a gift to yourself. Tap View in Bouquets to find it under Created. On its page, change who it's for or share the GIF again. For a gift to yourself, pick a new day or cancel it there.
 
 <img src="docs/readme/task3-steps.jpg" width="80%" alt="Task 3 screens: bouquets tab, pick flowers, add a note, preview, send it, the GIF they get, sent, bouquet page">
 
@@ -102,12 +102,12 @@ Use a phone in portrait mode. You don't need to go anywhere or bring art supplie
 3. Run `npm install`, then `npm start`.
 4. Scan the QR code with your phone. The phone and the computer must be on the same Wi-Fi.
 5. **Choose how to test:**
-   - **Demo account (best for Tasks 2 and 3):** tap Log in and use the demo email and password from our submission. It has about two weeks of flowers around San Francisco, most of them bloomed, a weekly present to open, and a few bouquets.
-   - **New account (best for Task 1):** tap Create an account with any unused email, for example `you+test1@stanford.edu`. You get the tour and an empty app, and anything you plant uses your real location.
+   - **Demo account (best for the weekly bouquet in Task 2, and Task 3):** tap Log in and use the demo email and password from our submission. It has about two weeks of flowers around San Francisco, most of them bloomed, a weekly bouquet to open, and a few bouquets.
+   - **New account (best for Tasks 1 and 2):** tap Create an account with any unused email, for example `you+test1@stanford.edu`. You get the tour and an empty app, and anything you plant uses your real location.
 
 Testing tools in Settings: when the app runs from `npm start`, Settings has a For testing section.
 
-- Jump to when the bouquet opens moves the app clock to next Sunday at 9:00 am, so Task 2 works with the flowers you just planted in Task 1. Back to real time undoes it.
+- Jump to when the bouquet opens moves the app clock to next Sunday at 9:00 am, so you can open the weekly bouquet in Task 2 with the flowers you just planted. Back to real time undoes it.
 - Start over as a new user deletes that account and its data, then opens the welcome screen.
 
 `npm run demo:reset` puts the demo account back to its starting state.
@@ -126,7 +126,8 @@ This is a working app, but some parts are simpler than the full design:
 
 - The seed prompts come from a fixed list of 60 prompts that we wrote.
 - Each flower's species (cherry blossom, geranium, pressed larkspur and so on) comes from its seed's category, not from your drawing.
-- Etch's weekly note and Suggest a note fill in a template with your numbers and place names.
+- Etch's weekly note fills in a template with how many pieces you drew and about how far you walked between them.
+- Suggest a note picks from a fixed list of 10 note ideas that we wrote.
 - The demo account's flowers, places and bouquets are example data that we made. Its place photos come from Wikimedia Commons, and its drawings are stand-ins from our moodboard. Credits are in `scripts/demo-account/photos/CREDITS.md`.
 
 **Wizard of Oz techniques**
