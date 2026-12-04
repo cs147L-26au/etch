@@ -13,6 +13,7 @@ import { formatMonthDay } from "@/ui/format";
 import GlowBackground from "@/ui/GlowBackground";
 import { CloseIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
+import PillButton from "@/ui/PillButton";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, minTouchTarget, spacing, textStyles } from "@/theme";
 
@@ -118,6 +119,13 @@ const WeeklyPresentScreen = ({ arrivesOn }: WeeklyPresentScreenProps) => {
                 : `These ${count} flowers just bloomed. Now you can add them to your personalized bouquets.`
               : `${count} ${count === 1 ? "flower" : "flowers"} bloomed in this bouquet.`}
           </Text>
+          <View style={styles.footer}>
+            <PillButton
+              label="Done viewing bouquet"
+              onPress={() => router.back()}
+              accessibilityHint="Closes this bouquet"
+            />
+          </View>
         </>
       );
     }
@@ -184,6 +192,11 @@ const styles = StyleSheet.create({
   },
   gallery: {
     marginTop: spacing.sm,
+  },
+  footer: {
+    marginTop: "auto",
+    paddingTop: spacing.lg,
+    paddingHorizontal: spacing.screenGutter,
   },
   footnote: {
     ...textStyles.caption,
