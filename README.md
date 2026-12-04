@@ -4,7 +4,7 @@ Sketch without Stress
 
 Kelly | Elsa | Ahyan | Jia
 
-GitHub repo: [https://github.com/cs147L-26au/etch](https://github.com/cs147L-26au/etch) | Figma File: [A8-Prototype](https://www.figma.com/design/UdmNbujdBJAxcY0pmBmA6e/A8-Prototype)
+GitHub repo: [https://github.com/cs147L-26au/etch](https://github.com/cs147L-26au/etch)
 
 ## 🌷 Target audience
 
