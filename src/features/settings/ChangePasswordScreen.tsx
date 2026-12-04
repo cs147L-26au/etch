@@ -82,7 +82,6 @@ const ChangePasswordScreen = () => {
             autoCorrect={false}
             autoComplete="current-password"
             textContentType="password"
-            returnKeyType="next"
             onSubmitEditing={() => nextRef.current?.focus()}
           />
           <TextField
@@ -97,7 +96,6 @@ const ChangePasswordScreen = () => {
             autoCorrect={false}
             autoComplete="new-password"
             textContentType="newPassword"
-            returnKeyType="go"
             onSubmitEditing={() => void save()}
           />
         </View>

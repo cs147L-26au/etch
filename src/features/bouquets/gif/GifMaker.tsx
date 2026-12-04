@@ -152,8 +152,9 @@ const GifMaker = ({ content, onDone, onError, onCancel, quiet = false }: GifMake
         if (!canceled) {
           onDone(gif.uri);
         }
-      } catch {
+      } catch (error) {
         setPhotoFrame(null);
+        console.warn("GifMaker: couldn't make the bouquet GIF", error);
 
         if (!canceled) {
           onError("The bouquet GIF didn’t come out. Try again.");

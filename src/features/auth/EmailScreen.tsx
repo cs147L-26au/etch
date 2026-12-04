@@ -134,7 +134,6 @@ const EmailScreen = ({ initialMode = "create" }: EmailScreenProps) => {
           autoComplete="email"
           keyboardType="email-address"
           textContentType={mode === "create" ? "username" : "emailAddress"}
-          returnKeyType="next"
           onSubmitEditing={() => passwordRef.current?.focus()}
         />
         <TextField
@@ -151,7 +150,6 @@ const EmailScreen = ({ initialMode = "create" }: EmailScreenProps) => {
           autoCorrect={false}
           autoComplete={mode === "create" ? "new-password" : "current-password"}
           textContentType={mode === "create" ? "newPassword" : "password"}
-          returnKeyType="go"
           onSubmitEditing={submit}
         />
       </View>

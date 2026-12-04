@@ -20,7 +20,7 @@ import { ChevronRightIcon, CloseIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
 import StatusMessage from "@/ui/StatusMessage";
-import PresentGallery from "@/ui/PresentGallery";
+import BouquetFlowers from "@/ui/BouquetFlowers";
 import PresentReveal from "@/ui/PresentReveal";
 import { colors, maxScale, minTouchTarget, spacing, textStyles } from "@/theme";
 
@@ -322,11 +322,14 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
               <CloseIcon />
             </Pressable>
           </View>
-          <MonoLabel style={styles.flowersLabel}>{bouquet.title}</MonoLabel>
-          <View style={styles.gallery}>
-            <PresentGallery flowers={picked} today={toLocalDate(now)} />
-          </View>
-          <Text style={styles.footnote}>Tap a sketch to see the place that inspired it.</Text>
+          <BouquetFlowers
+            label={bouquet.title}
+            flowers={picked}
+            today={toLocalDate(now)}
+            footnote="Tap a sketch to see the place that inspired it."
+            // Here it only closes the sketches, back to the bouquet's page (where it can be edited).
+            onDone={() => setView("bouquet")}
+          />
         </View>
       </Modal>
 
@@ -431,20 +434,6 @@ const styles = StyleSheet.create({
     width: minTouchTarget,
     height: minTouchTarget,
     justifyContent: "center",
-  },
-  flowersLabel: {
-    alignSelf: "center",
-    marginTop: spacing.md,
-  },
-  gallery: {
-    marginTop: spacing.sm,
-  },
-  footnote: {
-    ...textStyles.caption,
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.screenGutter,
-    textAlign: "center",
-    color: colors.inkSoft,
   },
   noteText: {
     ...textStyles.body,

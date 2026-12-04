@@ -35,6 +35,16 @@ export const bouquetStatus = (bouquet: Bouquet, now: Date): BouquetStatus => {
 };
 
 /**
+ * A bouquet the user sent to themselves that has arrived (its time passed), opened
+ * or not. The Received tab lists it as "From me".
+ */
+export const isArrivedGiftToSelf = (bouquet: Bouquet, now: Date): boolean => {
+  const delivery = activeDelivery(bouquet);
+
+  return delivery !== null && delivery.channel === "self" && deliveryStatus(delivery, now) === "sent";
+};
+
+/**
  * A bouquet the user sent to themselves that has arrived (its time passed) and that
  * they have not opened yet. Home shows it as "A gift to yourself".
  */

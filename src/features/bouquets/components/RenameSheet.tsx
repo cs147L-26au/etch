@@ -42,7 +42,6 @@ const RenameSheet = ({ visible, initial, busy = false, error = null, onCancel, o
           placeholder="Maya Chen"
           autoCapitalize="words"
           autoFocus
-          returnKeyType="done"
           onSubmitEditing={() => trimmed && onSave(trimmed)}
         />
       </View>

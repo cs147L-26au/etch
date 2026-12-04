@@ -12,33 +12,31 @@ import FlowerArt, { anchorFor, groundPad } from "./FlowerArt";
 type FlowerMarkerProps = {
   flower: Flower;
   coordinate: Coordinates;
-  /** Height of the art in points. FlowerMap sets it from the zoom level. */
+  /** Height of the art in points. The same at every zoom. */
   size: number;
-  /** The largest `size` FlowerMap uses. The frame is built for it and never changes. */
-  maxSize: number;
   /** Stacking order: a higher one draws on top. FlowerMap gives newer flowers higher ones. */
   zIndex: number;
   justPlanted: boolean;
   onPress: () => void;
 };
 
-// Android redraws a custom marker only while `tracksViewChanges` is on. After a resize,
-// keep it on this long, then turn it off again for performance.
+// Android redraws a custom marker only while `tracksViewChanges` is on. After a new look
+// (bud to bloom), keep it on this long, then turn it off again for performance.
 const redrawMs = 300;
 
 /**
- * One fixed frame, sized for the art at `maxSize`, with the flower's spot at its center;
+ * One fixed frame, sized for the art at `size`, with the flower's spot at its center;
  * `anchor={{ x: 0.5, y: 0.5 }}` puts that center on the coordinate. The frame holds the
  * whole art, because Android draws a marker as a picture of its frame.
  */
-const frameFor = (maxSize: number, anchor: ArtAnchor) => {
-  const artWidth = maxSize * anchor.aspectRatio;
+const frameFor = (size: number, anchor: ArtAnchor) => {
+  const artWidth = size * anchor.aspectRatio;
   const anchorInArtX = anchor.x * artWidth;
-  const anchorInArtY = anchor.y * maxSize;
+  const anchorInArtY = anchor.y * size;
   const halfWidth = Math.max(anchorInArtX, artWidth - anchorInArtX, minTouchTarget / 2);
   const halfHeight = Math.max(
     anchorInArtY,
-    maxSize - anchorInArtY + (anchor.hasStem ? groundPad : 0),
+    size - anchorInArtY + (anchor.hasStem ? groundPad : 0),
     minTouchTarget / 2,
   );
 
@@ -50,9 +48,9 @@ const frameFor = (maxSize: number, anchor: ArtAnchor) => {
  * Architecture draws custom markers off their coordinate (react-native-maps issue
  * #5918), so FlowerMap places the art itself there.
  */
-const FlowerMarker = ({ flower, coordinate, size, maxSize, zIndex, justPlanted, onPress }: FlowerMarkerProps) => {
+const FlowerMarker = ({ flower, coordinate, size, zIndex, justPlanted, onPress }: FlowerMarkerProps) => {
   const growing = isGrowing(flower);
-  const frame = frameFor(maxSize, anchorFor(flower));
+  const frame = frameFor(size, anchorFor(flower));
   const place = flower.placeName ? `, ${flower.placeName}` : "";
   const label = growing
     ? `${justPlanted ? "Your new flower" : "Locked flower"}${place}`

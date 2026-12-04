@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react";
+import { Image as ExpoImage } from "expo-image";
 import { Animated, Easing, Image, StyleSheet, View } from "react-native";
 import Svg, { Defs, LinearGradient, Path, Polygon, Stop } from "react-native-svg";
 
@@ -145,8 +146,9 @@ const BouquetFlower = ({ speciesId, slot, delay, still, appear }: BouquetFlowerP
         },
       ]}
     >
-      <Image source={speciesArt[speciesId]} resizeMode="contain" blurRadius={14} style={[styles.art, size, styles.glow]} />
-      <Image source={speciesArt[speciesId]} resizeMode="contain" style={[styles.art, size]} />
+      {/* expo-image: React Native's Image sometimes drew these larger than their box on iOS, cut off. */}
+      <ExpoImage source={speciesArt[speciesId]} contentFit="contain" blurRadius={14} style={[styles.art, size, styles.glow]} />
+      <ExpoImage source={speciesArt[speciesId]} contentFit="contain" style={[styles.art, size]} />
     </Animated.View>
   );
 };

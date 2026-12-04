@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { type LayoutChangeEvent, Platform, StyleSheet, View } from "react-native";
 import MapView, { type Point, type Region } from "react-native-maps";
 
 import type { Coordinates, Flower, FlowerId } from "@/domain/types";
@@ -28,18 +28,27 @@ type PlacedFlower = { flower: Flower; coordinate: Coordinates };
 // (react-native-maps issue #5918). Android markers are placed correctly.
 const drawsOverMap = Platform.OS === "ios";
 
-// Marker size follows the zoom: about 56 pt at street level, smaller when zoomed out,
-// larger when zoomed in, within limits so pins stay tappable and do not cover the map.
-const markerSize = { atReferenceZoom: 56, referenceZoom: 14, growthPerZoom: 0.4, min: 24, max: 96, step: 4 };
+// Flowers keep one size on screen at every zoom, like map pins: zooming in makes them
+// smaller next to the map, zooming out makes them larger. Nothing redraws during a pinch.
+const flowerSize = 56;
 
-const markerSizeFor = (region: Region) => {
-  const zoom = Math.log2(360 / region.longitudeDelta);
-  const size =
-    markerSize.atReferenceZoom * 2 ** ((zoom - markerSize.referenceZoom) * markerSize.growthPerZoom);
-  const clamped = Math.min(markerSize.max, Math.max(markerSize.min, size));
+const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+// Web Mercator, the projection Apple Maps uses: north-south distance on screen.
+const mercatorY = (latitude: number) => Math.log(Math.tan(Math.PI / 4 + toRadians(latitude) / 2));
 
-  // Steps, so markers redraw a few times during a pinch instead of on every frame.
-  return Math.round(clamped / markerSize.step) * markerSize.step;
+/**
+ * A coordinate's screen point, worked out from the map's current region. `center` is
+ * where the region's center is on screen (it stays put while the map moves). The map
+ * is flat and north-up (no rotation or tilt), so this matches the map exactly, and it
+ * is instant: asking the map for each point is async and fell behind during a pinch.
+ */
+const screenPoint = (coordinate: Coordinates, region: Region, mapWidth: number, center: Point): Point => {
+  const pointsPerRadian = mapWidth / toRadians(region.longitudeDelta);
+
+  return {
+    x: center.x + toRadians(coordinate.longitude - region.longitude) * pointsPerRadian,
+    y: center.y - (mercatorY(coordinate.latitude) - mercatorY(region.latitude)) * pointsPerRadian,
+  };
 };
 
 // Stanford campus, where the team and testers are. Used when no flower has a
@@ -91,7 +100,6 @@ const FlowerMap = ({
     return userCoordinate ? regionAround(userCoordinate) : fallbackRegion;
   });
 
-  const [size, setSize] = useState(() => markerSizeFor(initialRegion));
 
   // The user's position often arrives after the map. With no flowers to show, go there.
   const hasPlacedFlowers = placed.length > 0;
@@ -115,51 +123,78 @@ const FlowerMap = ({
     }
   }, [focusFlowerId, placed]);
 
-  // iOS: each flower's coordinate as a screen point, read from the map itself, so the
-  // art drawn over the map (FlowerPin) follows every pan, zoom and rotation.
-  const [points, setPoints] = useState<Map<FlowerId, Point>>(new Map());
-  const pointsRequest = useRef(0);
-  // The live position from the map's own blue dot, and where it is on screen. The
-  // flowers sit under a copy of the dot (UserLocationDot).
+  // iOS: the art drawn over the map (FlowerPin) follows the map. Each flower's screen
+  // point comes from the current region (screenPoint), updated on every frame of a gesture.
+  const [region, setRegion] = useState<Region>(initialRegion);
+  const latestRegion = useRef(region);
+  const [mapWidth, setMapWidth] = useState(0);
+  // Where the region's center is on screen. Asked from the map once it is ready and after
+  // each gesture, because the top and bottom padding move it off the middle.
+  const [center, setCenter] = useState<Point | null>(null);
+  // The live position from the map's own blue dot. The flowers sit under a copy of it.
   const [liveUserCoordinate, setLiveUserCoordinate] = useState<Coordinates | null>(null);
-  const [userPoint, setUserPoint] = useState<Point | null>(null);
   const dotCoordinate = showsUserLocation ? (liveUserCoordinate ?? userCoordinate) : null;
 
-  const updatePoints = useCallback(async () => {
+  const measureCenter = useCallback(async (current: Region, width: number) => {
     const map = mapRef.current;
 
     if (!drawsOverMap || !map) {
       return;
     }
 
-    const request = ++pointsRequest.current;
-
     try {
-      const [entries, dot] = await Promise.all([
-        Promise.all(
-          placed.map(async ({ flower, coordinate }) => [flower.id, await map.pointForCoordinate(coordinate)] as const),
-        ),
-        dotCoordinate ? map.pointForCoordinate(dotCoordinate) : Promise.resolve(null),
+      // The center, and a point a little east of it: the gap is the map's true scale.
+      // Apple Maps can widen the first region to fit the screen before it reports one.
+      const [middle, east] = await Promise.all([
+        map.pointForCoordinate({ latitude: current.latitude, longitude: current.longitude }),
+        map.pointForCoordinate({ latitude: current.latitude, longitude: current.longitude + 0.001 }),
       ]);
 
-      // Answers can arrive out of order during a gesture: keep only the newest.
-      if (request === pointsRequest.current) {
-        setPoints(new Map(entries));
-        setUserPoint(dot);
+      setCenter(middle);
+
+      const pointsPerDegree = (east.x - middle.x) / 0.001;
+
+      // Skip if the map moved meanwhile: its newer region is already in state.
+      if (width > 0 && pointsPerDegree > 0 && latestRegion.current === current) {
+        const corrected = { ...current, longitudeDelta: width / pointsPerDegree };
+
+        latestRegion.current = corrected;
+        setRegion(corrected);
       }
     } catch {
       // The map is not ready yet or is unmounting. The next region change tries again.
     }
-  }, [placed, dotCoordinate]);
+  }, []);
 
+  // New top or bottom padding moves the region's center on screen.
   useEffect(() => {
-    void updatePoints();
-  }, [updatePoints]);
+    void measureCenter(latestRegion.current, mapWidth);
+  }, [edgePadding.top, edgePadding.bottom, mapWidth, measureCenter]);
 
-  const onRegionChange = (region: Region) => {
-    setSize(markerSizeFor(region));
-    void updatePoints();
+  const points = useMemo(() => {
+    if (!center || mapWidth === 0) {
+      return new Map<FlowerId, Point>();
+    }
+
+    return new Map(
+      placed.map(({ flower, coordinate }) => [flower.id, screenPoint(coordinate, region, mapWidth, center)] as const),
+    );
+  }, [placed, region, mapWidth, center]);
+  const userPoint =
+    dotCoordinate && center && mapWidth > 0 ? screenPoint(dotCoordinate, region, mapWidth, center) : null;
+
+  const onRegionChange = (next: Region) => {
+    latestRegion.current = next;
+    setRegion(next);
   };
+
+  const onRegionChangeComplete = (next: Region) => {
+    onRegionChange(next);
+    void measureCenter(next, mapWidth);
+  };
+
+  // A new width re-measures through the effect above.
+  const onLayout = (event: LayoutChangeEvent) => setMapWidth(event.nativeEvent.layout.width);
 
   return (
     <>
@@ -179,10 +214,10 @@ const FlowerMap = ({
         showsCompass={false}
         mapPadding={{ top: edgePadding.top, bottom: edgePadding.bottom, left: 0, right: 0 }}
         accessibilityLabel="Map of your flowers"
-        onMapReady={() => void updatePoints()}
-        onLayout={() => void updatePoints()}
+        onMapReady={() => void measureCenter(latestRegion.current, mapWidth)}
+        onLayout={onLayout}
         onRegionChange={onRegionChange}
-        onRegionChangeComplete={onRegionChange}
+        onRegionChangeComplete={onRegionChangeComplete}
         onUserLocationChange={(event) => {
           const coordinate = event.nativeEvent.coordinate;
 
@@ -195,13 +230,11 @@ const FlowerMap = ({
           placed.map(({ flower, coordinate }, index) => (
             <FlowerMarker
               zIndex={index}
-              // The frame stays one size while zooming (see FlowerMarker), so the marker is not
-              // recreated. A new look (bud to bloom) gets a new frame, so a new marker.
+              // A new look (bud to bloom) gets a new frame, so a new marker.
               key={`${flower.id}-${flower.bloomedAt === null ? "bud" : "bloom"}`}
               flower={flower}
               coordinate={coordinate}
-              size={size}
-              maxSize={markerSize.max}
+              size={flowerSize}
               justPlanted={flower.id === justPlantedFlowerId}
               onPress={() => onPressFlower(flower)}
             />
@@ -219,7 +252,7 @@ const FlowerMap = ({
                   key={flower.id}
                   flower={flower}
                   point={point}
-                  size={size}
+                  size={flowerSize}
                   justPlanted={flower.id === justPlantedFlowerId}
                   onPress={() => onPressFlower(flower)}
                 />
