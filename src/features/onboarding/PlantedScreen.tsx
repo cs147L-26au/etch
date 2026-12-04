@@ -22,6 +22,13 @@ type PlantedScreenProps = {
 
 const noPadding = { top: 0, bottom: 0 };
 
+// What happens to the drawing now, and why it stays hidden for a while.
+const points = [
+  "Your drawing stays hidden until Sunday at 9 am.",
+  "That way you draw what you notice and move on, without going back to judge or fix it.",
+  "On Sunday it comes back to you as a flower, in a bouquet with everything you drew this week.",
+];
+
 /** O.6: the first flower, as a bud on the map, and what it becomes: back as a flower on Sunday. */
 const PlantedScreen = ({ flowerId }: PlantedScreenProps) => {
   const router = useRouter();
@@ -73,7 +80,7 @@ const PlantedScreen = ({ flowerId }: PlantedScreenProps) => {
         )}
       </View>
       <View style={styles.points}>
-        {["But you can't see it until the end of the week.", "We'll give it back to you as a bouquet, with every other sketch you make this week."].map(
+        {points.map(
           (point, index) => (
             <View key={point} style={styles.point}>
               <View style={styles.number}>
