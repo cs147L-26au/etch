@@ -31,6 +31,22 @@ const footerFlowers: { speciesId: SpeciesId; tilt: number }[] = [
   { speciesId: "pressed-larkspur", tilt: 7 },
 ];
 
+// The three words Etch uses, so people can come back here to look them up.
+const terms = [
+  {
+    name: "Seed",
+    description: "A small prompt to look for, like a color or a pattern. You get three new seeds every day.",
+  },
+  {
+    name: "Flower",
+    description: "Your drawing, with a photo of what inspired it. It's planted on your map, and stays hidden until Sunday.",
+  },
+  {
+    name: "Bouquet",
+    description: "Every Sunday, your week's flowers come back to you as a bouquet. You can also make bouquets to send.",
+  },
+];
+
 const maxCardWidth = 420;
 const openDuration = 500;
 const closeDuration = 280;
@@ -203,24 +219,33 @@ const AboutEtchCard = ({ visible, onDismiss }: AboutEtchCardProps) => {
                   Why etch?
                 </Text>
                 <Text style={styles.body}>
-                  Creativity doesn't have to start with a masterpiece. Sometimes, it starts with
-                  noticing something small.
+                  Art doesn't have to be a masterpiece. Etch gives you a small reason to look around each
+                  day and draw what you notice.
                 </Text>
-                <Text style={styles.body}>
-                  A color on your walk. A pattern on the sidewalk. A moment worth remembering.
-                </Text>
-                <Text style={styles.body}>
-                  Etch gives you a little seed of inspiration each day. Make something from it, watch
-                  your flowers grow, and gather your creations into bouquets to keep or share.
-                </Text>
-                <Text style={styles.closing}>A little art, just for the joy of it.</Text>
 
-                <View style={styles.flowers}>
-                  {footerFlowers.map(({ speciesId, tilt }) => (
-                    <SpeciesArt key={speciesId} speciesId={speciesId} size={36} tilt={tilt} />
+                <Text maxFontSizeMultiplier={maxScale.title} accessibilityRole="header" style={styles.subheading}>
+                  How it works
+                </Text>
+                <View style={styles.steps}>
+                  {terms.map(({ name, description }) => (
+                    <View key={name} style={styles.step} accessible accessibilityLabel={`${name}: ${description}`}>
+                      <Text maxFontSizeMultiplier={maxScale.title} style={styles.stepName}>
+                        {name}
+                      </Text>
+                      <Text style={styles.stepText}>{description}</Text>
+                    </View>
                   ))}
                 </View>
+
+
               </ScrollView>
+
+              {/* Outside the scroll, so the flowers always show at the bottom of the card. */}
+              <View style={styles.flowers} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                {footerFlowers.map(({ speciesId, tilt }) => (
+                  <SpeciesArt key={speciesId} speciesId={speciesId} size={36} tilt={tilt} />
+                ))}
+              </View>
 
               <Pressable
                 onPress={onDismiss}
@@ -260,7 +285,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
-    paddingBottom: spacing.lg,
+    paddingBottom: spacing.xs,
   },
   brand: {
     alignItems: "center",
@@ -285,17 +310,34 @@ const styles = StyleSheet.create({
     color: colors.inkSoft,
     marginBottom: spacing.sm,
   },
-  closing: {
+  subheading: {
+    ...textStyles.heading,
+    color: colors.ink,
+    marginTop: spacing.sm,
+  },
+  steps: {
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  step: {
+    gap: 2,
+  },
+  stepName: {
     ...textStyles.body,
     fontFamily: fonts.serifMedium,
     color: colors.ink,
-    marginTop: spacing.xxs,
+  },
+  stepText: {
+    ...textStyles.body,
+    color: colors.inkSoft,
   },
   flowers: {
     flexDirection: "row",
     justifyContent: "center",
     gap: spacing.sm,
-    marginTop: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.lg,
   },
   close: {
     position: "absolute",
