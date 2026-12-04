@@ -72,7 +72,6 @@ const NameStep = ({ header, footnote, onSubmit }: NameStepProps) => {
           autoComplete="given-name"
           textContentType="givenName"
           maxLength={maxNameLength}
-          returnKeyType="done"
           onSubmitEditing={submit}
         />
       </View>

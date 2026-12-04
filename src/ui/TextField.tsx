@@ -13,6 +13,7 @@ import { colors, fonts, minTouchTarget, spacing, textStyles } from "@/theme";
 
 import { EyeIcon, EyeOffIcon } from "./icons";
 import MonoLabel from "./MonoLabel";
+import useDoneReturnKey from "./useDoneReturnKey";
 
 type TextFieldProps = Omit<TextInputProps, "style" | "ref"> & {
   ref?: Ref<TextInputInstance>;
@@ -31,6 +32,7 @@ type TextFieldProps = Omit<TextInputProps, "style" | "ref"> & {
  */
 const TextField = ({ ref, label, error, hint, invalid = false, secureTextEntry, ...inputProps }: TextFieldProps) => {
   const [shown, setShown] = useState(false);
+  const returnKeyType = useDoneReturnKey();
   const isPassword = secureTextEntry === true;
 
   return (
@@ -45,6 +47,8 @@ const TextField = ({ ref, label, error, hint, invalid = false, secureTextEntry, 
           accessibilityHint={error ?? hint}
           placeholderTextColor={colors.inkMuted}
           selectionColor={colors.ink}
+          // Every keyboard in the app gets the same Done key (the blue check on iOS).
+          returnKeyType={returnKeyType}
           style={styles.input}
           secureTextEntry={isPassword && !shown}
           {...inputProps}

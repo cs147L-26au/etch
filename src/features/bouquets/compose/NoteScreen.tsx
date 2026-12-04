@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Keyboard, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Flower } from "@/domain/types";
@@ -12,6 +12,7 @@ import PaperCard from "@/ui/PaperCard";
 import PillButton from "@/ui/PillButton";
 import TextField from "@/ui/TextField";
 import TextLink from "@/ui/TextLink";
+import useDoneReturnKey from "@/ui/useDoneReturnKey";
 import { colors, fonts, radii, spacing, textStyles } from "@/theme";
 
 import ComposeHeader from "./ComposeHeader";
@@ -32,7 +33,7 @@ const NoteScreen = () => {
   const [savingDraft, setSavingDraft] = useState(false);
   // Which note idea shows under the buttons. Null: none yet.
   const [ideaIndex, setIdeaIndex] = useState<number | null>(null);
-  const [noteFocused, setNoteFocused] = useState(false);
+  const noteReturnKey = useDoneReturnKey();
 
   const picked = useMemo(
     () => compose.flowerIds.map((id) => flowers.find((flower) => flower.id === id)).filter((f): f is Flower => Boolean(f)),
@@ -111,7 +112,6 @@ const NoteScreen = () => {
             onChangeText={(text) => compose.setTitle(text.slice(0, maxTitle))}
             placeholder={suggestedTitle(picked)}
             autoCapitalize="sentences"
-            returnKeyType="next"
           />
         </View>
 
@@ -122,20 +122,13 @@ const NoteScreen = () => {
             placeholder="Write something for them"
             placeholderTextColor={colors.inkMuted}
             multiline
+            // The keyboard's own key says "Done" and puts the keyboard away (instead of a new line).
+            returnKeyType={noteReturnKey}
+            submitBehavior="blurAndSubmit"
             accessibilityLabel="Note"
-            onFocus={() => setNoteFocused(true)}
-            onBlur={() => setNoteFocused(false)}
             style={styles.noteInput}
           />
-          <View style={styles.noteFooter}>
-            {/* Return adds a new line in a note, so this is the way to put the keyboard away. */}
-            {noteFocused ? (
-              <TextLink label="Done typing" align="start" onPress={() => Keyboard.dismiss()} />
-            ) : (
-              <View />
-            )}
-            <MonoLabel size="small">{`${compose.note.length} / ${maxNote}`}</MonoLabel>
-          </View>
+          <MonoLabel size="small" style={styles.counter}>{`${compose.note.length} / ${maxNote}`}</MonoLabel>
         </PaperCard>
 
         <View style={styles.helpers}>
@@ -230,10 +223,8 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlignVertical: "top",
   },
-  noteFooter: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+  counter: {
+    alignSelf: "flex-end",
     marginTop: spacing.xs,
   },
   idea: {
