@@ -30,7 +30,6 @@ const BottomSheet = ({ visible, onDismiss, children, accessibilityLabel }: Botto
         <View accessibilityViewIsModal accessibilityLabel={accessibilityLabel}>
           <CrimpEdge color={colors.card} depth={5} teeth={25} />
           <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.lg }]}>
-            <View style={styles.handle} />
             {children}
           </View>
         </View>
@@ -54,13 +53,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     paddingTop: spacing.lg,
     paddingHorizontal: spacing.screenGutter,
-  },
-  handle: {
-    alignSelf: "center",
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    marginBottom: 20,
-    backgroundColor: colors.hairline,
   },
 });
