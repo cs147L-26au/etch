@@ -44,7 +44,9 @@ const TourStartScreen = () => {
         <SpeciesArt speciesId="cherry-blossom" size={70} tilt={-10} style={styles.small} />
         <SpeciesArt speciesId="geranium" size={120} tilt={12} style={styles.big} />
       </View>
-      <MonoLabel>{profile ? `Welcome, ${profile.displayName}` : "Welcome"}</MonoLabel>
+      <Text maxFontSizeMultiplier={maxScale.title} style={styles.welcome}>
+        {profile ? `Welcome, ${profile.displayName}` : "Welcome"}
+      </Text>
       <Text maxFontSizeMultiplier={maxScale.display} accessibilityRole="header" style={styles.title}>
         Let's plant your first flower
       </Text>
@@ -79,6 +81,10 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 6,
     top: 26,
+  },
+  welcome: {
+    ...textStyles.heading,
+    color: colors.inkSoft,
   },
   title: {
     ...textStyles.display,
