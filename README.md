@@ -126,8 +126,7 @@ This is a working app, but some parts are simpler than the full design:
 
 - The seed prompts come from a fixed list of 60 prompts that we wrote.
 - Each flower's species (cherry blossom, geranium, pressed larkspur and so on) comes from its seed's category, not from your drawing.
-- Etch's weekly note fills in a template with how many pieces you drew and about how far you walked between them.
-- Suggest a note picks from a fixed list of 10 note ideas that we wrote.
+- Etch's weekly note fills in a template with how many pieces you drew and about how far you walked between them. Suggest a note picks from a fixed list of 10 note ideas that we wrote.
 - The demo account's flowers, places and bouquets are example data that we made. Its place photos come from Wikimedia Commons, and its drawings are stand-ins from our moodboard. Credits are in `scripts/demo-account/photos/CREDITS.md`.
 
 **Wizard of Oz techniques**
