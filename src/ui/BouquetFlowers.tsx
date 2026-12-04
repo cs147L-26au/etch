@@ -19,7 +19,7 @@ type BouquetFlowersProps = {
 };
 
 /**
- * An opened bouquet's sketches (3.13): label, gallery, a line under it. One
+ * An opened bouquet's flowers (3.13): label, gallery, a line under it. One
  * layout for every bouquet screen (weekly present, a bouquet you made, a gift
  * to yourself), so they all look the same. "Done viewing bouquet" shows only
  * here, not on the wrapped bouquet, where it would be easy to tap by accident.

@@ -11,7 +11,7 @@ type DoneViewingButtonProps = {
 };
 
 /**
- * "Done viewing bouquet": the way out of a bouquet's sketches (see BouquetFlowers).
+ * "Done viewing bouquet": the way out of a bouquet's flowers (see BouquetFlowers).
  * Sits at the bottom of the screen.
  */
 const DoneViewingButton = ({ onPress, variant = "solid" }: DoneViewingButtonProps) => (
