@@ -35,14 +35,14 @@ const ShareScreen = () => {
 
   const title = compose.title.trim() || "Untitled bouquet";
   const again = compose.sentTo.length > 0;
-  const species = useMemo(
+  const picked = useMemo(
     () =>
       compose.flowerIds
         .map((id) => flowers.find((flower) => flower.id === id))
-        .filter((flower): flower is Flower => Boolean(flower))
-        .map((flower) => flower.speciesId),
+        .filter((flower): flower is Flower => Boolean(flower)),
     [compose.flowerIds, flowers],
   );
+  const species = picked.map((flower) => flower.speciesId);
   const gifContent: GifContent = {
     species,
     title,
@@ -87,6 +87,7 @@ const ShareScreen = () => {
           <View style={styles.actions}>
             <SendButtons
               content={gifContent}
+              flowers={picked}
               send={compose.send}
               onSent={() => router.push("/compose/sent")}
             />
@@ -101,7 +102,7 @@ const ShareScreen = () => {
             <TextLink label="Save draft" onPress={() => void saveDraft()} />
           </View>
           <Text style={styles.footnote}>
-            Share sends a GIF they see play right in the chat. Send to yourself has no GIF: it opens in etch on the day you pick.
+            Share sends a GIF they see play right in the chat, with each sketch’s artwork and inspo pic. Send to yourself has no GIF: it opens in etch on the day you pick.
           </Text>
         </View>
       </ScrollView>

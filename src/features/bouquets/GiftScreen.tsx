@@ -122,7 +122,7 @@ const GiftScreen = ({ bouquetId, mode = "auto" }: GiftScreenProps) => {
 
   const share = async (uri: string) => {
     try {
-      await shareGif(uri, bouquet?.title ?? "Bouquet");
+      await shareGif(uri, bouquet?.title ?? "Bouquet", picked);
     } catch {
       setShareError("The share sheet didn’t open. Try again.");
     }
