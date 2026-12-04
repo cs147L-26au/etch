@@ -35,7 +35,15 @@ Expo copies every `EXPO_PUBLIC_` variable into the app bundle. Never give the se
 
    `db push` runs every migration in `supabase/migrations/` that the project does not have yet. To change the schema, add a new migration file (`npx supabase@3.2.0 migration new <name>`). Do not edit a migration that already ran.
 
-5. Fill the demo account: `npm run demo:reset`.
+5. Deploy the `place-name` Edge Function, which names the place where a flower is planted ("Lake Lagunita"):
+
+   ```sh
+   npx supabase@3.2.0 functions deploy place-name
+   ```
+
+   It needs no extra secrets: Supabase gives every function the project URL and secret key. Deploy it again after you change `supabase/functions/place-name/`. Without it, the app still works and keeps the phone's own place name.
+
+6. Fill the demo account: `npm run demo:reset`.
 
 ## Change password
 

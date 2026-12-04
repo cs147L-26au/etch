@@ -1,98 +1,179 @@
-# Etch
+# etch
 
-Etch is a CS 147 / CS 147L final project. Each day brings a packet of drawing prompts (seeds). You sketch one, snap the sketch and what inspired it, and the app plants it as a flower where you are. Flowers bloom in your weekly present, and you can tie them into bouquets to send to a friend or to yourself later.
+Sketch without Stress
 
-Built with Expo SDK 58, React Native, TypeScript, Expo Router and Supabase.
+Kelly | Elsa | Ahyan | Jia
 
-## What it does
+GitHub repo: [https://github.com/cs147L-26au/etch](https://github.com/cs147L-26au/etch) | Figma File: [A8-Prototype](https://www.figma.com/design/UdmNbujdBJAxcY0pmBmA6e/A8-Prototype)
 
-- **Seeds:** a new packet of drawing prompts every day, on Home.
-- **Plant a sketch:** take two photos, your artwork and the place or thing that inspired it. The app saves your location and names the place, for example "Stanford University".
-- **Sketches:** your flowers on a map or in a list. New ones stay locked until the weekly present opens on Sunday at 9:00 am, then they bloom.
-- **Bouquets:** pick up to 7 bloomed flowers, add a title and a note.
-- **Send it:**
-  - **Share:** the app makes an animated GIF of the bouquet and opens the share sheet. Your friend sees it play in Messages, WhatsApp or email. They don't need the app.
-  - **Send to yourself:** pick a day, and it shows up on Home as a gift to open then.
-- **Your bouquets:** "Created" and "Received" lists. On a bouquet's page you can rename who it went to, reschedule, cancel or share it again.
+## 🌷 Target audience
 
-## Run it (graders and teammates)
+Etch is for creatives who feel burned out and have lost the joy of making. It starts with something small that you notice, like a color on your walk or a pattern on the sidewalk.
 
-1. Put the `.env` file (from the Canvas submission, or from a teammate) in this folder. `.env.example` lists the variables.
-2. Use Node.js 22 and install: `npm install`
-3. Start Metro: `npm start`
-4. Open **Expo Go** (SDK 58) on your phone and scan the QR code. The phone and the computer must be on the same Wi-Fi. If the network blocks that, use `npm run start:tunnel` instead.
+Each day, Etch gives you a small seed of inspiration: a drawing prompt. You draw it on paper, snap the drawing and what inspired it, and plant it as a flower where you are. Once a week your flowers bloom and come back to you as a bouquet. Tie your flowers into bouquets and send them to a friend, or to yourself for later.
 
-Then pick one of the two test flows:
+## 🌷 Design tools
 
-- **See the app with data:** tap "Log in" and use the demo login from the submission. The demo account has about two weeks of flowers around San Francisco (most bloomed, a few growing) and a few bouquets. The whole team shares it.
-- **Try it as a new user:** tap "Create an account" with any unused email, for example `you+test1@stanford.edu`. You get the tour and an empty app. Anything you plant uses your real location.
+We designed Etch in Figma and built it as a working phone app with Expo (React Native and TypeScript). Accounts, flowers, photos and bouquets are saved in Supabase. The app runs on iPhone and Android through Expo Go, and every screen is made for a phone held in portrait.
 
-`npm run demo:reset` puts the demo account back to its known state. It needs the secret key in `.env`. Setup, keys and the test flows in detail: [docs/supabase.md](docs/supabase.md).
+## 🌷 Overview
 
-## Development build
+### Task 1: Plant a sketch
 
-Everything runs in Expo Go. The team also has a development build (the "etch" app from the build leader's link or TestFlight). To use it:
+Open today's seed packet → pick a seed → draw it on paper → snap your artwork and the place that inspired it → see your flower on the map.
 
-```sh
-npm run start:dev
-```
+### Task 2: Open your weekly present
 
-Open the etch app on your phone and pick the server, or enter its address (`http://<your computer's IP>:8081`). `npm run start:dev:tunnel` works on any network.
+On Sunday, open the bouquet Etch made from your week → read Etch's note → look back at each sketch and where you made it.
 
-A development build only has the native code that was in it when it was built. After someone adds a library with native code, the build leader has to rebuild before that feature works in the development build. Expo Go doesn't need a rebuild. The GIF send (`react-native-view-shot`, `expo-sharing`) is the latest one.
+### Task 3: Make and send a bouquet
 
-### For the build leader
+Pick up to 7 bloomed flowers → name the bouquet and write a note → preview it as they'll see it → share it as a GIF, or send it to yourself for later.
 
-Sign in with your own invited Expo account and check the project:
+## 🌷 Operating instructions
 
-```sh
-npx eas-cli@latest login
-npx eas-cli@latest project:info
-```
+### Task 1: Plant a sketch
 
-Then run the build you need:
+**Goal:** Turn one of today's seeds into a flower. You draw on real paper, and Etch keeps the drawing together with the place it came from.
 
-```sh
-# Development app for a phone. It loads code from Metro.
-npx eas-cli@latest build --profile development --platform ios
-npx eas-cli@latest build --profile development --platform android
+**Screens and components**
 
-# Development app for the iOS Simulator.
-npx eas-cli@latest build --profile development-simulator --platform ios
+1\. **Home, seed packet:** Today's packet says how many seeds you have. Tap Tear open, and today's seeds slide out, each with a drawing prompt.
 
-# Standalone preview, with the current code built in.
-npx eas-cli@latest build --profile preview --platform ios
-npx eas-cli@latest build --profile preview --platform android
-```
+<img src="docs/readme/task1-home-packet.jpg" width="220" alt="Home with today's seed packet">
 
-Share the install link. An iPhone must be registered in the class Apple Developer account before the build, or the build won't install on it. A preview build replaces the development app on that phone, so reinstall the development app before going back to `npm run start:dev`.
+2\. **Pick a seed:** Tap the seed you want. The next screen says "Draw it on paper." Draw it, then tap I've drawn it.
 
-## Code layout
+<img src="docs/readme/task1-draw-it-on-paper.jpg" width="220" alt="A seed with the steps: go outside and look, draw it on paper, capture and plant sketch">
 
-```text
-src/app/        Routes (Expo Router). Thin files that render a screen.
-src/features/   Screens and their parts: onboarding, home, plant, flowers, bouquets, settings.
-src/ui/         Shared components (buttons, sheets, the map, the wrapped bouquet).
-src/state/      Providers and hooks: auth, seed packets, flowers, places, the clock.
-src/data/       Repositories. Supabase lives behind these interfaces.
-src/domain/     Types and rules, such as when a flower blooms.
-supabase/       Database migrations.
-scripts/        The demo account reset and its photos.
-```
+3\. **Snap your artwork:** The camera opens. Point it at your drawing and tap the shutter, or pick a photo from your library.
 
-The names and rules are in [docs/data-model.md](docs/data-model.md), and the course spec is in [docs/cs147l.md](docs/cs147l.md).
+<img src="docs/readme/task1-snap-artwork.jpg" width="220" alt="Plant sketch camera with the artwork photo taken">
 
-## Checks
+4\. **Snap your inspo pic:** Then take a photo of what inspired it, such as the place you're in. Tap Retake both to start over, or Plant sketch to save.
 
-Run these before you open a pull request:
+<img src="docs/readme/task1-plant-sketch.jpg" width="220" alt="Both photos taken, with Retake both and Plant sketch">
 
-```sh
-npm run typecheck
-npx expo install --check
-```
+5\. **Sketches map:** Etch saves your location and names the place, for example "Stanford University". Your new flower appears on the map with a lock: it grows until your next weekly present. Use Map and List at the top to switch views.
 
-Never commit `.env`. The secret key (`SUPABASE_SECRET_KEY`) must never get an `EXPO_PUBLIC_` prefix, because Expo copies those into the app.
+<img src="docs/readme/task1-sketches-map.jpg" width="220" alt="Sketches map with a locked flower">
 
-## Credits
+6\. **A flower:** Tap a bloomed flower to see your artwork with your inspo pic tucked behind it, the date and the place.
 
-The demo account's place photos are from Wikimedia Commons, and its drawings are stand-ins from the team moodboard. Details and licenses: [scripts/demo-account/photos/CREDITS.md](scripts/demo-account/photos/CREDITS.md).
+<img src="docs/readme/task1-flower.jpg" width="220" alt="A bloomed flower with its artwork, inspo pic, date and place">
+
+### Task 2: Open your weekly present
+
+**Goal:** See your week of sketches come back to you as a bouquet.
+
+**Screens and components**
+
+1\. **Home, your bouquet is ready:** Every Sunday at 9:00 am, the flowers you planted that week bloom. A card on Home says "Your bouquet is ready." Tap it. Later in the week, the same card shows "This week's bouquet" with View, and past ones are under Received in Bouquets.
+
+<img src="docs/readme/task2-bouquet-ready.jpg" width="220" alt="Your bouquet is ready, with Open bouquet">
+
+2\. **Open bouquet:** Tap Open bouquet. The wrapped bouquet opens, with a note from Etch on its string, for example "Good job this week! You drew 7 pieces."
+
+<img src="docs/readme/task2-open-bouquet.jpg" width="220" alt="The opened bouquet with Etch's note">
+
+3\. **Your sketches:** Tap the bouquet ("Tap to view sketches"). Each one shows your artwork, your inspo pic and where you made it. These flowers are now ready to go into bouquets.
+
+<img src="docs/readme/task2-week-sketches.jpg" width="220" alt="One of the week's sketches with its inspo pic">
+
+### Task 3: Make and send a bouquet
+
+**Goal:** Gather some of your flowers into a bouquet and send it to a friend, or to yourself in the future.
+
+**Screens and components**
+
+1\. **Bouquets tab:** Tap Create a bouquet.
+
+<img src="docs/readme/task3-bouquets-tab.jpg" width="220" alt="Bouquets tab">
+
+2\. **Pick flowers:** Tap up to 7 bloomed flowers. The number on each one is its order in the bouquet. Flowers that are still growing show a lock. Tap Next.
+
+<img src="docs/readme/task3-pick-flowers.jpg" width="220" alt="Pick flowers, with two picked and three locked">
+
+3\. **Name it and write a note:** Give the bouquet a name and write a note. Both are optional. Suggest a note writes one for you from the places you picked. Tap Next.
+
+<img src="docs/readme/task3-add-note.jpg" width="220" alt="Add a note">
+
+4\. **Preview:** See the bouquet as they'll see it, with the places it came from. Tap the bouquet to look at the sketches, then tap Looks good.
+
+<img src="docs/readme/task3-preview.jpg" width="220" alt="Bouquet preview">
+
+5\. **Send it:** Type who it's for (optional), then pick one:
+
+- **Share:** Etch makes an animated GIF of your bouquet and opens the share sheet. Pick Messages, WhatsApp, email or any app. Your friend sees it play in the chat and doesn't need Etch.
+- **Send to yourself:** pick a day. On that day it shows up on Home as a gift to yourself.
+
+<img src="docs/readme/task3-send-it.jpg" width="220" alt="Who it's for, with Share and Send to yourself"> <img src="docs/readme/task3-gif.jpg" width="220" alt="The GIF your friend gets">
+
+6\. **Sent:** You see "Bouquet sent." Tap View in Bouquets to find it under Created. On its page, change who it's for or share the GIF again. For a gift to yourself, pick a new day or cancel it there.
+
+<img src="docs/readme/task3-sent.jpg" width="220" alt="Bouquet sent"> <img src="docs/readme/task3-bouquet-page.jpg" width="220" alt="The sent bouquet's page">
+
+## 🌷 Testing setup
+
+Use a phone in portrait mode. You don't need to go anywhere or bring art supplies: any photo works, and the demo account already has flowers.
+
+**CS 147 teaching team:** install Etch from the TestFlight invite. The teaching team makes this build from our repo, so there is nothing to set up. Log in with the demo account. We sent its email and password to the teaching team privately.
+
+**Run it from the code (CS 147L graders and anyone else):** you need Node.js 22 on a computer and Expo Go (SDK 58) on your phone.
+
+1. Download the code from [github.com/cs147L-26au/etch](https://github.com/cs147L-26au/etch).
+2. Add a `.env` file to the project folder. CS 147L graders: use the `.env` file from our Canvas submission. Anyone else: copy `.env.example` to `.env` and connect your own Supabase project, as [docs/supabase.md](docs/supabase.md) in the repo explains. A new project starts empty, with no demo account.
+3. Run `npm install`, then `npm start`.
+4. Scan the QR code with your phone. The phone and the computer must be on the same Wi-Fi.
+5. **Choose how to test:**
+   - **Demo account (best for Tasks 2 and 3):** tap Log in and use the demo email and password from our submission. It has about two weeks of flowers around San Francisco, most of them bloomed, a weekly present to open, and a few bouquets.
+   - **New account (best for Task 1):** tap Create an account with any unused email, for example `you+test1@stanford.edu`. You get the tour and an empty app, and anything you plant uses your real location.
+
+Testing tools in Settings: when the app runs from `npm start`, Settings has a For testing section.
+
+- Jump to when the bouquet opens moves the app clock to next Sunday at 9:00 am, so Task 2 works with the flowers you just planted in Task 1. Back to real time undoes it.
+- Start over as a new user deletes that account and its data, then opens the welcome screen.
+
+`npm run demo:reset` puts the demo account back to its starting state.
+
+## 🌷 Limitations
+
+This is a working app, but some parts are simpler than the full design:
+
+- New flowers stay locked until the next Sunday at 9:00 am. To test without waiting, use the demo account, or Jump to when the bouquet opens in Settings.
+- Etch never learns who you text. The share sheet doesn't tell the app which contact you picked, so "who it's for" is whatever you type, and the bouquet's page lets you change it later.
+- Your friend gets a GIF, not a live bouquet. They watch it in the chat, but they can't open it in Etch or reply.
+- A gift to yourself appears on Home on its day. There is no push notification yet.
+- The app needs camera and location access. Without location, a flower is saved with no place name.
+
+**Hard-coded items**
+
+- The seed prompts come from a fixed list of 60 prompts that we wrote.
+- Each flower's species (cherry blossom, geranium, pressed larkspur and so on) comes from its seed's category, not from your drawing.
+- Etch's weekly note and Suggest a note fill in a template with your numbers and place names.
+- The demo account's flowers, places, photos and bouquets are example data that we made.
+
+**Wizard of Oz techniques**
+
+None in the three tasks: the camera, your location and place name, saving to the database, the weekly bloom and the GIF all run for real. The only stand-in is the testing clock in Settings, which pretends it's Sunday so you don't have to wait a week.
+
+## 🌷 Accessibility
+
+**Considerations**
+
+- **Screen readers:** buttons, tabs, map pins and photos have labels for VoiceOver and TalkBack, and custom controls say what they are, for example a button or a header.
+- **Text size:** all text grows with the phone's text size setting. Body text has no limit. Titles and buttons stop growing between 1.5 and 2 times their size, so they still fit on one line. Body text starts at 20 pt and captions at 17 pt, because testers and our heuristic evaluators said the med-fi text was too small.
+- **Contrast:** after the heuristic evaluation we made the camera labels darker. "Inspo pic" went from 4.7:1 to 7.3:1 and "Then, what inspired it" from 3.3:1 to 6.3:1, above the WCAG AA minimum of 4.5:1.
+- **Reduce Motion:** when it is on in the phone's settings, animations, such as the seed packet tearing open, skip to their last frame.
+- **Touch targets:** small icon buttons, such as close and retake, have a larger tap area than they show.
+
+**Limitations**
+
+- The map is slow to use with a screen reader, because you move from pin to pin. The List view shows the same flowers in order, so use List with VoiceOver or TalkBack.
+- A screen reader calls each photo "the artwork" or "the place" and reads the place name, but it cannot say what you drew or photographed.
+- The bouquet GIF that your friend gets has no description in their chat app.
+- Planting a sketch needs a drawing on paper and two photos, so it depends on your hands and the camera. There is no other way to add a flower yet.
+
+## For the team
+
+Supabase setup, migrations, the `place-name` function, the demo account reset and the two test flows: [docs/supabase.md](docs/supabase.md). Data model and code structure: [docs/data-model.md](docs/data-model.md).
