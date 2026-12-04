@@ -117,7 +117,7 @@ Pick up to 7 bloomed flowers → name the bouquet and write a note → preview i
 
 Use a phone in portrait mode. You don't need to go anywhere or bring art supplies: you can photograph anything, and the demo account already has flowers.
 
-**CS 147 teaching team:** install Etch from the TestFlight invite. The teaching team built it from this repo on Dec 7, so there is nothing to set up. Log in with the demo account. We sent its email and password to the teaching team privately.
+**CS 147 teaching team:** install Etch from the TestFlight invite. The teaching team makes this build from our repo, so there is nothing to set up. Log in with the demo account. We sent its email and password to the teaching team privately.
 
 **Run it from the code (CS 147L graders and anyone else):** you need Node.js 22 on a computer and Expo Go (SDK 58) on your phone.
 
