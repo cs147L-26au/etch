@@ -40,27 +40,17 @@ Pick up to 7 bloomed flowers → name the bouquet and write a note → preview i
 
 1\. **Home, seed packet:** Today's packet says how many seeds you have. Tap Tear open, and today's seeds slide out, each with a drawing prompt.
 
-<img src="docs/readme/task1-home-packet.jpg" width="220" alt="Home with today's seed packet">
-
 2\. **Pick a seed:** Tap the seed you want. The next screen says "Draw it on paper." Draw it, then tap I've drawn it.
-
-<img src="docs/readme/task1-draw-it-on-paper.jpg" width="220" alt="A seed with the steps: go outside and look, draw it on paper, capture and plant sketch">
 
 3\. **Snap your artwork:** The camera opens. Point it at your drawing and tap the shutter, or pick a photo from your library.
 
-<img src="docs/readme/task1-snap-artwork.jpg" width="220" alt="Plant sketch camera with the artwork photo taken">
-
 4\. **Snap your inspo pic:** Then take a photo of what inspired it, such as the place you're in. Tap Retake both to start over, or Plant sketch to save.
-
-<img src="docs/readme/task1-plant-sketch.jpg" width="220" alt="Both photos taken, with Retake both and Plant sketch">
 
 5\. **Sketches map:** Etch saves your location and names the place, for example "Stanford University". Your new flower appears on the map with a lock: it grows until your next weekly present. Use Map and List at the top to switch views.
 
-<img src="docs/readme/task1-sketches-map.jpg" width="220" alt="Sketches map with a locked flower">
-
 6\. **A flower:** Tap a bloomed flower to see your artwork with your inspo pic tucked behind it, the date and the place.
 
-<img src="docs/readme/task1-flower.jpg" width="220" alt="A bloomed flower with its artwork, inspo pic, date and place">
+<img src="docs/readme/task1-steps.jpg" alt="Task 1 screens: seed packet, pick a seed, snap artwork, snap inspo pic, sketches map, a flower">
 
 ### Task 2: Open your weekly present
 
@@ -70,15 +60,11 @@ Pick up to 7 bloomed flowers → name the bouquet and write a note → preview i
 
 1\. **Home, your bouquet is ready:** Every Sunday at 9:00 am, the flowers you planted that week bloom. A card on Home says "Your bouquet is ready." Tap it. Later in the week, the same card shows "This week's bouquet" with View, and past ones are under Received in Bouquets.
 
-<img src="docs/readme/task2-bouquet-ready.jpg" width="220" alt="Your bouquet is ready, with Open bouquet">
-
 2\. **Open bouquet:** Tap Open bouquet. The wrapped bouquet opens, with a note from Etch on its string, for example "Good job this week! You drew 7 pieces."
-
-<img src="docs/readme/task2-open-bouquet.jpg" width="220" alt="The opened bouquet with Etch's note">
 
 3\. **Your sketches:** Tap the bouquet ("Tap to view sketches"). Each one shows your artwork, your inspo pic and where you made it. These flowers are now ready to go into bouquets.
 
-<img src="docs/readme/task2-week-sketches.jpg" width="220" alt="One of the week's sketches with its inspo pic">
+<img src="docs/readme/task2-steps.jpg" width="60%" alt="Task 2 screens: bouquet ready, open bouquet, your sketches">
 
 ### Task 3: Make and send a bouquet
 
@@ -88,30 +74,20 @@ Pick up to 7 bloomed flowers → name the bouquet and write a note → preview i
 
 1\. **Bouquets tab:** Tap Create a bouquet.
 
-<img src="docs/readme/task3-bouquets-tab.jpg" width="220" alt="Bouquets tab">
-
 2\. **Pick flowers:** Tap up to 7 bloomed flowers. The number on each one is its order in the bouquet. Flowers that are still growing show a lock. Tap Next.
-
-<img src="docs/readme/task3-pick-flowers.jpg" width="220" alt="Pick flowers, with two picked and three locked">
 
 3\. **Name it and write a note:** Give the bouquet a name and write a note. Both are optional. Suggest a note writes one for you from the places you picked. Tap Next.
 
-<img src="docs/readme/task3-add-note.jpg" width="220" alt="Add a note">
-
 4\. **Preview:** See the bouquet as they'll see it, with the places it came from. Tap the bouquet to look at the sketches, then tap Looks good.
-
-<img src="docs/readme/task3-preview.jpg" width="220" alt="Bouquet preview">
 
 5\. **Send it:** Type who it's for (optional), then pick one:
 
 - **Share:** Etch makes an animated GIF of your bouquet and opens the share sheet. Pick Messages, WhatsApp, email or any app. Your friend sees it play in the chat and doesn't need Etch.
 - **Send to yourself:** pick a day. On that day it shows up on Home as a gift to yourself.
 
-<img src="docs/readme/task3-send-it.jpg" width="220" alt="Who it's for, with Share and Send to yourself"> <img src="docs/readme/task3-gif.jpg" width="220" alt="The GIF your friend gets">
-
 6\. **Sent:** You see "Bouquet sent." Tap View in Bouquets to find it under Created. On its page, change who it's for or share the GIF again. For a gift to yourself, pick a new day or cancel it there.
 
-<img src="docs/readme/task3-sent.jpg" width="220" alt="Bouquet sent"> <img src="docs/readme/task3-bouquet-page.jpg" width="220" alt="The sent bouquet's page">
+<img src="docs/readme/task3-steps.jpg" width="80%" alt="Task 3 screens: bouquets tab, pick flowers, add a note, preview, send it, the GIF they get, sent, bouquet page">
 
 ## 🌷 Testing setup
 
