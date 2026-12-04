@@ -14,7 +14,7 @@ import GlowBackground from "@/ui/GlowBackground";
 import { CloseIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PillButton from "@/ui/PillButton";
-import PresentGallery from "@/ui/PresentGallery";
+import BouquetFlowers from "@/ui/BouquetFlowers";
 import PresentReveal from "@/ui/PresentReveal";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, minTouchTarget, spacing, textStyles } from "@/theme";
@@ -210,7 +210,7 @@ const GiftScreen = ({ bouquetId, mode = "auto" }: GiftScreenProps) => {
       return (
         <View style={styles.gifBody}>
           <MonoLabel style={styles.centered}>{recipient ? `The GIF ${recipient} got` : "The GIF you sent"}</MonoLabel>
-          <View style={styles.gallery}>
+          <View style={styles.gif}>
             {preparing && (
               <GifMaker quiet content={gifContent} onDone={quietDone} onError={quietFailedNow} />
             )}
@@ -227,11 +227,13 @@ const GiftScreen = ({ bouquetId, mode = "auto" }: GiftScreenProps) => {
     if (view === "flowers") {
       return (
         <>
-          <MonoLabel style={styles.centered}>{bouquet.title}</MonoLabel>
-          <View style={styles.gallery}>
-            <PresentGallery flowers={picked} today={toLocalDate(now)} />
-          </View>
-          <Text style={styles.footnote}>Tap a sketch to see the place that inspired it.</Text>
+          <BouquetFlowers
+            label={bouquet.title}
+            flowers={picked}
+            today={toLocalDate(now)}
+            footnote="Tap a sketch to see the place that inspired it."
+            onDone={() => router.back()}
+          />
         </>
       );
     }
@@ -299,7 +301,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginTop: spacing.md,
   },
-  gallery: {
+  gif: {
     alignItems: "center",
     marginTop: spacing.sm,
   },
@@ -314,12 +316,5 @@ const styles = StyleSheet.create({
     ...textStyles.bodySmall,
     textAlign: "center",
     color: colors.danger,
-  },
-  footnote: {
-    ...textStyles.caption,
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.screenGutter,
-    textAlign: "center",
-    color: colors.inkSoft,
   },
 });

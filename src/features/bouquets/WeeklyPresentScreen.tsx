@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { bouquetSpecies } from "@/domain/weeklyPresents";
@@ -12,12 +12,10 @@ import BackLink from "@/ui/BackLink";
 import { formatMonthDay } from "@/ui/format";
 import GlowBackground from "@/ui/GlowBackground";
 import { CloseIcon } from "@/ui/icons";
-import MonoLabel from "@/ui/MonoLabel";
-import PillButton from "@/ui/PillButton";
 import StatusMessage from "@/ui/StatusMessage";
-import { colors, minTouchTarget, spacing, textStyles } from "@/theme";
+import { minTouchTarget, spacing } from "@/theme";
 
-import PresentGallery from "@/ui/PresentGallery";
+import BouquetFlowers from "@/ui/BouquetFlowers";
 import PresentLocked from "./components/PresentLocked";
 import PresentReveal from "@/ui/PresentReveal";
 import { noteBody, noteTeaser } from "./presentCopy";
@@ -108,24 +106,19 @@ const WeeklyPresentScreen = ({ arrivesOn }: WeeklyPresentScreenProps) => {
     if (view === "flowers") {
       return (
         <>
-          <MonoLabel style={styles.centered}>{`This week's bouquet, ${day}`}</MonoLabel>
-          <View style={styles.gallery}>
-            <PresentGallery flowers={present.flowers} today={today} />
-          </View>
-          <Text style={styles.footnote}>
-            {justOpened
-              ? count === 1
-                ? "Your flower just bloomed. Now you can add it to your personalized bouquets."
-                : `These ${count} flowers just bloomed. Now you can add them to your personalized bouquets.`
-              : `${count} ${count === 1 ? "flower" : "flowers"} bloomed in this bouquet.`}
-          </Text>
-          <View style={styles.footer}>
-            <PillButton
-              label="Done viewing bouquet"
-              onPress={() => router.back()}
-              accessibilityHint="Closes this bouquet"
-            />
-          </View>
+          <BouquetFlowers
+            label={`This week's bouquet, ${day}`}
+            flowers={present.flowers}
+            today={today}
+            footnote={
+              justOpened
+                ? count === 1
+                  ? "Your flower just bloomed. Now you can add it to your personalized bouquets."
+                  : `These ${count} flowers just bloomed. Now you can add them to your personalized bouquets.`
+                : `${count} ${count === 1 ? "flower" : "flowers"} bloomed in this bouquet.`
+            }
+            onDone={() => router.back()}
+          />
         </>
       );
     }
@@ -185,24 +178,5 @@ const styles = StyleSheet.create({
     width: minTouchTarget,
     height: minTouchTarget,
     justifyContent: "center",
-  },
-  centered: {
-    alignSelf: "center",
-    marginTop: spacing.md,
-  },
-  gallery: {
-    marginTop: spacing.sm,
-  },
-  footer: {
-    marginTop: "auto",
-    paddingTop: spacing.lg,
-    paddingHorizontal: spacing.screenGutter,
-  },
-  footnote: {
-    ...textStyles.caption,
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.screenGutter,
-    textAlign: "center",
-    color: colors.inkSoft,
   },
 });
