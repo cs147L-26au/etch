@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { bouquetStatus } from "@/domain/bouquets";
+import { bouquetStatus, isArrivedGiftToSelf } from "@/domain/bouquets";
 import type { Bouquet } from "@/domain/types";
 import { bouquetSpecies, type WeeklyPresent } from "@/domain/weeklyPresents";
 import { useNow } from "@/state/ClockProvider";
@@ -18,7 +18,7 @@ import SegmentedControl from "@/ui/SegmentedControl";
 import StatusMessage from "@/ui/StatusMessage";
 import { colors, maxScale, paperShadow, spacing, textStyles } from "@/theme";
 
-import { createdSubtitle, receivedSubtitle, statusLabel } from "./bouquetCopy";
+import { createdSubtitle, giftToSelfSubtitle, receivedSubtitle, statusLabel } from "./bouquetCopy";
 import BouquetRow from "./components/BouquetRow";
 import EmptyCreated from "./components/EmptyCreated";
 import useBouquetLists from "./useBouquetLists";
@@ -48,21 +48,27 @@ const BouquetsScreen = () => {
   }, [params.tab]);
   // Ready presents first (oldest first), then the opened ones, newest first.
   const received = [...[...ready].reverse(), ...opened];
+  // A bouquet sent to yourself stays in Created until it arrives, then moves to Received ("From me").
+  const fromMe = lists.created.filter((bouquet) => isArrivedGiftToSelf(bouquet, now));
+  const created = lists.created.filter((bouquet) => !isArrivedGiftToSelf(bouquet, now));
 
   const openPresent = (present: WeeklyPresent) =>
     router.push({ pathname: "/present/[arrivesOn]", params: { arrivesOn: present.arrivesOn } });
   const openBouquet = (bouquet: Bouquet) =>
     router.push({ pathname: "/bouquet/[bouquetId]", params: { bouquetId: bouquet.id } });
+  // Opens like the gift on Home: the wrapped bouquet, then its sketches. Marks it opened.
+  const openGiftToSelf = (bouquet: Bouquet) =>
+    router.push({ pathname: "/gift/[bouquetId]", params: { bouquetId: bouquet.id, mode: "home" } });
   // Pick flowers, write a note, preview, send (3.2 to 3.7).
   const createBouquet = () => router.push("/compose");
 
   const tabs: { value: BouquetsTab; label: string }[] = [
-    { value: "created", label: `Created ${lists.created.length}` },
-    { value: "received", label: `Received ${received.length + lists.received.length}` },
+    { value: "created", label: `Created ${created.length}` },
+    { value: "received", label: `Received ${received.length + fromMe.length + lists.received.length}` },
   ];
 
   const renderCreated = () => {
-    if (lists.loading && lists.created.length === 0) {
+    if (lists.loading && created.length === 0) {
       return <StatusMessage kind="loading" message="Loading your bouquets" />;
     }
 
@@ -70,13 +76,13 @@ const BouquetsScreen = () => {
       return <StatusMessage kind="error" message={lists.error} onRetry={lists.reload} />;
     }
 
-    if (lists.created.length === 0) {
+    if (created.length === 0) {
       return <EmptyCreated onCreate={createBouquet} />;
     }
 
     return (
       <View style={styles.list}>
-        {lists.created.map((bouquet) => (
+        {created.map((bouquet) => (
           <BouquetRow
             key={bouquet.id}
             title={bouquet.title}
@@ -100,7 +106,7 @@ const BouquetsScreen = () => {
     }
 
     // A week with no sketches makes no bouquet, so there is nothing to count down to or list.
-    if (received.length === 0 && upcoming.flowers.length === 0 && lists.received.length === 0) {
+    if (received.length === 0 && upcoming.flowers.length === 0 && fromMe.length === 0 && lists.received.length === 0) {
       return (
         <StatusMessage
           kind="empty"
@@ -136,6 +142,23 @@ const BouquetsScreen = () => {
             />
           ))}
         </View>
+        {fromMe.length > 0 && (
+          <>
+            <MonoLabel style={styles.section}>From you</MonoLabel>
+            <View style={styles.list}>
+              {fromMe.map((bouquet) => (
+                <BouquetRow
+                  key={bouquet.id}
+                  title={bouquet.title}
+                  subtitle={giftToSelfSubtitle(bouquet)}
+                  species={bouquet.flowers.map((flower) => flower.speciesId)}
+                  chip={{ label: "From me", tone: "sent" }}
+                  onPress={() => openGiftToSelf(bouquet)}
+                />
+              ))}
+            </View>
+          </>
+        )}
         {lists.received.length > 0 && (
           <>
             <MonoLabel style={styles.section}>From friends</MonoLabel>
@@ -170,7 +193,7 @@ const BouquetsScreen = () => {
         {tab === "created" ? renderCreated() : renderReceived()}
       </ScrollView>
       {/* The floating button is for a list; an empty Created tab has its own button (3.1). */}
-      {tab === "created" && lists.created.length > 0 && (
+      {tab === "created" && created.length > 0 && (
         <View style={styles.create}>
           <PillButton label="Create a bouquet" icon={<PlusIcon color={colors.cream} />} onPress={createBouquet} />
         </View>

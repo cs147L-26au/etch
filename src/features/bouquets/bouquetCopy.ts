@@ -31,6 +31,14 @@ export const createdSubtitle = (bouquet: Bouquet): string => {
   return at ? `${to}, ${formatMonthDayTime(at)}` : to;
 };
 
+/** "Arrived Dec 3": a gift to yourself, in Received. */
+export const giftToSelfSubtitle = (bouquet: Bouquet): string => {
+  const delivery = activeDelivery(bouquet);
+  const at = delivery ? deliveryTime(delivery) : null;
+
+  return at ? `Arrived ${at.toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "Arrived";
+};
+
 /** "From Leo, Nov 12". */
 export const receivedSubtitle = (bouquet: Bouquet): string => {
   const delivery = bouquet.deliveries[0];
