@@ -113,8 +113,10 @@ const WeeklyPresentScreen = ({ arrivesOn }: WeeklyPresentScreenProps) => {
           </View>
           <Text style={styles.footnote}>
             {justOpened
-              ? `These ${count} just bloomed. Add them to any bouquet.`
-              : `${count} ${count === 1 ? "sketch" : "sketches"} bloomed in this bouquet.`}
+              ? count === 1
+                ? "Your flower just bloomed. Now you can add it to your personalized bouquets."
+                : `These ${count} flowers just bloomed. Now you can add them to your personalized bouquets.`
+              : `${count} ${count === 1 ? "flower" : "flowers"} bloomed in this bouquet.`}
           </Text>
         </>
       );
