@@ -279,6 +279,7 @@ const BouquetDetailScreen = ({ bouquetId }: BouquetDetailScreenProps) => {
                 note: bouquet.note ?? "",
                 signer: profile?.displayName ?? "a friend",
               }}
+              flowers={picked}
               send={send}
               shareLabel={shared ? "Share again" : "Share"}
               onSent={() => undefined}

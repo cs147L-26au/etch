@@ -43,12 +43,28 @@ export const createGifWriter = (reference: Pixels) => {
   let first = true;
 
   return {
-    add: (frame: Pixels, delayMs: number) => {
-      const index = applyPalette(frame.rgba, palette);
-
+    /**
+     * `ownPalette`: a photo frame gets 256 colors of its own (a local color table),
+     * since the bouquet's flat palette would turn a photo into blotches.
+     */
+    add: (frame: Pixels, delayMs: number, { ownPalette = false }: { ownPalette?: boolean } = {}) => {
       // The first frame carries the palette for the whole GIF, and loops it forever.
-      encoder.writeFrame(index, frame.width, frame.height, first ? { palette, delay: delayMs, repeat: 0 } : { delay: delayMs });
-      first = false;
+      if (first) {
+        encoder.writeFrame(applyPalette(frame.rgba, palette), frame.width, frame.height, { palette, delay: delayMs, repeat: 0 });
+        first = false;
+
+        return;
+      }
+
+      if (ownPalette) {
+        const local = quantize(frame.rgba, 256);
+
+        encoder.writeFrame(applyPalette(frame.rgba, local), frame.width, frame.height, { palette: local, delay: delayMs });
+
+        return;
+      }
+
+      encoder.writeFrame(applyPalette(frame.rgba, palette), frame.width, frame.height, { delay: delayMs });
     },
     finish: (): Uint8Array => {
       encoder.finish();

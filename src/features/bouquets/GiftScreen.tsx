@@ -84,6 +84,8 @@ const GiftScreen = ({ bouquetId, mode = "auto" }: GiftScreenProps) => {
   const recipient = delivery?.recipientLabel && delivery.recipientLabel !== "Someone" ? delivery.recipientLabel : null;
   const species = bouquet?.flowers.map((flower) => flower.speciesId).join(",") ?? "";
   const signer = profile?.displayName ?? "a friend";
+  // Which flowers the GIF shows, and whether each has bloomed, as one string.
+  const pickedKey = picked.map((flower) => `${flower.id}:${flower.bloomedAt ?? ""}`).join(",");
   const gifContent = useMemo<GifContent | null>(
     () =>
       bouquet
@@ -93,10 +95,11 @@ const GiftScreen = ({ bouquetId, mode = "auto" }: GiftScreenProps) => {
             recipient,
             note: bouquet.note ?? "",
             signer,
+            flowers: picked,
           }
         : null,
     // Primitive deps, so a reload of the same bouquet does not start a new GIF.
-    [species, bouquet?.title, bouquet?.note, recipient, signer],
+    [species, bouquet?.title, bouquet?.note, recipient, signer, pickedKey],
   );
 
   // The sent GIF, kept on this phone. If there is none (sent from another phone,
