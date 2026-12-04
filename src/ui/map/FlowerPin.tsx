@@ -9,16 +9,16 @@ type FlowerPinProps = {
   flower: Flower;
   /** The flower's coordinate on screen, in the map's own points. */
   point: { x: number; y: number };
-  /** Height of the art in points. */
+  /** Height of the art in points. The same at every zoom. */
   size: number;
   justPlanted: boolean;
   onPress: () => void;
 };
 
 /**
- * iOS: a flower drawn over the map at its coordinate's screen point, which FlowerMap
- * reads from the map each time it moves, zooms or rotates. Like a pin, it stays on its
- * spot (a stem's base, a bloom's center) and stays upright when the map turns.
+ * iOS: a flower drawn over the map at its coordinate's screen point (see FlowerMap).
+ * Like a pin, it stays on its spot (a stem's base, a bloom's center) and keeps its
+ * size on screen while the map moves and zooms.
  */
 const FlowerPin = ({ flower, point, size, justPlanted, onPress }: FlowerPinProps) => {
   const box = hitBoxFor(anchorFor(flower), size);
