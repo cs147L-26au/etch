@@ -8,9 +8,9 @@ GitHub repo: [https://github.com/cs147L-26au/etch](https://github.com/cs147L-26a
 
 ## 🌷 Target audience
 
-Etch is for creatives who feel burned out and have lost the joy of making. Creativity doesn't have to start with a masterpiece. Sometimes it starts with noticing something small: a color on your walk, a pattern on the sidewalk.
+Etch is for creatives who feel burned out and have lost the joy of making. It starts with something small that you notice, like a color on your walk or a pattern on the sidewalk.
 
-Each day, Etch gives you a small seed of inspiration: a drawing prompt. You draw it on paper, snap the drawing and what inspired it, and plant it as a flower where you are. Once a week your flowers bloom and come back to you as a bouquet. You can tie your flowers into bouquets to keep, to send to a friend, or to send to yourself later.
+Each day, Etch gives you a small seed of inspiration: a drawing prompt. You draw it on paper, snap the drawing and what inspired it, and plant it as a flower where you are. Once a week your flowers bloom and come back to you as a bouquet. Tie your flowers into bouquets and send them to a friend, or to yourself for later.
 
 ## 🌷 Design tools
 
@@ -76,7 +76,7 @@ Pick up to 7 bloomed flowers → name the bouquet and write a note → preview i
 
 <img src="docs/readme/task2-open-bouquet.jpg" width="220" alt="The opened bouquet with Etch's note">
 
-3\. **Your sketches:** Tap the bouquet ("Tap to view sketches"). Each one shows your artwork, your inspo pic and where you made it. These flowers can now go into bouquets.
+3\. **Your sketches:** Tap the bouquet ("Tap to view sketches"). Each one shows your artwork, your inspo pic and where you made it. These flowers are now ready to go into bouquets.
 
 <img src="docs/readme/task2-week-sketches.jpg" width="220" alt="One of the week's sketches with its inspo pic">
 
@@ -109,13 +109,13 @@ Pick up to 7 bloomed flowers → name the bouquet and write a note → preview i
 
 <img src="docs/readme/task3-send-it.jpg" width="220" alt="Who it's for, with Share and Send to yourself"> <img src="docs/readme/task3-gif.jpg" width="220" alt="The GIF your friend gets">
 
-6\. **Sent:** You see "Bouquet sent." Tap View in Bouquets to find it under Created. On its page you can change who it's for, reschedule or cancel a gift to yourself, or share the GIF again.
+6\. **Sent:** You see "Bouquet sent." Tap View in Bouquets to find it under Created. On its page, change who it's for or share the GIF again. For a gift to yourself, pick a new day or cancel it there.
 
 <img src="docs/readme/task3-sent.jpg" width="220" alt="Bouquet sent"> <img src="docs/readme/task3-bouquet-page.jpg" width="220" alt="The sent bouquet's page">
 
 ## 🌷 Testing setup
 
-Use a phone in portrait mode. You don't need to go anywhere or bring art supplies: you can photograph anything, and the demo account already has flowers.
+Use a phone in portrait mode. You don't need to go anywhere or bring art supplies: any photo works, and the demo account already has flowers.
 
 **CS 147 teaching team:** install Etch from the TestFlight invite. The teaching team makes this build from our repo, so there is nothing to set up. Log in with the demo account. We sent its email and password to the teaching team privately.
 
@@ -131,18 +131,18 @@ Use a phone in portrait mode. You don't need to go anywhere or bring art supplie
 
 Testing tools in Settings: when the app runs from `npm start`, Settings has a For testing section.
 
-- Jump to when the bouquet opens moves the app clock to next Sunday at 9:00 am, so you can do Task 2 with flowers you just planted in Task 1. Back to real time undoes it.
+- Jump to when the bouquet opens moves the app clock to next Sunday at 9:00 am, so Task 2 works with the flowers you just planted in Task 1. Back to real time undoes it.
 - Start over as a new user deletes that account and its data, then opens the welcome screen.
 
-The demo account can be put back to its starting state with `npm run demo:reset`.
+`npm run demo:reset` puts the demo account back to its starting state.
 
 ## 🌷 Limitations
 
 This is a working app, but some parts are simpler than the full design:
 
 - New flowers stay locked until the next Sunday at 9:00 am. To test without waiting, use the demo account, or Jump to when the bouquet opens in Settings.
-- Etch never learns who you text. The share sheet doesn't tell the app which contact you picked, so "who it's for" is whatever you type, and you can change it later on the bouquet's page.
-- Your friend gets a GIF, not a live bouquet. They can't open it, reply or save it in Etch.
+- Etch never learns who you text. The share sheet doesn't tell the app which contact you picked, so "who it's for" is whatever you type, and the bouquet's page lets you change it later.
+- Your friend gets a GIF, not a live bouquet. They watch it in the chat, but they can't open it in Etch or reply.
 - A gift to yourself appears on Home on its day. There is no push notification yet.
 - The app needs camera and location access. Without location, a flower is saved with no place name.
 
@@ -164,7 +164,7 @@ None in the three tasks: the camera, your location and place name, saving to the
 - **Screen readers:** buttons, tabs, map pins and photos have labels for VoiceOver and TalkBack, and custom controls say what they are, for example a button or a header.
 - **Text size:** all text grows with the phone's text size setting. Body text has no limit. Titles and buttons stop growing between 1.5 and 2 times their size, so they still fit on one line. Body text starts at 20 pt and captions at 17 pt, because testers and our heuristic evaluators said the med-fi text was too small.
 - **Contrast:** after the heuristic evaluation we made the camera labels darker. "Inspo pic" went from 4.7:1 to 7.3:1 and "Then, what inspired it" from 3.3:1 to 6.3:1, above the WCAG AA minimum of 4.5:1.
-- **Reduce Motion:** when it is on in the phone's settings, the seed packet, the bouquet and the other animations skip to their last frame.
+- **Reduce Motion:** when it is on in the phone's settings, animations, such as the seed packet tearing open, skip to their last frame.
 - **Touch targets:** small icon buttons, such as close and retake, have a larger tap area than they show.
 
 **Limitations**
