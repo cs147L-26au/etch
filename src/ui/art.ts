@@ -3,7 +3,8 @@ import type { ImageSourcePropType } from "react-native";
 import type { PromptCategoryId, SpeciesId } from "@/domain/types";
 
 // Bundled art, keyed by catalog slug. The domain layer stays free of assets.
-export const speciesArt: Record<SpeciesId, ImageSourcePropType> = {
+// A `require` of a bundled image is a number, which both React Native's Image and expo-image take.
+export const speciesArt: Record<SpeciesId, number> = {
   "pressed-larkspur": require("../../assets/species/pressed-larkspur.png"),
   geranium: require("../../assets/species/geranium.png"),
   "cherry-blossom": require("../../assets/species/cherry-blossom.png"),
