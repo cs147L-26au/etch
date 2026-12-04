@@ -1,22 +1,22 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Flower } from "@/domain/types";
 import { useFlowers } from "@/state/FlowersProvider";
 import GlowBackground from "@/ui/GlowBackground";
-import { PinIcon } from "@/ui/icons";
+import { CheckIcon, PinIcon } from "@/ui/icons";
 import MonoLabel from "@/ui/MonoLabel";
 import PaperCard from "@/ui/PaperCard";
 import PillButton from "@/ui/PillButton";
 import TextField from "@/ui/TextField";
 import TextLink from "@/ui/TextLink";
-import { colors, fonts, spacing, textStyles } from "@/theme";
+import { colors, fonts, radii, spacing, textStyles } from "@/theme";
 
 import ComposeHeader from "./ComposeHeader";
 import { useCompose } from "./ComposeProvider";
-import { placeNames, suggestedNote, suggestedTitle } from "./composeCopy";
+import { noteIdeas, placeNames, suggestedTitle } from "./composeCopy";
 import useCloseCompose from "./useCloseCompose";
 
 const maxNote = 300;
@@ -30,12 +30,43 @@ const NoteScreen = () => {
   const compose = useCompose();
   const { flowers } = useFlowers();
   const [savingDraft, setSavingDraft] = useState(false);
+  // Which note idea shows under the buttons. Null: none yet.
+  const [ideaIndex, setIdeaIndex] = useState<number | null>(null);
+  const [noteFocused, setNoteFocused] = useState(false);
 
   const picked = useMemo(
     () => compose.flowerIds.map((id) => flowers.find((flower) => flower.id === id)).filter((f): f is Flower => Boolean(f)),
     [compose.flowerIds, flowers],
   );
   const places = placeNames(picked);
+  const placesLine = places.join(", ");
+  // Once the place names are in the note, the button grays out, so a second tap can't add them again.
+  const placesAdded = placesLine !== "" && compose.note.includes(placesLine);
+
+  const showNextIdea = () =>
+    setIdeaIndex((current) => (current === null ? 0 : (current + 1) % noteIdeas.length));
+
+  const idea = ideaIndex === null ? null : noteIdeas[ideaIndex];
+  // Like the place names: once the idea is in the note, the button grays out.
+  const ideaAdded = idea !== null && compose.note.includes(idea);
+
+  // Adds the idea to the note, after anything already written.
+  // (Not the clipboard: expo-clipboard is not in the team's development build.)
+  const addIdea = () => {
+    if (idea === null) {
+      return;
+    }
+
+    const note = compose.note.trim();
+
+    compose.setNote((note ? `${note}\n${idea}` : idea).slice(0, maxNote));
+  };
+
+  const addPlaceNames = () => {
+    const note = compose.note.trim();
+
+    compose.setNote((note ? `${note}\n${placesLine}` : placesLine).slice(0, maxNote));
+  };
 
   const next = () => {
     if (!compose.title.trim()) {
@@ -63,6 +94,8 @@ const NoteScreen = () => {
       <GlowBackground />
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        // Scrolling, or tapping outside a field, puts the keyboard away.
+        keyboardDismissMode="on-drag"
         contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.lg }]}
       >
         <ComposeHeader backLabel="Back" onBack={() => router.back()} onCancel={close} step={2} stepName="Note" />
@@ -90,28 +123,59 @@ const NoteScreen = () => {
             placeholderTextColor={colors.inkMuted}
             multiline
             accessibilityLabel="Note"
+            onFocus={() => setNoteFocused(true)}
+            onBlur={() => setNoteFocused(false)}
             style={styles.noteInput}
           />
-          <MonoLabel size="small" style={styles.counter}>{`${compose.note.length} / ${maxNote}`}</MonoLabel>
+          <View style={styles.noteFooter}>
+            {/* Return adds a new line in a note, so this is the way to put the keyboard away. */}
+            {noteFocused ? (
+              <TextLink label="Done typing" align="start" onPress={() => Keyboard.dismiss()} />
+            ) : (
+              <View />
+            )}
+            <MonoLabel size="small">{`${compose.note.length} / ${maxNote}`}</MonoLabel>
+          </View>
         </PaperCard>
 
         <View style={styles.helpers}>
-          <PillButton label="Suggest a note" variant="outline" size="compact" onPress={() => compose.setNote(suggestedNote(picked))} />
+          <PillButton
+            label={ideaIndex === null ? "Suggest a note" : "Another idea"}
+            variant="outline"
+            size="compact"
+            onPress={showNextIdea}
+            accessibilityHint="Shows an idea for your note under the buttons"
+          />
           {places.length > 0 && (
             <PillButton
-              label="Add place names"
+              label={placesAdded ? "Place names added" : "Add place names"}
               variant="outline"
               size="compact"
               icon={<PinIcon />}
-              onPress={() => {
-                const line = places.join(", ");
-                const note = compose.note.trim();
-
-                compose.setNote((note ? `${note}\n${line}` : line).slice(0, maxNote));
-              }}
+              disabled={placesAdded}
+              onPress={addPlaceNames}
             />
           )}
         </View>
+
+        {idea !== null && (
+          <View style={styles.idea} accessibilityLiveRegion="polite">
+            <MonoLabel size="small">An idea for your note</MonoLabel>
+            <Text selectable style={styles.ideaText}>
+              “{idea}”
+            </Text>
+            <PillButton
+              label={ideaAdded ? "Added to your note" : "Add to my note"}
+              variant="outline"
+              size="compact"
+              icon={ideaAdded ? <CheckIcon /> : undefined}
+              disabled={ideaAdded}
+              onPress={addIdea}
+              accessibilityHint="Adds this idea to the end of your note"
+              style={styles.copy}
+            />
+          </View>
+        )}
 
         {compose.error && (
           <Text accessibilityRole="alert" style={styles.error}>
@@ -166,9 +230,27 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlignVertical: "top",
   },
-  counter: {
-    alignSelf: "flex-end",
+  noteFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginTop: spacing.xs,
+  },
+  idea: {
+    marginTop: spacing.md,
+    gap: spacing.xs,
+    padding: spacing.md,
+    borderRadius: radii.inset,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+  },
+  copy: {
+    alignSelf: "flex-start",
+    marginTop: spacing.xs,
+  },
+  ideaText: {
+    ...textStyles.bodySmall,
+    color: colors.inkSoft,
   },
   helpers: {
     flexDirection: "row",

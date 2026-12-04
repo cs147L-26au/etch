@@ -6,18 +6,22 @@ export const placeNames = (flowers: Flower[]): string[] => [
   ...new Set(flowers.map((flower) => flower.placeName).filter((name): name is string => Boolean(name))),
 ];
 
-const listOf = (items: string[]): string =>
-  items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
-
-/** "3 sketches from Stow Lake and Twin Peaks." (Suggest a note, 3.3) */
-export const suggestedNote = (flowers: Flower[]): string => {
-  const count = `${flowers.length} ${flowers.length === 1 ? "sketch" : "sketches"}`;
-  const places = placeNames(flowers);
-
-  return places.length > 0
-    ? `Look what I found. ${count} from ${listOf(places.slice(0, 3))}.`
-    : `Look what I found. ${count} I drew for you.`;
-};
+/**
+ * Ideas for "Suggest a note" (3.3). Shown under the note for the user to copy
+ * or retype, never written into the note for them. Each tap shows the next one.
+ */
+export const noteIdeas = [
+  "Saw these and thought of you.",
+  "A few little things that caught my eye this week.",
+  "Drew these on my walks. Hope they make you smile.",
+  "Nothing fancy, just some things I noticed.",
+  "A small bouquet, just because.",
+  "These made my day a little brighter. Passing them on.",
+  "I slowed down this week and drew what I saw.",
+  "For you, from the places I wandered.",
+  "Not perfect, but made with you in mind.",
+  "Some tiny moments I wanted to share with you.",
+];
 
 /** A title from the places, for a bouquet the user has not named. */
 export const suggestedTitle = (flowers: Flower[]): string => {
